@@ -119,12 +119,6 @@ export function Header() {
 export function Footer() {
   return (
     <footer className="site-footer wrap">
-      <div>
-        <Link href="/" className="footer-brand">
-          1wxxk
-        </Link>
-        <p>이해하고, 실험하고, 검증합니다.</p>
-      </div>
       <div className="footer-links">
         <Link href="/about">
           이력서 <ArrowUpRight size={13} />
