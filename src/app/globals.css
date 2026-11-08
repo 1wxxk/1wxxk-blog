@@ -2277,7 +2277,8 @@ details summary {
   mix-blend-mode: normal;
 }
 
-::view-transition-new(root) {
+html.dark::view-transition-old(root),
+html:not(.dark)::view-transition-new(root) {
   z-index: 1;
 }
 
