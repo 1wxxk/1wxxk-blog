@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import { NavigationProgress } from "@/components/navigation-progress";
 import { Providers, Header, Footer } from "@/components/shell";
 import { site } from "@/config/site";
 import "./globals.css";
@@ -36,6 +38,9 @@ export default function RootLayout({
     <html lang="ko" suppressHydrationWarning>
       <body>
         <Providers>
+          <Suspense fallback={null}>
+            <NavigationProgress />
+          </Suspense>
           <a className="skip-link" href="#main">
             본문으로 건너뛰기
           </a>
