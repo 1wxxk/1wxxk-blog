@@ -1,0 +1,71 @@
+---
+title: "마지막 한 장, 동시에 저장하면 무슨 일이 생길까?"
+description: "한도 검사와 저장 사이의 경쟁 상태를 살펴보고, PostgreSQL 행 잠금으로 정합성 경계를 만듭니다."
+date: "2026-11-02"
+category: "Database"
+tags: [PostgreSQL, Transaction, Spring Boot]
+project: nemo
+lab: concurrency
+sample: true
+---
+
+사진이 19장 있고 한도는 20장입니다. 동시에 들어온 두 요청이 모두 19장을 읽으면 각 요청은 “한 장 더 저장해도 되겠네”라고 판단합니다. **확인하는 순간과 실제로 바꾸는 순간 사이**에 다른 요청이 끼어드는 것이 문제입니다.
+
+## 1. 트랜잭션만 붙이면 안전할까?
+
+`@Transactional`은 한 작업의 원자성을 구성하지만, 여러 트랜잭션의 검사와 저장을 자동으로 한 줄에 세워 주지는 않습니다. 실제 결과는 실행 순서와 격리 수준, 사용하는 SQL에 달려 있습니다.
+
+아래 실험은 사진 삽입을 그대로 복제하지 않고, 더 단순한 재고 카운터를 사용합니다. 여러 요청이 같은 재고를 읽고 절대값으로 덮어쓰는 lost update를 보여줍니다. 사진 한도 초과와는 다른 데이터 변경 방식이지만, 검사와 변경 사이의 경쟁이라는 원리를 공유합니다.
+
+## 2. 실행 순서를 바꾸어 보기
+
+<ConcurrencyVisualizer initialStock={1} requests={8} />
+
+“겹침”은 모든 요청이 먼저 읽도록 선택한 실행 순서입니다. “순차”에서는 락 없이도 앞선 요청의 결과를 다음 요청이 읽습니다. 실패가 항상 나타나는 것은 아닙니다. 나타날 수 있다는 것이 정합성 문제입니다.
+
+## 3. 항상 존재하는 행을 먼저 잠그기
+
+사진 개수 집계 결과 자체를 잠그는 대신, 해당 사용자의 앨범 행을 잠금 대상으로 정할 수 있습니다. 모든 사진 저장 경로가 같은 행을 먼저 잠근다는 규칙이 필요합니다.
+
+```java
+public interface AlbumRepository extends JpaRepository<Album, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Album a where a.id = :id")
+    Optional<Album> findByIdForUpdate(@Param("id") Long id);
+}
+```
+
+```java
+@Transactional
+public void savePhoto(Long albumId, PhotoInput input) {
+    Album album = albumRepository.findByIdForUpdate(albumId)
+        .orElseThrow(AlbumNotFoundException::new);
+    if (photoRepository.countByAlbumId(albumId) >= 20) {
+        throw new PhotoLimitExceededException();
+    }
+    photoRepository.save(Photo.of(album, input));
+}
+```
+
+<Callout title="설명용 코드의 전제">
+예외는 RuntimeException이며 프록시를 통해 호출하는 서비스 메서드 안에서 한 트랜잭션으로 실행합니다. 모든 쓰기 경로가 같은 잠금 규칙을 지켜야 합니다. 외부 저장소 업로드처럼 느린 작업을 이 잠금 안에 넣는 설계는 피해야 합니다.
+</Callout>
+
+## 4. NEMO의 실제 동시 저장 테스트
+
+작성자가 제공한 프로젝트 사례에서는 한도 **20장**, 기존 **19장**, 동시 요청 **8건**에 PostgreSQL 행 잠금을 적용했습니다. 결과는 **최종 20장 유지, 7건 거부**였습니다.
+
+이 결과가 모든 환경에서 똑같이 나오지는 않습니다. DB 버전, 격리 수준, 잠금 대상, 인덱스, 타임아웃과 재시도 정책, 테스트가 동시 시작을 보장하는 방식까지 기록해야 합니다. 이 사이트에는 아직 원본 테스트 코드와 전체 환경이 등록되지 않았습니다.
+
+## 5. 잠금이 해결하지 않는 것
+
+잠금은 같은 자원에 접근하는 요청을 기다리게 만듭니다. 경합이 심하면 지연이 늘고, 여러 행을 서로 다른 순서로 잡으면 교착 상태가 생길 수 있습니다.
+
+<Comparison leftTitle="비관적 락" rightTitle="다른 선택지" left="충돌이 예상되는 경우 검사와 변경을 차례로 수행하기 쉽습니다. 대신 연결·잠금 대기와 타임아웃 비용이 생깁니다." right="낙관적 락은 충돌 시 재시도가 필요합니다. 재고 감소는 조건부 원자 UPDATE로 해결할 수도 있습니다. 사진 수 집계처럼 여러 행에 걸친 조건은 보호할 경계를 따로 설계해야 합니다." />
+
+REPEATABLE READ에서는 오래된 스냅샷을 기준으로 판단하거나 직렬화 오류로 중단될 수 있습니다. PostgreSQL에서 `FOR UPDATE`가 모든 조회를 막는 것도 아닙니다. 보통의 읽기와 잠금을 요청하는 읽기·쓰기를 구분해야 합니다.
+
+## 더 읽기
+
+- [PostgreSQL: Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html)
+- [PostgreSQL: Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)

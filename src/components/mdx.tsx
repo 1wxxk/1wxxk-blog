@@ -1,0 +1,94 @@
+import Link from "next/link";
+import Image from "next/image";
+import type { ReactNode } from "react";
+import { Callout, Comparison, MetricCard, BeforeAfter } from "./ui";
+import { CodeBlock, CodeTabs, MdxPre } from "./code";
+import { ArchitectureDiagram } from "./architecture-diagram";
+import { NPlusOneVisualizer } from "@/features/lab/n-plus-one";
+import { ConcurrencyVisualizer } from "@/features/lab/concurrency";
+import { StepVisualizer, MvcVisualizer } from "@/features/lab/mvc";
+import { getPosts } from "@/lib/content";
+import { ArticleCard } from "./article-card";
+
+export function InteractiveDemo({
+  title,
+  children,
+}: {
+  title?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-label={title || "인터랙티브 실험"}>
+      {title && <h3>{title}</h3>}
+      {children}
+    </section>
+  );
+}
+export async function RelatedArticles({ slugs }: { slugs: string[] }) {
+  const posts = (await getPosts()).filter((p) => slugs.includes(p.slug));
+  if (!posts.length) return null;
+  return (
+    <section className="related-articles">
+      <h2>함께 읽기</h2>
+      {posts.map((p) => (
+        <ArticleCard key={p.slug} post={p} compact />
+      ))}
+    </section>
+  );
+}
+export const mdxComponents = {
+  Callout,
+  CodeBlock,
+  CodeTabs,
+  ArchitectureDiagram,
+  Comparison,
+  MetricCard,
+  InteractiveDemo,
+  StepVisualizer,
+  BeforeAfter,
+  RelatedArticles,
+  NPlusOneVisualizer,
+  ConcurrencyVisualizer,
+  MvcVisualizer,
+  pre: MdxPre,
+  a: ({
+    href = "",
+    children,
+    ...props
+  }: React.ComponentPropsWithoutRef<"a">) =>
+    href.startsWith("/") ? (
+      <Link href={href} {...props}>
+        {children}
+      </Link>
+    ) : (
+      <a
+        href={href}
+        {...props}
+        {...(href.startsWith("https://")
+          ? { target: "_blank", rel: "noreferrer" }
+          : {})}
+      >
+        {children}
+      </a>
+    ),
+  // Use local /public images; always provide meaningful alt, width and height.
+  ContentImage: ({
+    src,
+    alt,
+    width = 1200,
+    height = 630,
+  }: {
+    src: string;
+    alt: string;
+    width?: number;
+    height?: number;
+  }) => (
+    <Image
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      sizes="(max-width: 760px) 90vw, 744px"
+    />
+  ),
+};
