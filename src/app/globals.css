@@ -24,17 +24,17 @@
   color-scheme: light;
 }
 .dark {
-  --bg: #1b1e1d;
-  --surface: #222725;
-  --soft: #282e2b;
+  --bg: #1b1d1c;
+  --surface: #242625;
+  --soft: #2b2d2c;
   --ink: #e4e8e1;
   --muted: #a3ada5;
-  --line: #3b443e;
+  --line: #3e413f;
   --accent: #9fcdb5;
   --accent-soft: #293d33;
   --red: #f2ad9b;
   --red-soft: #42322d;
-  --code: #222825;
+  --code: #242625;
   color-scheme: dark;
 }
 @theme inline {
