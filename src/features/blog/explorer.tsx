@@ -1,6 +1,6 @@
 "use client";
-import { useId, useState } from "react";
-import { Search } from "lucide-react";
+import { useRef, useState } from "react";
+import { Check, ChevronDown, Search } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { categories } from "@/config/site";
 import type { PostMeta } from "@/lib/content-core";
@@ -24,7 +24,7 @@ function BlogFilters({
   const [category, setCategory] = useState("");
   const [tag, setTag] = useState(initialTag);
   const [order, setOrder] = useState<"newest" | "oldest">("newest");
-  const id = useId();
+  const sortMenu = useRef<HTMLDetailsElement>(null);
   const tags = Array.from(new Set(posts.flatMap((p) => p.tags))).sort();
   const results = filterPosts(posts, query, category, tag, order);
   function clear() {
@@ -46,17 +46,57 @@ function BlogFilters({
               type="search"
             />
           </label>
-          <label className="sr-only" htmlFor={id}>
-            글 정렬
-          </label>
-          <select
-            id={id}
-            value={order}
-            onChange={(e) => setOrder(e.target.value as "newest" | "oldest")}
+          <details
+            className="sort-menu"
+            ref={sortMenu}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                event.currentTarget.open = false;
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && event.currentTarget.open) {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}
           >
-            <option value="newest">최신순</option>
-            <option value="oldest">오래된순</option>
-          </select>
+            <summary
+              aria-label={`글 정렬, ${order === "newest" ? "최신순" : "오래된순"}`}
+            >
+              {order === "newest" ? "최신순" : "오래된순"}
+              <ChevronDown size={15} aria-hidden="true" />
+            </summary>
+            <div
+              className="sort-options"
+              role="group"
+              aria-label="글 정렬 방식"
+            >
+              {(
+                [
+                  ["newest", "최신순"],
+                  ["oldest", "오래된순"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-label={label}
+                  aria-pressed={order === value}
+                  onClick={() => {
+                    setOrder(value);
+                    if (sortMenu.current) {
+                      sortMenu.current.open = false;
+                      sortMenu.current.querySelector("summary")?.focus();
+                    }
+                  }}
+                >
+                  {label}
+                  {order === value && <Check size={14} aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+          </details>
         </div>
         <div className="filter-list" role="group" aria-label="카테고리 필터">
           <button
