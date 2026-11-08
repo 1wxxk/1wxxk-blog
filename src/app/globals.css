@@ -2277,9 +2277,42 @@ details summary {
   mix-blend-mode: normal;
 }
 
-html.dark::view-transition-old(root),
-html:not(.dark)::view-transition-new(root) {
+html[data-theme-transition="dark"]::view-transition-old(root) {
   z-index: 1;
+  animation: theme-circle-close 500ms ease-in-out both;
+}
+
+html[data-theme-transition="light"]::view-transition-new(root) {
+  z-index: 1;
+  animation: theme-circle-open 500ms ease-in-out both;
+}
+
+@keyframes theme-circle-close {
+  from {
+    clip-path: circle(
+      var(--theme-transition-radius) at var(--theme-transition-x)
+        var(--theme-transition-y)
+    );
+  }
+  to {
+    clip-path: circle(
+      0px at var(--theme-transition-x) var(--theme-transition-y)
+    );
+  }
+}
+
+@keyframes theme-circle-open {
+  from {
+    clip-path: circle(
+      0px at var(--theme-transition-x) var(--theme-transition-y)
+    );
+  }
+  to {
+    clip-path: circle(
+      var(--theme-transition-radius) at var(--theme-transition-x)
+        var(--theme-transition-y)
+    );
+  }
 }
 
 /* Make interactive elements easy to recognize without shifting the layout. */
@@ -2289,14 +2322,7 @@ html:not(.dark)::view-transition-new(root) {
     text-underline-offset: 4px;
   }
 
-  :is(
-    .brand,
-
-    .footer-links a,
-    .text-link,
-    .breadcrumb,
-    .article-toc a
-  ):hover,
+  :is(.brand, .footer-links a, .text-link, .breadcrumb, .article-toc a):hover,
   :is(.writing-row, .project-row, .lab-card):hover :is(h2, h3) {
     color: var(--bg);
     background: var(--ink);
@@ -2324,4 +2350,3 @@ html:not(.dark)::view-transition-new(root) {
     filter: none;
   }
 }
-

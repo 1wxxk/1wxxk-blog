@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeProvider, useTheme } from "next-themes";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { navigation, site } from "@/config/site";
@@ -22,7 +22,9 @@ export function Providers({ children }: { children: ReactNode }) {
 }
 function ThemeSwitch() {
   const { resolvedTheme, setTheme } = useTheme();
+  const isTransitioning = useRef(false);
   function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
+    if (isTransitioning.current) return;
     const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
     if (
       !document.startViewTransition ||
@@ -39,33 +41,25 @@ function ThemeSwitch() {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y),
     );
+    const root = document.documentElement;
+    root.style.setProperty("--theme-transition-x", `${x}px`);
+    root.style.setProperty("--theme-transition-y", `${y}px`);
+    root.style.setProperty("--theme-transition-radius", `${radius}px`);
+    root.dataset.themeTransition = nextTheme;
+    isTransitioning.current = true;
     const transition = document.startViewTransition(() => {
       flushSync(() => setTheme(nextTheme));
+      root.classList.toggle("dark", nextTheme === "dark");
+      root.classList.toggle("light", nextTheme === "light");
+      root.style.colorScheme = nextTheme;
     });
-    transition.ready
-      .then(() => {
-        document.documentElement.animate(
-          {
-            clipPath:
-              nextTheme === "dark"
-                ? [
-                    `circle(${radius}px at ${x}px ${y}px)`,
-                    `circle(0px at ${x}px ${y}px)`,
-                  ]
-                : [
-                    `circle(0px at ${x}px ${y}px)`,
-                    `circle(${radius}px at ${x}px ${y}px)`,
-                  ],
-          },
-          {
-            duration: 500,
-            easing: "ease-in-out",
-            pseudoElement:
-              nextTheme === "dark"
-                ? "::view-transition-old(root)"
-                : "::view-transition-new(root)",
-          },
-        );
+    void transition.finished
+      .finally(() => {
+        isTransitioning.current = false;
+        delete root.dataset.themeTransition;
+        root.style.removeProperty("--theme-transition-x");
+        root.style.removeProperty("--theme-transition-y");
+        root.style.removeProperty("--theme-transition-radius");
       })
       .catch(() => {});
   }
