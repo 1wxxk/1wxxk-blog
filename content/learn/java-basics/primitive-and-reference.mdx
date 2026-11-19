@@ -1,0 +1,872 @@
+---
+title: "기본형과 참조형"
+draft: false
+reviewed: true
+---
+
+자바에서 참조형을 제대로 이해하는 것은 정말 중요합니다.
+
+이 차이를 알아야 객체를 여러 곳에서 공유하거나 메서드에 전달할 때 발생하는 문제를 이해할 수 있습니다.
+
+
+
+## 기본형과 참조형은 왜 나누는 걸까요?
+
+먼저 기존 방식을 생각해 봅시다
+
+학생 한명의 정보를 저장하려고 합니다.
+
+```java
+String name = "학생1";
+int age = 15;
+int grade = 90;
+```
+
+이렇게 저장해도 됩니다.
+
+그런데 학생이 100명이라면 이름, 나이, 성적을 각각 관리해야 합니다.
+
+그래서 1장에서 클래스를 배웠습니다.
+
+```java
+public class Student {
+    String name;
+    int age;
+    int grade;
+}
+```
+
+이제 관련 데이터를 하나로 묶을 수 있습니다.
+
+```java
+Student student1 = new Student();
+student1.name = "학생1";
+student1.age = 15;
+student1.grade = 90;
+```
+
+그런데 여기서 중요한 차이가 생깁니다.
+
+```java
+int age = 15;
+Student student1 = new Student();
+```
+
+둘다 변수처럼 보이지만 변수 안에 저장되는 내용은 전혀 다릅니다.
+
+
+
+### 기본형은 값을 직접 저장합니다
+
+```java
+int age = 15;
+```
+
+이 코드는 `age`라는 변수에 실제 숫자 `15`를 저장합니다.
+
+<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/01-image.png" alt="기본형과 참조형 설명 그림 1" width={402} height={323} tone="dark" />
+
+실제 값이 저장되므로 바로 계산할 수 있습니다.
+
+```java
+int a = 10;
+int b = 20;
+int sum = a + b; // 30
+```
+
+
+
+### 참조형은 객체의 위치를 저장합니다
+
+이번에는 다음 코드를 보겠습니다.
+
+```java
+Student student1 = new Student();
+```
+
+이 코드는 다음과 같은 과정으로 동작한다고 이해하면 됩니다.
+
+1. `new Student()`가 새로운 학생 객체를 생성합니다.
+2. 객체가 생성된 위치를 가리키는 참조값이 만들어집니다.
+3. 그 참조값을 `student1` 변수에 저장합니다.
+
+<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/02-image.png" alt="기본형과 참조형 설명 그림 2" width={1115} height={555} tone="dark" />
+
+여기서 반드시 구분해야 합니다.
+
+- `student1`은 객체 자체가 아니라 객체를 가리키는 변수입니다.
+- `new Student()`로 생성한 것이 실제 객체입니다.
+- `x001`은 해당 객체를 찾아가기 위한 참조값입니다.
+
+택배를 생각하면 쉽습니다.
+
+
+집 자체를 가지고 다니는 것이 아니라 집의 주소를 알고 있는 것입니다. 
+
+
+주소를 통해 실제 집에 찾아갈 수 있습니다.
+
+참조형도 마찬가지입니다.
+
+```java
+student1.age = 15;
+```
+
+
+ 이 코드는 `student1`에 저장된 참조값을 이용해 실제 객체를 찾아간 다음, 
+
+
+그 객체의 `age`를 변경하는 것입니다. 
+
+### 기본형과 참조형의 종류
+
+| 기본형(Primitive Type) | 참조형(Reference Type) |
+| --- | --- |
+| `int` | `Student` |
+| `long` | `Data` |
+| `double` | `String` |
+| `boolean` | `int[]` |
+| `char`, `float` 등 | 모든 클래스 및 배열 타입 |
+
+복잡해 보이지만 자바가 제공하는 8가지 기본형을 제외하면 나머지 데이터 타입은 참조형입니다.
+
+
+
+그렇다면 `String`은 뭘까요?
+
+분명 참조형으로 분류되는데 문자값을 바로 넣을수 있습니다.
+
+자바에서 `String`은 특별합니다.
+
+결론부터 말하면 `String`도 클래스이므로 참조형입니다.
+
+하지만 문자는 매우 자주 다루기 때문에 자바에서 특별히 편의 기능을 제공하는 것입니다.
+
+
+
+### 기본형과 참조형은 계산 방식도 다릅니다
+
+```java
+int a = 10;
+int b = 20;
+int sum = a + b; // 가능
+```
+
+기본형은 숫자를 직접 저장하므로 연산할 수 있습니다.
+
+```java
+Student s1 = new Student();
+Student s2 = new Student();
+// s1 + s2; // 컴파일 오류
+```
+
+참조형 변수끼리는 숫자처럼 더할 수 없습니다.
+
+하지만 객체 내부의 숫자 필드라면 가능합니다.
+
+```java
+s1.grade = 100;
+s2.grade = 90;
+int sum = s1.grade + s2.grade; // 190
+```
+
+어떻게 가능할까요?
+
+`s1.grade`와 `s2.grade`는 각각 객체의 필드에 접근한 결과이며, 그 필드의 타입은 `int`(기본형)이기 때문입니다.
+
+
+
+## 변수 대입은 어떻게 동작할까요?
+
+> **자바는 항상 변수의 값을 복사해서 대입한다.**
+
+
+
+### 기본형: 숫자 자체를 복사합니다
+
+```java
+public class VarChange1 {
+    public static void main(String[] args) {
+        int a = 10;
+        int b = a;
+        System.out.println("a = " + a);
+        System.out.println("b = " + b);
+        a = 20;
+        System.out.println("a = " + a);
+        System.out.println("b = " + b);
+        b = 30;
+        System.out.println("a = " + a);
+        System.out.println("b = " + b);
+    }
+}
+```
+
+```java
+a = 10
+b = 10
+a = 20
+b = 10
+a = 20
+b = 30
+```
+
+왜 이런 결과가 나올까요?
+
+첫 번째: `int a = 10`
+
+`a`라는 변수에 10을 저장합니다.
+
+두 번째: `int b = a`
+
+`a`에 저장된 값을 복사해 `b`에 저장합니다.
+
+중요한 점은 `a`라는 변수를 복사하는 것이 아니라, 그 안에 저장된 숫자 10을 복사한다는 것입니다.
+
+세 번째: `a = 20`
+
+`a`에 저장된 값을 20으로 변경합니다.
+
+`b`는 별개의 변수이므로 여전히 10입니다.
+
+네 번째: `b = 30`
+
+이번에는 `b`의 값만 30으로 변경됩니다.
+
+
+
+<LearnExercise src="/learn-media/java-basics/primitive-and-reference/03-java-variable-steps-blog.html" title="기본형과 참조형 실습 3" />
+
+
+
+기본형은 값을 복사해 별도의 변수에 저장하므로 각각 독립적으로 변경할 수 있습니다.
+
+
+
+### 참조형: 객체가 아니라 참조값을 복사합니다
+
+```java
+public class VarChange2 {
+    public static void main(String[] args) {
+        Data dataA = new Data();
+        dataA.value = 10;
+       
+        Data dataB = dataA;
+        System.out.println(dataA.value); // 10
+        System.out.println(dataB.value); // 10
+        
+        dataA.value = 20;
+        System.out.println(dataA.value); // 20
+        System.out.println(dataB.value); // 20
+        
+        dataB.value = 30;
+        System.out.println(dataA.value); // 30
+        System.out.println(dataB.value); // 30
+    }
+}
+```
+
+기본형과 다르게 두 변수의 값이 함께 변경됩니다.
+
+왜 그럴까요?
+
+
+
+① 객체 생성
+
+```java
+Data dataA = new Data();
+dataA.value = 10;
+```
+
+`new Data()`로 객체가 하나 생성됩니다.
+
+`dataA`에는 해당 객체의 참조값 `x001`이 저장되었다고 가정하겠습니다.
+
+
+
+② 참조값 복사
+
+```java
+Data dataB = dataA;
+```
+
+여기서 가장 많이 하는 착각이 있습니다.
+
+`dataA`가 참조하는 객체가 `dataB`에 복제된다고 생각하는 것입니다.
+
+하지만 그렇지 않습니다.
+
+`dataA`에 들어 있는 `x001`이라는 참조값만 복사합니다.
+
+<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/04-image.png" alt="기본형과 참조형 설명 그림 4" width={1285} height={747} tone="dark" />
+
+③ dataA를 통해 객체 변경
+
+```java
+dataA.value = 20;
+```
+
+`dataA`의 참조값 `x001`을 통해 실제 객체에 접근합니다.
+
+그 객체의 `value`를 20으로 변경합니다.
+
+
+
+④ dataB에서도 변경 결과 확인
+
+```java
+System.out.println(dataB.value); // 20
+```
+
+`dataB` 역시 `x001`을 가지고 있으므로 동일한 객체의 `value`를 읽습니다.
+
+따라서 20이 나옵니다.
+
+
+
+⑤ dataB를 통해 다시 변경
+
+```java
+dataB.value = 30;
+```
+
+이번에는 `dataB`를 통해 같은 객체를 수정합니다.
+
+이후 `dataA.value`를 읽어도 30입니다.
+
+즉, `dataA`와 `dataB`의 값이 연결된 것이 아닙니다.
+
+두 변수가 같은 객체를 바라보고 있기 때문에 객체의 변경 결과가 공유되는 것입니다.
+
+
+
+
+
+## 메서드 호출에서도 값이 복사됩니다
+
+> **자바는 항상 변수의 값을 복사해서 대입한다.**
+
+변수끼리 값을 대입하는 것과 메서드에 값을 전달하는 것은 같은 원리로 동작합니다.
+
+메서드의 매개변수도 결국 하나의 변수이기 때문입니다.
+
+
+
+### 기본형을 전달하면 원본이 바뀔까요?
+
+```java
+public class MethodChange1 {
+    public static void main(String[] args) {
+        int a = 10;
+        System.out.println("메서드 호출 전: a = " + a);
+        changePrimitive(a);
+        System.out.println("메서드 호출 후: a = " + a);
+    }
+    static void changePrimitive(int x) {
+        x = 20;
+    }
+}
+```
+
+```java
+메서드 호출 전: a = 10
+메서드 호출 후: a = 10
+```
+
+`changePrimitive()` 안에서 `x`를 20으로 변경했는데, 왜 `a`는 여전히 10일까요?
+
+
+
+① main()에서 변수 a 생성
+
+```java
+int a = 10;
+```
+
+`a`에는 숫자 10이 저장됩니다.
+
+
+
+② changePrimitive(a) 호출 
+
+```java
+changePrimitive(a); //int x = 10;
+```
+
+`a`에 들어 있는 10을 복사해서 매개변수 `x`에 저장합니다.    ③ 메서드 내부에서 x 변경
+
+```java
+x = 20;
+```
+
+여기서 변경되는 것은 `x`라는 변수입니다.
+
+`a`는 별도의 변수이므로 영향을 받지 않습니다.
+
+
+
+④ 메서드 종료
+
+메서드가 종료되면 지역변수인`x`는 더 이상 사용할 수 없습니다.
+
+하지만 `main()`의 `a`는 여전히 10입니다.
+
+따라서 기본형을 메서드에 전달하면, 메서드 내부에서 매개변수를 변경해도 호출자의 변수는 바뀌지 않습니다.
+
+
+
+### 참조형을 전달하면 어떻게 될까요?
+
+```java
+public class MethodChange2 {
+    public static void main(String[] args) {
+        Data dataA = new Data();
+        dataA.value = 10;
+        System.out.println("호출 전: " + dataA.value);
+        changeReference(dataA);
+        System.out.println("호출 후: " + dataA.value);
+    }
+    static void changeReference(Data dataX) {
+        dataX.value = 20;
+    }
+}
+```
+
+```java
+호출 전: 10
+호출 후: 20
+```
+
+이번에는 메서드가 종료된 후에도 객체의 값이 변경되어 있습니다.
+
+왜일까요?
+
+
+
+① Data 객체 생성
+
+```java
+Data dataA = new Data();
+dataA.value = 10;
+```
+
+객체가 하나 생성되고 `dataA`에 참조값 `x001`이 저장됩니다.
+
+
+
+② changeReference(dataA) 호출
+
+```java
+changeReference(dataA);
+```
+
+앞서 배운 대원칙에 따라 `dataA`의 참조값을 복사합니다.
+
+내부적으로 다음과 같은 관계가 됩니다.
+
+<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/05-image.png" alt="기본형과 참조형 설명 그림 5" width={1285} height={747} tone="dark" />
+
+이제 두 변수가 동일한 객체를 참조합니다.
+
+
+
+③ 객체 내부의 value 수정
+
+```java
+dataX.value = 20;
+```
+
+이 코드는 `dataX` 변수 자체를 변경하는 것이 아닙니다.
+
+`dataX`가 가리키는 객체를 찾아가서 `value` 필드를 수정합니다.
+
+따라서 `dataA`가 바라보는 객체의 값도 20입니다. 정확히는 같은 객체이기 때문에 같은 결과를 보는 것입니다.
+
+
+
+④ 메서드 종료
+
+메서드 종료와 함께 매개변수 `dataX`는 사라집니다.
+
+하지만 원래 객체는 `dataA`가 계속 참조합니다.
+
+그러므로 변경된 `value = 20`을 확인할 수 있습니다.
+
+
+
+## 참조형은 실제 개발에서 왜 중요할까요?
+
+핵심은 객체를 메서드에 전달해 초기화와 출력을 재사용하는 것입니다.
+
+
+
+### 중복되는 초기화
+
+학생 2명을 생성해 보겠습니다.
+
+```java
+Student student1 = new Student(); //학생1
+student1.name = "학생1";
+student1.age = 15;
+student1.grade = 90;
+Student student2 = new Student(); //학생2
+student2.name = "학생2";
+student2.age = 16;
+student2.grade = 80;
+```
+
+학생이 늘어나면 필드를 초기화하는 코드가 계속 반복됩니다.
+
+그래서 초기화 코드를 메서드로 분리합니다.
+
+
+
+```java
+public class Method1 {
+    public static void main(String[] args) {
+        Student student1 = new Student();
+        initStudent(student1, "학생1", 15, 90);
+        Student student2 = new Student();
+        initStudent(student2, "학생2", 16, 80);
+        printStudent(student1);
+        printStudent(student2);
+    }
+    static void initStudent(Student student, String name, int age, int grade) {
+        student.name = name;
+        student.age = age;
+        student.grade = grade;
+    }
+    static void printStudent(Student student) {
+        System.out.println("이름: " + student.name);
+        System.out.println("나이: " + student.age);
+        System.out.println("성적: " + student.grade);
+    }
+}
+```
+
+여기서 객체들이 어떤 역할을 하는지 생각해 봅시다.
+
+`main()`은 학생 객체를 생성하고 `initStudent()`로 넘깁니다.
+
+`initStudent()`는 전달받은 객체의 필드들을 초기화합니다.
+
+`printStudent()`는 같은 객체의 정보를 읽어서 출력합니다.
+
+그런데 `initStudent()`는 객체를 반환하지 않았는데도 실제 객체의 데이터가 변경됩니다.
+
+왜 그럴까요?
+
+바로 전달받은 참조값으로 같은 객체에 접근하기 때문입니다.
+
+
+
+### 객체 생성까지 메서드로 묶을 수 없을까요?
+
+앞선 코드를 보면 객체 생성과 초기화가 별도로 실행됩니다.
+
+```java
+Student student1 = new Student();
+initStudent(student1, "학생1", 15, 90);
+```
+
+이 두 작업을 하나의 메서드로 묶을 수 있습니다.
+
+```java
+static Student createStudent(String name, int age, int grade) {
+    Student student = new Student();
+    student.name = name;
+    student.age = age;
+    student.grade = grade;
+    return student;
+}
+```
+
+이제 다음처럼 호출하면 됩니다.
+
+```java
+Student student1 = createStudent("학생1", 15, 90);
+```
+
+<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/06-image.png" alt="기본형과 참조형 설명 그림 6" width={701} height={357} tone="light" />
+
+여기서 이런 의문이 생길 수 있습니다.
+
+"메서드가 종료되면 지역 변수가 사라지는데, 객체도 사라지는 거 아닌가요?"
+
+그렇지 않습니다.
+
+메서드 안에서 선언한 `student`라는 지역 변수는 사라지지만, 생성한 객체는 별도로 존재합니다.
+
+그 객체를 `student1`이 계속 참조하므로 사용할 수 있습니다.
+
+이 구조를 이해하려면 다음 장에서 더 깊게 배우는 자바 메모리 구조도 연결해서 생각하면 됩니다.
+
+- 스택 영역: 메서드 실행과 지역 변수 등을 관리합니다.
+- 힙 영역: 객체와 배열이 생성되는 공간입니다.
+
+지금은 참조값을 중심으로 이해하고, 스택과 힙의 구체적인 동작은 이후에 더 자세히 학습합니다.
+
+
+
+## 변수는 왜 초기화해야 할까요?
+
+여기서는 멤버 변수와 지역 변수의 차이를 이해해야 합니다.
+
+### 멤버 변수와 지역 변수의 차이
+
+```java
+public class Student {
+    String name;
+    int age;
+}
+```
+
+`name`, `age`는 클래스 내부에 선언된 멤버 변수입니다. 필드(Field)라고도 합니다.
+
+반면 다음 코드를 보겠습니다.
+
+```java
+public static void main(String[] args) {
+    int count = 10;
+    Student student = new Student();
+}
+```
+
+`count`, `student`는 main 메서드 내부에서 선언된 지역 변수입니다.
+
+메서드에 전달되는 매개변수도 지역 변수의 일종입니다.
+
+지역 변수는 이름 그대로 특정 지역에서만 사용되는 변수라는 뜻입니다.
+
+
+
+### 멤버 변수는 자동 초기화됩니다
+
+```java
+public class InitData {
+    int value1;
+    int value2 = 10;
+}
+```
+
+```java
+InitData data = new InitData();
+System.out.println(data.value1); // 0
+System.out.println(data.value2); // 10
+```
+
+`value1`을 직접 초기화하지 않았는데도 0이 출력됩니다.
+
+자바는 객체를 생성할 때 멤버 변수에 기본값을 자동으로 설정하기 때문입니다.
+
+초기값을 지정하지 않았다면  자바가 각 타입에 따라 다음과 같이 초기화 합니다.
+
+
+| 타입 | 기본 초기값 |
+| --- | --- |
+| `int`, `long` 등 정수형 | 0 |
+| `double`, `float` | 0.0 |
+| `boolean` | false |
+| `char` | `'\u0000'` |
+| 참조형 | null |
+
+
+### 지역 변수는 자동 초기화되지 않습니다
+
+```java
+public static void main(String[] args) {
+    int a;
+    System.out.println(a); // 컴파일 오류
+}
+```
+
+지역 변수는 사용하기 전에 반드시 값을 할당해야 합니다.
+
+
+
+## null은 왜 필요할까요?
+
+참조형 변수에는 객체를 가리키는 참조값이 들어갑니다.
+
+그런데 아직 어떤 객체를 사용할지 정해지지 않았다면 어떻게 해야 할까요?
+
+예를 들어 택배를 보내려고 하는데 아직 배송지가 결정되지 않았다고 생각해 보겠습니다.
+
+배송지에 아무 값도 넣지 않고 보관할 방법이 필요합니다.
+
+이럴 때 사용하는 것이 `null`입니다.
+
+
+
+### null은 참조할 객체가 없다는 의미입니다
+
+```java
+Data data = null;
+```
+
+`data`는 참조형 변수이지만 아무 객체도 참조하지 않습니다.
+
+이후 객체를 생성할 수 있습니다.
+
+```java
+data = null;
+```
+
+이렇게 하면 `data`는 더 이상 기존 객체를 참조하지 않습니다.
+
+중요한 점은 null을 대입한다고 객체가 즉시 삭제되는 것은 아니라는 것입니다.
+
+
+
+### 참조하지 않는 객체는 어떻게 될까요?
+
+```java
+Data data = new Data();
+data = null;
+```
+
+첫 번째 줄에서는 객체가 생성됩니다.
+
+두 번째 줄에서는 객체를 가리키던 참조값이 사라집니다.
+
+만약 다른 곳에서도 그 객체에 접근할 수 없다면 더 이상 사용할 수 없는 객체가 됩니다.
+
+이렇게 아무도 참조하지 않는 인스턴스는 사용되지 않고 메모리 용량만 차지할 뿐입니다.
+
+자바는 이런 객체의 메모리를 가비지 컬렉션(Garbage Collection, GC)를 통해 자동으로 회수합니다.
+
+여기서 GC는 메모리를 회수하는 기능이지, null을 대입한 즉시 객체를 삭제하는 명령어는 아닙니다.
+
+
+
+### 다른 변수가 참조한다면 어떻게 될까요?
+
+```java
+Data a = new Data();
+Data b = a;
+a = null;
+b.value = 10;
+System.out.println(b.value);
+```
+
+결과는 10입니다.
+
+왜냐하면 `a`는 참조를 끊었지만 `b`는 여전히 기존 객체를 참조하기 때문입니다.
+
+두 변수가 같은 객체를 가리킬 수 있다는 특징을 다시 떠올리면 이해할 수 있습니다.
+
+
+
+
+
+## NullPointerException
+
+택배를 보내려고 하는데 배송지 주소가 없다면 어디로 가야 할지 알 수 없습니다.
+
+참조형도 똑같습니다.
+
+이 경우 `NullPointerException`이라는 예외가 발생하는데, 개발자를 가장 많이 괴롭히는 예외입니다.
+
+`NullPointerException`은 이름 그대로 `null` 을 가리킬때(`Pointer`)  발생하는 예외(`Exception`) 입니다.
+
+```java
+Data data = null;
+data.value = 10;
+```
+
+`data.value`는 다음과 같은 의미입니다.
+
+- data가 가리키는 객체를 찾아가서 value 필드에 접근하라.
+
+그런데 `data`에 저장된 값은 `null`입니다.
+
+접근할 객체가 존재하지 않으므로 `NullPointerException`이 발생합니다.
+
+
+
+이렇게 보면 지역변수인 경우에는 `null` 문제를 파악하는것이 어렵지 않아 보입니다.
+
+하지만 다음과 같이 멤버변수가 `null`인 경우를 봅시다.
+
+
+
+### 객체 안에 또 다른 객체가 있을 때
+
+```java
+public class BigData {
+    Data data;
+    int count;
+}
+```
+
+```java
+BigData bigData = new BigData();
+System.out.println(bigData.count);
+System.out.println(bigData.data);
+System.out.println(bigData.data.value);
+```
+
+```java
+0
+null
+NullPointerException 발생
+```
+
+왜 이런 오류가 발생할까요?
+
+`BigData` 객체를 생성하면 `count`와 `data` 필드는 자동으로 초기화됩니다.
+
+하지만 참조형 필드 data는 null로 초기화될 뿐, Data 객체가 자동으로 생성되는 것은 아닙니다.
+
+따라서 존재하지 않는 `data`객체의 `value`값을 찾을수 없습니다.
+
+
+
+따라서 다음과 같이 객체를 추가로 생성해야 합니다.
+
+```java
+BigData bigData = new BigData();
+bigData.data = new Data();
+System.out.println(bigData.data.value); // 0
+```
+
+이제 `Data` 객체가 존재하므로 `value`에 접근할 수 있습니다.
+
+새로 생성한 `Data` 객체의 `value`는 `int` 멤버 변수이기 때문에 기본값 0을 가집니다.
+
+<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/07-image.png" alt="기본형과 참조형 설명 그림 7" width={681} height={323} tone="light" />
+
+
+
+### 실무에서 NullPointerException을 만나면?
+
+예를 들어 다음과 같은 코드가 있다고 가정해 보겠습니다.
+
+```java
+user.getAddress().getCity();
+```
+
+여기서 `getAddress()`가 `null`을 반환하면 `getCity()`를 호출할 수 없습니다.
+
+따라서 이런 오류를 만나면 어느 부분이 null인지부터 확인해야 합니다.
+
+이것이 이번 장에서 `null`을 자세하게 배우는 이유입니다.
+
+
+
+## 핵심 정리
+
+1. 기본형은 실제 값, 참조형은 참조값입니다.
+   - 변수에 무엇이 저장되는지 알아야 합니다.
+
+   
+2. 자바는 항상 값을 복사해서 전달합니다.
+   - 참조형이라고 객체 자체를 복사하거나, 호출자의 변수 자체를 전달하는 것이 아닙니다.
+
+   
+3. 참조값이 같으면 같은 객체에 접근합니다.
+   - 한쪽에서 객체의 필드를 변경하면 다른 쪽에서도 그 변경을 확인할 수 있습니다.
+
+   
+
+**자바에서는 무조건 값을 복사하고, 참조형은 객체의 위치를 가리키는 값을 복사하기 때문에 동일한 객체를 공유할 수 있습니다.**

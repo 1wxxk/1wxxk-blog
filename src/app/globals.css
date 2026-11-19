@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "./article-toc.css";
+@import "./site-footer.css";
+@import "./article-code.css";
+@import "./learn-media.css";
 
 @font-face {
   font-family: "Pretendard";
@@ -6,6 +10,30 @@
   font-weight: 100 900;
   font-display: swap;
   src: url("/fonts/PretendardVariable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Pretendard Code Hangul";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/PretendardVariable.woff2") format("woff2");
+  unicode-range:
+    U+1100-11FF, U+302E-302F, U+3130-318F, U+3200-321F, U+3260-327F,
+    U+A960-A97F, U+AC00-D7AF, U+D7B0-D7FF, U+FFA0-FFDC;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/JetBrainsMonoVariable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: italic;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/JetBrainsMonoVariable-Italic.woff2") format("woff2");
 }
 
 :root {
@@ -42,7 +70,9 @@
   --color-foreground: var(--ink);
   --font-sans:
     "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-mono:
+    "Pretendard Code Hangul", "JetBrains Mono", "Pretendard", Consolas,
+    monospace;
 }
 * {
   box-sizing: border-box;
@@ -82,11 +112,17 @@ body {
 .navigation-progress.is-complete {
   opacity: 0;
   transform: scaleX(1);
-  transition: transform 180ms ease-out, opacity 300ms ease-out;
+  transition:
+    transform 180ms ease-out,
+    opacity 300ms ease-out;
 }
 @keyframes navigation-progress {
-  from { transform: scaleX(0.05); }
-  to { transform: scaleX(0.9); }
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
 }
 
 ::selection {
@@ -365,29 +401,6 @@ hr {
 }
 .dark .moon {
   display: none;
-}
-.site-footer {
-  border-top: 1px solid var(--line);
-  padding-block: 34px 38px;
-  margin-top: 100px;
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-}
-.footer-links {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.footer-links a {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.footer-links a:hover {
-  color: var(--accent);
 }
 .home-hero {
   padding-top: 82px;
@@ -970,57 +983,192 @@ input[type="range"] {
   padding-left: 10px;
   margin-top: 15px;
 }
-.article-toc {
-  position: sticky;
-  top: 35px;
-  align-self: start;
-  font-size: 12px;
-  max-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  margin-top: 105px;
-  border-left: 1px solid var(--line);
-  padding-left: 20px;
+.home-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
-.article-toc p {
-  flex-shrink: 0;
-  font-size: 10px;
-  font-family: var(--font-mono);
-  letter-spacing: 0.08em;
-  margin-bottom: 14px;
-}
-.article-toc-list {
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-.article-toc-list::-webkit-scrollbar {
-  display: none;
-}
-.article-toc a {
+.home-path {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
   display: block;
-  padding-block: 6px;
-  padding-inline: 8px;
-  border-left: 2px solid transparent;
-  color: var(--muted);
-  line-height: 1.6;
 }
-.article-toc a:hover {
+.home-path:hover {
+  border-color: var(--accent);
+}
+.home-path h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0;
+  font-size: 19px;
+}
+.home-path p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 10px;
+}
+.learn-topics {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+.learn-series-list {
+  display: grid;
+  gap: 26px;
+}
+.learn-series-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 26px;
+  scroll-margin-top: 20px;
+}
+.learn-series-card header h2 {
+  margin: 7px 0 10px;
+  font-size: 24px;
+}
+.learn-series-card header p {
+  margin-bottom: 8px;
+}
+.learn-series-card > .text-link {
+  margin-top: 14px;
+}
+.lesson-list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+.lesson-list li {
+  border-top: 1px solid var(--line);
+}
+.lesson-list a {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+}
+.lesson-list a:hover strong {
   color: var(--accent);
 }
-.article-toc a[aria-current="location"] {
-  border-left-color: var(--accent);
+.lesson-list small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.lesson-number,
+.lesson-status {
+  font-size: 12px;
+  color: var(--muted);
+}
+.lesson-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.learn-layout {
+  max-width: 1220px;
+  grid-template-columns: 220px minmax(0, 744px);
+  gap: 32px;
+}
+.learn-layout.has-toc {
+  max-width: 1450px;
+  grid-template-columns: 220px minmax(0, 744px) 200px;
+}
+.learn-layout article {
+  min-width: 0;
+}
+.learn-sidebar {
+  align-self: start;
+  position: sticky;
+  top: 32px;
+  border-right: 1px solid var(--line);
+  padding-right: 14px;
+  max-height: 82vh;
+  overflow-y: auto;
+}
+.series-nav ol {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+.series-nav a {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 8px;
+  padding: 9px 8px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--muted);
+}
+.series-nav a small {
+  display: block;
+  font-size: 11px;
+  margin-top: 2px;
+}
+.series-nav a:hover,
+.series-nav a[aria-current="page"] {
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 650;
 }
-.article-toc .subheading {
-  padding-left: 20px;
-  font-size: 11px;
-}
-.mobile-toc {
+.learn-mobile-series {
   display: none;
+}
+.learn-breadcrumb {
+  flex-wrap: wrap;
+}
+.learn-breadcrumb a:hover {
+  color: var(--accent);
+}
+@media (max-width: 1200px) {
+  .learn-layout.has-toc {
+    grid-template-columns: 200px minmax(0, 744px);
+  }
+  .learn-layout .article-toc {
+    display: none;
+  }
+  .learn-mobile-toc {
+    display: block;
+  }
+}
+@media (max-width: 760px) {
+  .home-paths {
+    grid-template-columns: 1fr;
+  }
+  .learn-series-card {
+    padding: 18px;
+  }
+  .lesson-list a {
+    gap: 9px;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+  }
+  .lesson-status svg {
+    display: none;
+  }
+  .learn-layout,
+  .learn-layout.has-toc {
+    display: block;
+  }
+  .learn-sidebar {
+    display: none;
+  }
+  .learn-mobile-series {
+    display: block;
+    margin-bottom: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px;
+    font-size: 14px;
+  }
+  .learn-mobile-series summary {
+    cursor: pointer;
+  }
 }
 .prose {
   font-size: 16px;
@@ -1065,20 +1213,17 @@ input[type="range"] {
   margin: 24px 0;
   color: var(--muted);
 }
-.prose code:not(pre code) {
-  font-size: 0.85em;
-  background: var(--soft);
-  padding: 3px 5px;
-  border-radius: 3px;
-  font-family: var(--font-mono);
-}
 .prose table {
   width: 100%;
   font-size: 13px;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   display: block;
   overflow: auto;
   margin-block: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 .prose th,
 .prose td {
@@ -1088,6 +1233,14 @@ input[type="range"] {
 }
 .prose th {
   background: var(--soft);
+  color: var(--ink);
+  font-weight: 650;
+}
+.prose tbody tr:nth-child(even) td {
+  background: var(--bg);
+}
+.prose tr:last-child td {
+  border-bottom: 0;
 }
 .prose .deliverables-table {
   display: table;
@@ -1223,11 +1376,11 @@ input[type="range"] {
   margin-bottom: 6px;
 }
 .code-block {
-  border: 1px solid var(--line);
+  border: 1px solid #3d424b;
   border-radius: var(--radius);
   overflow: hidden;
   margin: 22px 0;
-  background: var(--code);
+  background: #282c34;
   position: relative;
   min-width: 0;
 }
@@ -1242,6 +1395,7 @@ input[type="range"] {
   background: transparent !important;
 }
 .code-block pre code {
+  font-family: inherit;
   background: none !important;
   padding: 0;
 }
@@ -1250,8 +1404,9 @@ input[type="range"] {
   justify-content: space-between;
   align-items: center;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
+  border-bottom: 1px solid #3d424b;
+  background: #21252b;
+  color: #bbbbbb;
   font-family: var(--font-mono);
   font-size: 10px;
   min-height: 36px;
@@ -1260,18 +1415,13 @@ input[type="range"] {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: var(--muted);
+  color: #bbbbbb;
   font-family: var(--font-sans);
   font-size: 11px;
   padding: 3px 6px;
 }
 .copy-button:hover {
-  color: var(--accent);
-}
-.dark .shiki,
-.dark .shiki span {
-  color: var(--shiki-dark) !important;
-  background-color: transparent !important;
+  color: #89ca78;
 }
 .code-tabs {
   margin: 24px 0;
@@ -1999,20 +2149,14 @@ details summary {
   .article-layout {
     grid-template-columns: minmax(0, 744px);
   }
+  .learn-layout {
+    grid-template-columns: 200px minmax(0, 744px);
+  }
   .article-toc {
     display: none;
   }
   .mobile-toc {
     display: block;
-    border-block: 1px solid var(--line);
-    margin-bottom: 30px;
-    padding-block: 8px;
-  }
-  .mobile-toc a {
-    display: block;
-    font-size: 13px;
-    color: var(--muted);
-    padding-block: 5px;
   }
   .home-hero {
     grid-template-columns: 1fr 230px;
@@ -2153,15 +2297,6 @@ details summary {
     flex-direction: column;
     margin-top: 38px;
     gap: 16px;
-  }
-  .site-footer {
-    flex-direction: column;
-    margin-top: 65px;
-    padding-top: 28px;
-  }
-  .footer-links {
-    gap: 18px;
-    flex-wrap: wrap;
   }
   .metrics-grid {
     grid-template-columns: 1fr;
@@ -2455,7 +2590,7 @@ html[data-theme-transition="light"]::view-transition-new(root) {
     text-underline-offset: 4px;
   }
 
-  :is(.brand, .footer-links a, .text-link, .breadcrumb, .article-toc a):hover,
+  :is(.brand, .text-link, .breadcrumb):hover,
   :is(.writing-row, .project-row, .lab-card):hover :is(h2, h3) {
     color: var(--bg);
     background: var(--ink);

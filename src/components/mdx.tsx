@@ -9,6 +9,7 @@ import { ConcurrencyVisualizer } from "@/features/lab/concurrency";
 import { StepVisualizer, MvcVisualizer } from "@/features/lab/mvc";
 import { getPosts } from "@/lib/content";
 import { ArticleCard } from "./article-card";
+import { LearnDiagram, LearnExercise } from "./learn-media";
 
 export function InteractiveDemo({
   title,
@@ -37,6 +38,8 @@ export async function RelatedArticles({ slugs }: { slugs: string[] }) {
   );
 }
 export const mdxComponents = {
+  LearnDiagram,
+  LearnExercise,
   Callout,
   CodeBlock,
   CodeTabs,

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { compileMDX } from "next-mdx-remote/rsc";
 import rehypeShiki from "@shikijs/rehype";
+import { getCodeTheme } from "@/lib/code-theme.mjs";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { getPost, getPosts, relatedPosts } from "@/lib/content";
@@ -56,10 +57,7 @@ export default async function ArticlePage({
         remarkPlugins: [remarkGfm],
         rehypePlugins: [
           rehypeSlug,
-          [
-            rehypeShiki,
-            { themes: { light: "github-light", dark: "github-dark" } },
-          ],
+          [rehypeShiki, { theme: await getCodeTheme() }],
         ],
       },
     },

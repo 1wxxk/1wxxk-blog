@@ -4,11 +4,14 @@ import { site } from "@/config/site";
 import { getPosts } from "@/lib/content";
 import { SectionTitle, JsonLd } from "@/components/ui";
 import { ArticleCard } from "@/components/article-card";
+import { getLearnCatalog } from "@/lib/learn";
+import { projects } from "@/config/projects";
 
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const posts = await getPosts();
+  const catalog = await getLearnCatalog();
   return (
     <div className="wrap">
       <section className="home-hero home-hero-simple">
@@ -62,6 +65,57 @@ export default async function Home() {
         {posts.slice(0, 3).map((post) => (
           <ArticleCard key={post.slug} post={post} compact />
         ))}
+      </section>
+      <section className="home-section">
+        <SectionTitle
+          number="03"
+          title="학습 시리즈"
+          href="/learn"
+          label="학습 경로 보기"
+        />
+        <div className="home-paths">
+          {catalog.map((series) => (
+            <Link
+              key={series.slug}
+              className="home-path"
+              href={`/learn#${series.slug}`}
+            >
+              <span className="eyebrow">{series.topic}</span>
+              <h3>
+                {series.title} <ArrowRight size={15} />
+              </h3>
+              <p>{series.description}</p>
+              <span className="small muted">
+                {series.lessons.length
+                  ? `${series.lessons.length}개 주제 · ${series.lessons.filter((l) => l.published).length}개 공개`
+                  : "준비 중"}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section className="home-section">
+        <SectionTitle
+          number="04"
+          title="Projects"
+          href="/projects"
+          label="프로젝트 보기"
+        />
+        <div className="home-paths">
+          {projects.map((project) => (
+            <Link
+              key={project.slug}
+              className="home-path"
+              href={`/projects/${project.slug}`}
+            >
+              <span className="eyebrow">{project.korean}</span>
+              <h3>
+                {project.name} <ArrowRight size={15} />
+              </h3>
+              <p>{project.description}</p>
+            </Link>
+          ))}
+        </div>
       </section>
       <JsonLd
         value={{

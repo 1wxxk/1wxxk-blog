@@ -1,6 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeHeadingId } from "../src/lib/article-toc";
+import * as articleToc from "../src/lib/article-toc";
+const { activeHeadingId } = articleToc;
+
+test("active link scrolls only far enough to remain visible inside a long TOC", () => {
+  assert.ok("tocScrollDelta" in articleToc);
+  const scrollDelta = articleToc.tocScrollDelta as (
+    list: { top: number; bottom: number },
+    link: { top: number; bottom: number },
+  ) => number;
+  assert.equal(
+    scrollDelta({ top: 100, bottom: 300 }, { top: 290, bottom: 320 }),
+    20,
+  );
+  assert.equal(
+    scrollDelta({ top: 100, bottom: 300 }, { top: 80, bottom: 110 }),
+    -20,
+  );
+  assert.equal(
+    scrollDelta({ top: 100, bottom: 300 }, { top: 120, bottom: 160 }),
+    0,
+  );
+});
 
 test("the first section is active before its heading reaches the reading line", () => {
   assert.equal(

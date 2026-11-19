@@ -1,0 +1,406 @@
+---
+title: "패키지"
+draft: false
+reviewed: true
+---
+
+## 패키지는 왜 필요할까요?
+
+패키지는 클래스가 많아졌을 때, 관련 있는 클래스끼리 묶어서 관리하기 위한 기능입니다.
+
+쉽게 말하면 컴퓨터의 폴더와 비슷합니다.
+
+
+왜 클래스 끼리 묶어서 관리해야 할까요?
+
+
+
+
+
+여러분이 쇼핑몰 시스템을 개발한다고 가정해봅시다.
+
+
+```java
+User
+Product
+Order
+```
+
+처음에는 클래스가 세 개뿐입니다.
+
+이 정도면 어떤 클래스가 무슨 일을 하는지 바로 알 수 있습니다.
+
+
+
+그런데 쇼핑몰에 점점 기능을 추가하기 시작합니다.
+
+```java
+User
+UserManager
+UserHistory
+Product
+ProductCatalog
+ProductImage
+Order
+OrderService
+OrderHistory
+ShoppingCart
+CartItem
+Payment
+PaymentHistory
+Shipment
+ShipmentTracker
+```
+
+회원, 상품, 주문, 결제, 배송 기능이 늘어나면서 클래스가 15개가 되었습니다.
+
+서비스가 더 커지면 클래스가 수백 개, 수천 개까지 늘어날 수도 있습니다.
+
+
+모든 클래스를 한곳에 넣으면 필요한 클래스를 찾기 어려워집니다. 
+
+
+관련 기능이 어디에 있는지도 파악하기 어렵습니다.
+
+
+
+관련 클래스를 묶어 컴퓨터에서 사진, 영상, 문서를 폴더별로 정리하듯 해 봅시다.
+
+<LearnDiagram src="/learn-media/java-basics/packages/01-image.png" alt="패키지 설명 그림 1" width={1305} height={658} tone="dark" />
+
+이렇게 분리하면 회원 관련 코드를 찾을 때 `user` 패키지만 확인하면 됩니다.
+
+이것이 패키지를 사용하는 첫 번째 이유입니다.
+
+
+여기서 한 가지 더 중요한 역할이 있습니다. 
+
+
+패키지가 다르면 같은 이름의 클래스도 구분해서 사용할 수 있습니다. 이 부분은 뒤에서 설명하겠습니다.
+
+
+
+## 패키지는 실제로 어떻게 사용할까요?
+
+패키지 사용법을 코드로 확인해봅시다.
+
+패키지를 먼저 만들고 그 다음에 클래스를 만들어야 합니다.
+
+```java
+package pack;
+
+public class Data {
+    public Data() {
+        System.out.println("패키지 pack Data 생성");
+    }
+}
+```
+
+```java
+package pack;
+```
+
+이 코드는 현재 `Data` 클래스가 `pack` 패키지에 소속되어 있다는 뜻입니다.
+
+
+
+이어서 `pack.a` 패키지에 `User` 클래스를 만들어 봅시다.
+
+```java
+package pack.a;
+
+public class User {
+    public User() {
+        System.out.println("패키지 pack.a 회원 생성");
+    }
+}
+```
+
+`pack.a`는 `pack`과 이름이 다르기 때문에 별개의 패키지입니다.
+
+
+
+### 같은 패키지와 다른 패키지의 클래스 사용
+
+```java
+package pack;
+
+public class PackageMain1 {
+    public static void main(String[] args) {
+        Data data = new Data();
+        pack.a.User user = new pack.a.User();
+    }
+}
+```
+
+코드를 보면 두 객체를 생성하는 부분이 서로 다릅니다.
+
+```java
+Data data = new Data();
+```
+
+`Data`는 `PackageMain1`과 같은 `pack` 패키지에 있습니다.
+
+따라서 클래스 이름만 사용해도 됩니다.
+
+
+
+반면에 다음 코드는 다릅니다.
+
+```java
+pack.a.User user = new pack.a.User();
+```
+
+`User`는 `pack.a`라는 다른 패키지에 있습니다.
+
+그래서 어느 패키지의 `User`를 사용할 것인지 전체 경로를 적어줍니다.
+
+이것을 전체 클래스 이름(Fully Qualified Class Name, FQCN)이라고 합니다.
+
+
+
+실행 결과는 다음과 같습니다.
+
+```java
+패키지 pack Data 생성
+패키지 pack.a 회원 생성
+```
+
+여기까지 이해하면 패키지의 기본적인 사용법은 끝입니다.
+
+그런데 다른 패키지의 클래스를 사용할 때마다 `pack.a.User`처럼 길게 작성해야 하면 불편하지 않을까요?
+
+이를 해결하기 위해 `import`가 있습니다.
+
+
+
+## import
+
+`import`를 사용해 전체경로를 적어야 하는 불편함을 해결해봅시다.
+
+```java
+package pack;
+
+import pack.a.User;
+
+public class PackageMain2 {
+    public static void main(String[] args) {
+        Data data = new Data();
+        User user = new User();
+    }
+}
+```
+
+달라진 부분은 두 곳입니다.
+
+먼저 클래스 위에서 사용할 클래스를 지정합니다.
+
+```java
+import pack.a.User;
+```
+
+그러면 코드에서는 패키지 이름을 생략할 수 있습니다.
+
+```java
+User user = new User();
+```
+
+중요한 점은 `import`가 클래스를 복사하거나 옮기는 기능은 아니라는 것입니다.
+
+
+원래 클래스는 여전히 `pack.a`에 있습니다. 
+
+
+단지 클래스 이름을 짧게 사용할 수 있게 해줍니다.
+
+
+
+다음과 같이 작성할 수도 있습니다.
+
+```java
+import pack.a.*;
+```
+
+`*`는 해당 패키지에 있는 모든 클래스를 간단한 이름으로 사용할 수 있게 한다는 뜻입니다.
+
+
+| import 방식 | 의미 |
+| --- | --- |
+| `import pack.a.User;` | User 클래스 지정 |
+| `import pack.a.*;` | pack.a의 모든 클래스 대상 |
+
+
+**단, ****`pack.a.*`****에 ****`pack.a.b`****처럼 더 아래에 있는 패키지의 클래스까지 포함되지는 않습니다.**
+
+오직 `pack.a`에 존재하는 클래스만 포함합니다.
+
+
+
+## 클래스 이름이 같으면 어떻게 될까요?
+
+패키지는 클래스 정리만을 위한 기능이 아닙니다.
+
+서로 다른 패키지에서 같은 이름의 클래스를 사용할 수 있게 해주는 역할도 합니다.
+
+다음과 같은 상황을 가정하겠습니다.
+
+```java
+pack
+ ├─ a
+ │   └─ User.java
+ └─ b
+     └─ User.java
+```
+
+둘 다 `User`라는 이름을 사용합니다.
+
+하지만 자바는 다음처럼 패키지까지 포함해서 클래스를 구분합니다.
+
+- `pack.a.User`
+- `pack.b.User`
+
+따라서 둘은 완전히 다른 클래스입니다.
+
+
+
+코드를 통해 직접 확인해봅시다.
+
+```java
+package pack;
+
+import pack.a.User;
+
+public class PackageMain3 {
+    public static void main(String[] args) {
+        User userA = new User();
+        pack.b.User userB = new pack.b.User();
+    }
+}
+```
+
+여기서는 `pack.a.User`를 import했습니다.
+
+따라서 `User`라고만 작성하면 `pack.a.User`를 의미합니다.
+
+반면 `pack.b.User`는 전체 경로를 작성해서 구분합니다.
+
+같은 이름의 클래스 두 개를 일반적인 `import`문으로 동시에 가져와서 둘 다 `User`라고 사용할 수는 없습니다.
+
+이런 상황에서 자주 사용하는 클래스를 import하고, 나머지는 전체 경로를 사용하는것이 편합니다.
+
+
+
+## 패키지 규칙
+
+이제 실제로 패키지를 작성할 때 지켜야 할 규칙을 알아보겠습니다.
+
+
+
+### 패키지 이름과 폴더 위치
+
+```java
+package com.helloshop.user;
+```
+
+코드는 `com.helloshop.user` 패키지에 소속되어 있다는 뜻입니다.
+
+소스 폴더를 기준으로 실제 디렉터리 구조도 다음과 같이 맞춥니다.
+
+```java
+src/
+ └─ com/
+     └─ helloshop/
+         └─ user/
+             └─ User.java
+```
+
+
+
+### 소문자 사용과 도메인 역순
+
+패키지 명을 작성할때는 이름을 소문자로 사용하는 것이 관례입니다.
+
+패키지 이름을 소문자로 사용하는 이유는 운영체제마다 대소문자를 구분하는 방식이 다르기 때문입니다.
+
+예를 들어 다음 두 패키지가 있다고 가정하겠습니다.
+
+```java
+package com.Google;
+package com.google;
+```
+
+운영체제에 따라 다르게 처리될 수 있습니다.
+
+- Windows: 일반적으로 `Google`과 `google`을 같은 폴더로 취급합니다.
+- Linux: `Google`과 `google`을 서로 다른 폴더로 취급합니다.
+- macOS: 기본 파일 시스템 설정에서는 대소문자를 구분하지 않습니다.
+
+따라서 Windows에서는 잘 동작하던 프로젝트가 Linux 서버에서는 경로 문제를 일으킬 수 있습니다.
+
+이런 혼란을 줄이기 위해 자바에서는 패키지 이름을 모두 소문자로 작성하는 관례를 사용합니다.
+
+
+
+그리고 도메인 이름은 거꾸로 작성하는것이 관례입니다.
+
+패키지를 큰 범위부터 작은 범위로 정리하기 위해서입니다.
+
+예를 들어 `com.google.user`를 보면 다음과 같습니다.
+
+<LearnDiagram src="/learn-media/java-basics/packages/02-image.png" alt="패키지 설명 그림 2" width={1285} height={215} tone="dark" />
+
+- `com`: 여러 조직이 사용하는 최상위 도메인
+- `google`: 그중 구글이라는 조직
+- `user`: 구글 프로젝트의 회원 관련 기능
+
+이렇게 최상위 도메인(`com`) → 조직(`google`) → 기능(`user`) 순서로 정리됩니다.
+
+이 부분은 필수는 아닙니다. 말 그대로 관레입니다.
+
+다만 하지만 수 많은 외부 라이브러리가 함께 사용되면 같은 패키지에 같은 클래스 이름이 존재할 수도 있습니다.
+
+이렇게 도메인 이름을 거꾸로 사용하면 이런 문제를 방지할 수 있습니다.
+
+
+
+### 하위 패키지는 같은 패키지가 아닙니다
+
+이 부분은 꼭 이해하셔야 합니다.
+
+파일 탐색기에서는 `pack.a`가 `pack` 폴더 안에 있으니 같은 그룹처럼 보입니다.
+
+하지만 자바는 다음 세 패키지를 서로 다른 패키지로 취급합니다.
+
+```java
+pack
+pack.a
+pack.b
+```
+
+
+예를 들어 `pack.a`가 `pack`의 하위 패키지에 있더라도 `pack`에 속한 클래스에서 `pack.a`의 클래스를 사용하려면 
+
+
+`import`하거나 패키지명을 포함한 전체 클래스 이름을 작성해야 합니다.
+
+```java
+package pack;
+
+import pack.a.User; //하위 패키지여도 import
+
+public class Main {
+    public static void main(String[] args) {
+        User user = new User();
+    }
+}
+```
+
+
+
+## 3줄 요약
+
+1. 패키지는 클래스 관리와 이름 충돌을 해결합니다. 클래스가 많아져도 기능별로 정리할 수 있고, 서로 다른 패키지에서 같은 클래스 이름을 사용할 수 있습니다.
+2. import는 편의를 위한 문법입니다. 클래스 자체를 이동하거나 복사하는 것이 아니라 이름을 짧게 쓰도록 도와줍니다.
+3. 하위 패키지는 같은 패키지가 아닙니다. `pack`과 `pack.a`는 서로 독립적인 패키지입니다. 따라서 하위 패키지라고 해서 같은 패키지의 접근 권한을 공유하지 않습니다.
+
+패키지는 관련 클래스를 묶고 구분하며, import는 다른 패키지의 클래스를 편리하게 사용하도록 해줍니다.

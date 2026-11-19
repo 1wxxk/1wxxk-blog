@@ -1,0 +1,64 @@
+.diagram-card {
+  margin: 24px 0;
+  padding: 8px;
+  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.diagram-card img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 3px;
+}
+.diagram-dark {
+  filter: invert(0.95) hue-rotate(180deg) saturate(0.85);
+}
+.diagram-light {
+  filter: none;
+}
+.dark .diagram-dark {
+  filter: brightness(1.07) sepia(0.04);
+}
+.dark .diagram-light {
+  filter: invert(0.91) hue-rotate(180deg) saturate(0.85);
+}
+.exercise-frame {
+  margin: 24px 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+  background: #1b1c1b;
+}
+.exercise-label {
+  background: var(--soft);
+  padding: 9px 14px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--line);
+}
+.exercise-frame iframe {
+  display: block;
+  width: 100%;
+  height: 700px;
+  margin: 0;
+  border: 0;
+  background: #1b1c1b;
+}
+.prose .exercise-frame a {
+  display: block;
+  padding: 8px 14px;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--soft);
+  text-decoration: none;
+}
+.prose .exercise-frame a:hover {
+  text-decoration: underline;
+}

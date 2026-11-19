@@ -1,0 +1,118 @@
+---
+title: "final"
+draft: false
+reviewed: true
+---
+
+`final`키워드는 말 그대로 끝 이라는 뜻입니다.
+
+변수에 `final`이 붙으면 다시는 값을 변경할 수 없습니다.
+
+참고로 `final`은 클래스, 메서드를 포함한 여러 곳에 붙을 수 있습니다.
+
+지금은 변수에 붙는 `final`키워드를 알아봅시다.
+
+나머지 `final`의 사용법은 상속을 먼저 알아본뒤 설명하겠습니다.
+
+## final 변수
+
+각 변수에 따라 어떻게 동작하는지 알아봅시다.
+
+### final 지역 변수
+
+```java
+public class FinalLocalMain {
+    public static void main(String[] args) {
+    
+        final int data1; //final 지역 변수1
+        data1 = 10;
+        //data1 = 20; //컴파일 오류
+        
+        final int data2 = 10; //final 지역 변수2
+        //data2 = 20; //컴파일 오류
+        
+        method(10);
+    }
+    
+    //final 매개변수
+    static void method(final int parameter) {
+        //parameter = 20; //컴파일 오류
+    }
+}
+```
+
+여기서 중요한 것은 선언하는 순간부터 무조건 값을 넣어야 하는 것은 아니라는 점입니다.
+
+- `final int data1;`은 아직 값이 없으므로 처음 한 번 할당할 수 있습니다.
+- `final int data2 = 10;`은 이미 값이 있으므로 더는 할당할 수 없습니다.
+- `final int parameter`는 메서드에 전달받은 값(10)을 메서드 내부에서 바꿀 수 없습니다.
+
+
+
+### final 필드(멤버 변수)
+
+지역변수가 아니라 객체의 필드에서는 2가지 방식으로 초기화할수 있습니다.
+
+#### 생성자에서 초기화
+
+```java
+//final 필드 - 생성자 초기화
+public class ConstructInit {
+    final int value;
+    public ConstructInit(int value) {
+        this.value = value;
+    }
+}
+```
+
+```java
+ConstructInit a = new ConstructInit(10);
+ConstructInit b = new ConstructInit(20);
+System.out.println(a.value); //10
+System.out.println(b.value); //20
+```
+
+근데 분명히 `final`은 값이 하나라고 했습니다.
+
+여기서는 왜 왜 10과 20이라는 다른 값을 가질까요?
+
+`final`이 모든 객체의 값을 똑같이 만들라는 뜻은 아니기 때문입니다.
+
+객체마다 처음 한 번씩 값을 정할 수 있습니다. 대신 생성이 끝난 뒤에는 변경할 수 없습니다.
+
+즉, 객체 a와 b의 값은 각각 다를수 있지만 객체 a의 값이 한번 정해지면 바꿀수 없습니다.
+
+
+
+#### 필드에서 직접 초기화
+
+```java
+//final 필드 - 필드 초기화
+public class FieldInit {
+    static final int CONST_VALUE = 10;
+    final int value = 10;
+}
+```
+
+이번에는 `value`를 선언하면서 10으로 초기화했습니다.
+
+따라서 `FieldInit` 객체를 몇 개 생성하든 `value`는 10입니다.
+
+```java
+FieldInit fieldInit1 = new FieldInit();
+FieldInit fieldInit2 = new FieldInit();
+FieldInit fieldInit3 = new FieldInit();
+
+System.out.println(fieldInit1.value);
+System.out.println(fieldInit2.value);
+System.out.println(fieldInit3.value);
+
+System.out.println(FieldInit.CONST_VALUE); //클래스 변수
+```
+
+```java
+10
+10
+10
+10
+```

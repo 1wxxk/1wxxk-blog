@@ -1,0 +1,24 @@
+/* Use one stack for inline code, code blocks, and text-based demonstrations.
+   Pretendard Code Hangul is a Unicode-range-only face; Latin and symbols
+   therefore use JetBrains Mono, while Hangul uses Pretendard. */
+code,
+pre,
+kbd,
+samp,
+tt {
+  font-family: var(--font-mono);
+}
+
+:is(code, pre) :where(span, strong, em, b, i) {
+  font-family: inherit;
+}
+
+.prose :is(code, kbd, samp, tt):not(pre *),
+.table-wrap :is(code, kbd, samp, tt):not(pre *),
+article :is(code, kbd, samp, tt):not(pre *) {
+  font-size: 0.85em;
+  background: var(--soft);
+  padding: 3px 5px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+}

@@ -9,6 +9,17 @@ const paths = [
   "/blog/pessimistic-lock",
   "/blog/spring-mvc-lifecycle",
   "/blog/measuring-performance",
+  "/learn",
+  ...[
+    "classes-and-data",
+    "primitive-and-reference",
+    "object-oriented-programming",
+    "constructors",
+    "packages",
+    "access-modifiers",
+    "jvm-memory-and-static",
+    "final",
+  ].map((slug) => `/learn/java-basics/${slug}`),
   "/lab",
   "/lab/n-plus-one",
   "/lab/concurrency",
@@ -24,6 +35,14 @@ for (const path of paths) {
   assert.ok(text.includes("1wxxk"), path);
   assert.ok(text.includes('rel="canonical"'), `canonical ${path}`);
   assert.ok(!text.includes("페이지를 불러오지 못했습니다."), `render ${path}`);
+  if (path.startsWith("/learn/java-basics/")) {
+    assert.ok(!text.includes("학습 글 준비 중"), `published ${path}`);
+    assert.ok(!text.includes("비공개 검수용"), `no private banner ${path}`);
+    assert.ok(
+      !text.includes('name="robots" content="noindex'),
+      `indexable ${path}`,
+    );
+  }
   console.log(`PASS ${path}`);
 }
 for (const [path, type, needle] of [
@@ -47,18 +66,34 @@ assert.equal(
   "PNG",
 );
 console.log("PASS Open Graph PNG");
-const font = await fetch(`${base}/fonts/PretendardVariable.woff2`);
-assert.equal(font.status, 200);
-assert.equal(
-  Buffer.from(await font.arrayBuffer())
-    .subarray(0, 4)
-    .toString(),
-  "wOF2",
-);
-console.log("PASS local Pretendard");
+for (const filename of [
+  "PretendardVariable.woff2",
+  "JetBrainsMonoVariable.woff2",
+  "JetBrainsMonoVariable-Italic.woff2",
+]) {
+  const font = await fetch(`${base}/fonts/${filename}`);
+  assert.equal(font.status, 200, filename);
+  assert.equal(
+    Buffer.from(await font.arrayBuffer())
+      .subarray(0, 4)
+      .toString(),
+    "wOF2",
+    filename,
+  );
+  console.log(`PASS local ${filename}`);
+}
+for (const path of [
+  "/learn-media/java-basics/classes-and-data/01-image.png",
+  "/learn-media/java-basics/classes-and-data/07-quiz-blog.html",
+]) {
+  const media = await fetch(`${base}${path}`);
+  assert.equal(media.status, 200, path);
+  console.log(`PASS ${path}`);
+}
 for (const path of [
   "/missing-page",
   "/blog/missing-post",
+  "/learn/java-basics/missing-lesson",
   "/projects/missing-project",
   "/lab/missing-lab",
 ]) {
@@ -66,4 +101,4 @@ for (const path of [
   assert.equal(r.status, 404, path);
   console.log(`PASS 404 ${path}`);
 }
-console.log(`All 24 HTTP checks passed (${base}).`);
+console.log(`All HTTP checks passed (${base}).`);

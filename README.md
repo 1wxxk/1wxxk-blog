@@ -55,7 +55,13 @@ URL 미설정 시 기본값은 `http://localhost:3100`입니다. 이때 robots�
 
 현재 OG 이미지는 Next.js ImageResponse로 로컬 생성하며 외부 이미지 서버가 필요 없습니다. 글에 이미지를 넣으려면 `public/images/`에 저장한 뒤 아래 `ContentImage`를 사용합니다. 서버/클라이언트로 전달되는 환경변수와 렌더 결과에 비밀값을 넣지 마세요.
 
-## 새 글 작성
+## Learn 학습 시리즈
+
+`/learn`은 순서가 있는 학습 경로입니다. `src/features/learn/catalog.ts`에서 시리즈와 순서를 관리하고, 검수한 학습 원고만 `content/learn/<series>/<lesson>.mdx`에 작성합니다. `draft: false`와 `reviewed: true`를 모두 명시하고 본문이 있어야 공개됩니다. 나머지는 준비 중이며 사이트맵에서 제외됩니다. Writing 글과 기존 RSS는 별도로 유지됩니다.
+
+개인 작업용 `content/learn-drafts/`는 git 및 정적 배포에서 제외합니다. 외부 원문과 실습 자료는 저작권·출처·정확성 검토를 마친 뒤 공개용 파일로 옮깁니다. 세부 방향은 [콘텐츠·디자인 전략](docs/blog-content-and-design-strategy.md)을 참고하세요.
+
+## 새 Writing 글 작성
 
 `content/posts/my-new-article.mdx`를 만듭니다. 파일명은 영문 소문자·숫자·하이픈만 사용합니다. 파일명이 URL이 됩니다.
 

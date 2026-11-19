@@ -1,5 +1,5 @@
 import { Children, type ReactNode, type ComponentPropsWithoutRef } from "react";
-import { codeToHtml, type BundledLanguage } from "shiki";
+import { highlightCode } from "@/lib/code-theme.mjs";
 import { CopyFrame, TabGroup } from "./code-client";
 
 export async function CodeBlock({
@@ -11,18 +11,7 @@ export async function CodeBlock({
   language?: string;
   title?: string;
 }) {
-  let html: string;
-  try {
-    html = await codeToHtml(code.trim(), {
-      lang: language as BundledLanguage,
-      themes: { light: "github-light", dark: "github-dark" },
-    });
-  } catch {
-    html = await codeToHtml(code.trim(), {
-      lang: "text",
-      themes: { light: "github-light", dark: "github-dark" },
-    });
-  }
+  const html = await highlightCode(code.trim(), language);
   return (
     <CopyFrame label={title || language} source={code.trim()}>
       <div dangerouslySetInnerHTML={{ __html: html }} />

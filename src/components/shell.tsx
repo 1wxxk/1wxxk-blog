@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 import { ThemeProvider, useTheme } from "next-themes";
 import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { navigation, site } from "@/config/site";
+import { SiteFooter } from "./site-footer.mjs";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
@@ -118,21 +119,11 @@ export function Header() {
 }
 export function Footer() {
   return (
-    <footer className="site-footer wrap">
-      <div className="footer-links">
-        <Link href="/about">
-          이력서 <ArrowUpRight size={13} />
-        </Link>
-        {site.profile.github && (
-          <a href={site.profile.github} target="_blank" rel="noreferrer">
-            GitHub <ArrowUpRight size={13} />
-          </a>
-        )}
-        <a href="/rss.xml">
-          RSS <ArrowUpRight size={13} />
-        </a>
-        <span className="mono">© {new Date().getFullYear()} 1wxxk</span>
-      </div>
-    </footer>
+    <SiteFooter
+      name={site.name}
+      profile={site.profile}
+      navigation={navigation}
+      InternalLink={Link}
+    />
   );
 }

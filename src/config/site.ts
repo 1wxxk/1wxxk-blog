@@ -23,7 +23,7 @@ export const site = {
   profile: {
     name: "Backend Engineer", // Replace with your display name.
     role: "Java · Spring Boot 백엔드 개발자",
-    github: "", // e.g. https://github.com/your-name
+    github: "https://github.com/hwkimv",
     email: "",
     resume: "",
   },
@@ -37,6 +37,7 @@ export const site = {
 };
 export const navigation = [
   { href: "/blog", label: "Writing" },
+  { href: "/learn", label: "Learn" },
   { href: "/lab", label: "Engineering Lab" },
   { href: "/projects", label: "Projects" },
   { href: "/about", label: "이력서" },
