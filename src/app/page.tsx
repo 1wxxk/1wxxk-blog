@@ -82,7 +82,8 @@ export default async function Home() {
             >
               <span className="eyebrow">{series.topic}</span>
               <h3>
-                {series.title} <ArrowRight size={15} />
+                <span className="home-path-title">{series.title}</span>{" "}
+                <ArrowRight size={15} />
               </h3>
               <p>{series.description}</p>
               <span className="small muted">
@@ -110,7 +111,8 @@ export default async function Home() {
             >
               <span className="eyebrow">{project.korean}</span>
               <h3>
-                {project.name} <ArrowRight size={15} />
+                <span className="home-path-title">{project.name}</span>{" "}
+                <ArrowRight size={15} />
               </h3>
               <p>{project.description}</p>
             </Link>

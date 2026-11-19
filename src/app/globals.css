@@ -2591,7 +2591,8 @@ html[data-theme-transition="light"]::view-transition-new(root) {
   }
 
   :is(.brand, .text-link, .breadcrumb):hover,
-  :is(.writing-row, .project-row, .lab-card):hover :is(h2, h3) {
+  :is(.writing-row, .project-row, .lab-card):hover :is(h2, h3),
+  .home-path:hover .home-path-title {
     color: var(--bg);
     background: var(--ink);
     box-shadow:
@@ -2601,7 +2602,7 @@ html[data-theme-transition="light"]::view-transition-new(root) {
     -webkit-box-decoration-break: clone;
   }
 
-  :is(.writing-row, .project-row, .lab-card):hover {
+  :is(.writing-row, .project-row, .lab-card, .home-path):hover {
     text-decoration: none;
   }
 
