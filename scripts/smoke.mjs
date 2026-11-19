@@ -35,6 +35,13 @@ for (const path of paths) {
   assert.ok(text.includes("1wxxk"), path);
   assert.ok(text.includes('rel="canonical"'), `canonical ${path}`);
   assert.ok(!text.includes("페이지를 불러오지 못했습니다."), `render ${path}`);
+  if (path === "/blog") {
+    // Static export must ship the post list in HTML, not only a Suspense fallback.
+    assert.ok(
+      text.includes('href="/blog/jpa-n-plus-one"'),
+      "post list in /blog HTML",
+    );
+  }
   if (path.startsWith("/learn/java-basics/")) {
     assert.ok(!text.includes("학습 글 준비 중"), `published ${path}`);
     assert.ok(!text.includes("비공개 검수용"), `no private banner ${path}`);

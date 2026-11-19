@@ -13,6 +13,14 @@ export function BlogExplorer({ posts }: { posts: PostMeta[] }) {
   return <BlogFilters key={initialTag} posts={posts} initialTag={initialTag} />;
 }
 
+/**
+ * Static export cannot know `?tag=` at build time, so the Suspense boundary
+ * around BlogExplorer prerenders this instead: the full, unfiltered list.
+ */
+export function BlogExplorerFallback({ posts }: { posts: PostMeta[] }) {
+  return <BlogFilters posts={posts} initialTag="" />;
+}
+
 function BlogFilters({
   posts,
   initialTag,

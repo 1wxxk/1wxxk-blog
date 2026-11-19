@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageIntro } from "@/components/ui";
-import { BlogExplorer } from "@/features/blog/explorer";
+import { BlogExplorer, BlogExplorerFallback } from "@/features/blog/explorer";
 import { getPosts, postMeta } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Writing",
@@ -20,7 +20,7 @@ export default async function BlogPage() {
           개념에서 출발해 코드와 검증으로 이어지는 백엔드 이야기.
         </p>
       </PageIntro>
-      <Suspense fallback={<p>글 목록을 불러오는 중입니다.</p>}>
+      <Suspense fallback={<BlogExplorerFallback posts={posts} />}>
         <BlogExplorer posts={posts} />
       </Suspense>
     </div>
