@@ -29,7 +29,7 @@ test("shared footer exposes the same Explore, Topics and General destinations", 
     "/learn#cs",
   ])
     assert.ok(html.includes(`href="${href}"`), href);
-  assert.ok(html.includes('href="https://github.com/hwkimv"'));
+  assert.ok(html.includes('href="https://github.com/1wxxk"'));
   assert.ok(!html.includes('href="mailto:"'));
 });
 
@@ -45,5 +45,5 @@ test("private preview routes internal footer links through the local public site
   );
   assert.ok(html.includes(`href="${origin}/learn#java-basics"`));
   assert.ok(html.includes(`href="${origin}/rss.xml"`));
-  assert.ok(html.includes('href="https://github.com/hwkimv"'));
+  assert.ok(html.includes('href="https://github.com/1wxxk"'));
 });

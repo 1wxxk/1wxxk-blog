@@ -23,7 +23,7 @@ export const site = {
   profile: {
     name: "Backend Engineer", // Replace with your display name.
     role: "Java · Spring Boot 백엔드 개발자",
-    github: "https://github.com/hwkimv",
+    github: "https://github.com/1wxxk",
     email: "",
     resume: "",
   },
