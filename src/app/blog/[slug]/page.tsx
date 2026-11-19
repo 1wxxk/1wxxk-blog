@@ -12,6 +12,7 @@ import { ArticleCard } from "@/components/article-card";
 import { JsonLd } from "@/components/ui";
 import { site } from "@/config/site";
 import { mdxPolicy } from "@/lib/mdx-policy";
+import { ArticleToc } from "@/features/blog/article-toc";
 
 export async function generateStaticParams() {
   return (await getPosts()).map((p) => ({ slug: p.slug }));
@@ -167,12 +168,7 @@ export default async function ArticlePage({
           }}
         />
       </article>
-      {!!post.toc.length && (
-        <aside className="article-toc" aria-label="이 글의 목차">
-          <p>ON THIS PAGE</p>
-          {tocLinks}
-        </aside>
-      )}
+      {!!post.toc.length && <ArticleToc key={slug} headings={post.toc} />}
     </div>
   );
 }
