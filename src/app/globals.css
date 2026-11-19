@@ -963,7 +963,7 @@ input[type="range"] {
   color: var(--muted);
   margin-bottom: 26px;
 }
-.breadcrumb:hover {
+a.breadcrumb:hover {
   color: var(--accent);
 }
 .article-header h1 {
@@ -2590,9 +2590,10 @@ html[data-theme-transition="light"]::view-transition-new(root) {
     text-underline-offset: 4px;
   }
 
-  :is(.brand, .text-link, .breadcrumb):hover,
+  :is(.brand, .text-link, a.breadcrumb, .learn-breadcrumb a):hover,
   :is(.writing-row, .project-row, .lab-card):hover :is(h2, h3),
-  .home-path:hover .home-path-title {
+  .home-path:hover .home-path-title,
+  .lesson-list a:hover strong {
     color: var(--bg);
     background: var(--ink);
     box-shadow:
@@ -2602,7 +2603,8 @@ html[data-theme-transition="light"]::view-transition-new(root) {
     -webkit-box-decoration-break: clone;
   }
 
-  :is(.writing-row, .project-row, .lab-card, .home-path):hover {
+  :is(.writing-row, .project-row, .lab-card, .home-path):hover,
+  .lesson-list a:hover {
     text-decoration: none;
   }
 
