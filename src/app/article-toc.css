@@ -64,7 +64,7 @@
   text-decoration: none;
 }
 @media (hover: hover) {
-  .article-toc a:hover {
+  .article-toc a:not([aria-current="location"]):hover {
     text-decoration: underline;
     text-underline-offset: 4px;
     color: var(--bg);
