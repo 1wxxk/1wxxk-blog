@@ -1237,6 +1237,12 @@ a.breadcrumb:hover {
   color: var(--ink);
   font-weight: 650;
 }
+/* The header row is the most saturated part of the table: accent mixed into
+   the surface, so it stands out from the zebra stripes in both themes. */
+.prose thead th {
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  border-bottom-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
 .prose tbody tr:nth-child(even) td {
   background: var(--bg);
 }
