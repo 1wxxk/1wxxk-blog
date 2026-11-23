@@ -6,27 +6,6 @@
   border: 1px solid var(--line);
   overflow: hidden;
 }
-.diagram-card img {
-  display: block;
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  margin: 0 auto;
-  border: 0;
-  border-radius: 3px;
-}
-.diagram-dark {
-  filter: invert(0.95) hue-rotate(180deg) saturate(0.85);
-}
-.diagram-light {
-  filter: none;
-}
-.dark .diagram-dark {
-  filter: brightness(1.07) sepia(0.04);
-}
-.dark .diagram-light {
-  filter: invert(0.91) hue-rotate(180deg) saturate(0.85);
-}
 .exercise-frame {
   margin: 24px 0;
   border: 1px solid var(--line);

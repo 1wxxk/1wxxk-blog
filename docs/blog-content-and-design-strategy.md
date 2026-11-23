@@ -71,3 +71,9 @@
 - `scripts/promote-java-lessons.mjs --confirmed-publication`로만 명시적 승격을 실행했다. `content/learn/java-basics/` 공개 MDX는 제목/표/그림/실습 표현 형식을 정리하고 비공개 Notion 주소와 검수 표시는 제거했다. 173개 코드 블록을 원본과 대조해 예제 내용이 보존됨을 확인했다(중첩 코드 펜스의 불필요한 시작 구분자만 정리).
 - `public/learn-media/java-basics/`에 28개 그림 및 9개 스타일 실습을 등록하고 원본 표시본과 바이트 일치 확인. 실습은 sandbox 및 전용 경로 CSP로 격리했다. 미작성 과정은 기존 draft 정책을 유지한다.
 - Next.js 16.4.5로 보안 패치를 적용하여 운영 의존성 `npm audit --omit=dev` 기준 취약점 0건, lint/typecheck/27개 테스트 및 31개 정적 페이지 생성 확인. Java 예제는 학습용 코드와 출력 예시로, 전체 snippets를 실행 가능한 독립 프로그램으로 검증했다고 주장하지 않는다.
+
+## Learn 그림을 HTML/SVG로 전환 (2026-11-23)
+
+- Java 기본 레슨의 PNG 그림 28장을 `src/components/learn-diagrams/`의 HTML/CSS 및 인라인 SVG 컴포넌트로 다시 그렸다. 카드형 19장은 HTML/CSS, 손그림 스타일 9장(접근제어자, 생성자 02, JVM 02·03·09·10, 기본형 06·07)은 SVG로 옮겼고, 색은 사이트 테마 변수를 따라 다크/라이트에서 자동으로 바뀐다. 글자는 선택·검색이 되고, 좁은 화면에서 SVG는 가로 스크롤된다.
+- MDX는 `<LearnDiagram name="레슨/번호" alt="…" />`로 호출한다. 이름 목록은 `src/components/learn-diagrams/names.ts`가 단일 출처이며, `tests/learn-diagrams.test.ts`가 MDX의 모든 그림이 등록돼 있고 PNG가 남아 있지 않은지 검사한다. 기본형과 참조형 04·05는 원본 PNG가 바이트까지 같아서 한 컴포넌트를 함께 쓴다. 원본의 `static 메서드`/`인스턴스 메서드` 표(JVM 12)는 머리글과 체크 열이 어긋나 있어 열을 맞춰 다시 그렸다.
+- `public/learn-media/java-basics/`의 PNG는 삭제했다. HTML 실습 9개는 그대로다. `scripts/promote-java-lessons.mjs`는 일회성 승격 스크립트라 PNG 기반 `<LearnDiagram src=… />`를 만들던 옛 방식이 남아 있으므로, 다시 실행하지 않는다.

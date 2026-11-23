@@ -1,5 +1,7 @@
 // Explicit one-time promotion of the eight user-authorized local learning drafts.
 // This is deliberately not part of the build or deploy pipeline.
+// Outdated: Learn diagrams are now HTML/SVG components (src/components/learn-diagrams),
+// so the PNG-based <LearnDiagram src=... /> output below must not be regenerated.
 import { mkdir, readFile, writeFile, copyFile } from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";

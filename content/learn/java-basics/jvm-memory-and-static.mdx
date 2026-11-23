@@ -21,13 +21,13 @@ reviewed: true
 
 이것들을 구분해서 관리하는 구조가 자바의 메모리 구조입니다.
 
-<LearnDiagram src="/learn-media/java-basics/jvm-memory-and-static/01-image.png" alt="자바 메모리 구조와 static 설명 그림 1" width={1305} height={449} tone="dark" />
+<LearnDiagram name="jvm-memory-and-static/01" alt="메서드 영역, 스택 영역, 힙 영역으로 나뉜 자바 메모리 구조" />
 
 자바의 메모리 구조는 크게 메서드 영역, 스택 영역, 힙 영역 3개로 나눌 수 있습니다.
 
 
 
-<LearnDiagram src="/learn-media/java-basics/jvm-memory-and-static/02-image.png" alt="자바 메모리 구조와 static 설명 그림 2" width={698} height={278} tone="light" />
+<LearnDiagram name="jvm-memory-and-static/02" alt="메서드 영역, 스택 프레임, 힙 인스턴스로 본 실제 자바 메모리 구조" />
 
 
 
@@ -54,7 +54,7 @@ Data b = new Data(20);
 - `static` 변수
 - 런타임 상수 풀 등 클래스 실행에 필요한 공통 정보
 
-<LearnDiagram src="/learn-media/java-basics/jvm-memory-and-static/03-image.png" alt="자바 메모리 구조와 static 설명 그림 3" width={693} height={256} tone="light" />
+<LearnDiagram name="jvm-memory-and-static/03" alt="x001, x002 인스턴스가 메서드 영역의 같은 method() 코드를 호출하는 모습" />
 
 자바에서 특정 클래스로 100개의 인스턴스를 생성하면, 힙 메모리에 100개의 인스턴스가 생깁니다.
 
@@ -272,7 +272,7 @@ System.out.println(data3.count);
 
 `new Data1()`을 실행할 때마다 새로운 객체가 생성되기 때문입니다.
 
-<LearnDiagram src="/learn-media/java-basics/jvm-memory-and-static/08-image.png" alt="자바 메모리 구조와 static 설명 그림 8" width={1301} height={186} tone="dark" />
+<LearnDiagram name="jvm-memory-and-static/08" alt="Data1 객체 A, B, C가 각각 count = 1을 따로 가지는 모습" />
 
 각 객체의 `count`는 자기 것만 셉니다.
 
@@ -310,7 +310,7 @@ Data2 data3 = new Data2("C", counter);
 System.out.println(counter.count);
 ```
 
-<LearnDiagram src="/learn-media/java-basics/jvm-memory-and-static/09-image.png" alt="자바 메모리 구조와 static 설명 그림 9" width={663} height={486} tone="light" />
+<LearnDiagram name="jvm-memory-and-static/09" alt="힙 영역에 Counter 인스턴스 하나와 Data2 인스턴스 세 개가 있는 모습" />
 
 이번에는 `3`이 나옵니다.
 
@@ -365,9 +365,9 @@ System.out.println(Data3.count); // 공유 변수 출력 → 3
 
 마치 클래스에 직접 접근하는 것 처럼 느껴집니다.
 
-<LearnDiagram src="/learn-media/java-basics/jvm-memory-and-static/10-image.png" alt="자바 메모리 구조와 static 설명 그림 10" width={682} height={233} tone="light" />
+<LearnDiagram name="jvm-memory-and-static/10" alt="인스턴스를 만들 때마다 static 변수 count가 증가하는 과정" />
 
-<LearnDiagram src="/learn-media/java-basics/jvm-memory-and-static/11-image.png" alt="자바 메모리 구조와 static 설명 그림 11" width={1284} height={591} tone="dark" />
+<LearnDiagram name="jvm-memory-and-static/11" alt="Data3 객체 세 개가 메서드 영역의 static 변수 count 하나를 공유하는 모습" />
 
 `name`은 객체마다 하나씩 존재합니다.
 
@@ -601,7 +601,7 @@ DecoData.staticCall();
 
 따라서 인스턴스 멤버와 공용 `static` 멤버 모두 접근할 수 있습니다.
 
-<LearnDiagram src="/learn-media/java-basics/jvm-memory-and-static/12-image.png" alt="자바 메모리 구조와 static 설명 그림 12" width={1315} height={463} tone="dark" />
+<LearnDiagram name="jvm-memory-and-static/12" alt="static 메서드와 인스턴스 메서드에서 접근할 수 있는 변수와 메서드의 범위" />
 
 
 

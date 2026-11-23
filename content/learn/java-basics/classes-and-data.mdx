@@ -52,7 +52,7 @@ for (int i = 0; i < names.length; i++) {
 
 그런데 새로운 문제가 생깁니다.
 
-<LearnDiagram src="/learn-media/java-basics/classes-and-data/01-image.png" alt="클래스와 데이터 설명 그림 1" width={1244} height={418} tone="dark" />
+<LearnDiagram name="classes-and-data/01" alt="names, ages, grades 세 배열에 학생 데이터가 따로 저장된 구조" />
 
 학생2의 정보를 삭제하려면 세 배열에서 모두 같은 인덱스의 데이터를 삭제해야 합니다.
 
@@ -68,7 +68,7 @@ for (int i = 0; i < names.length; i++) {
 
 모두 한 학생에게 속한 정보입니다.
 
-<LearnDiagram src="/learn-media/java-basics/classes-and-data/02-image.png" alt="클래스와 데이터 설명 그림 2" width={1255} height={435} tone="dark" />
+<LearnDiagram name="classes-and-data/02" alt="학생1과 학생2의 name, age, grade를 각각 하나로 묶은 모습" />
 
 이것을 가능하게 하는 것이 클래스(Class) 입니다.
 
@@ -125,7 +125,7 @@ Student student2 = new Student();
 
 여기서 `new Student()`는 Student 클래스를 기반으로 실제 객체를 메모리에 생성하라는 뜻입니다.  
 
-<LearnDiagram src="/learn-media/java-basics/classes-and-data/03-image.png" alt="클래스와 데이터 설명 그림 3" width={1257} height={651} tone="dark" />
+<LearnDiagram name="classes-and-data/03" alt="Student 클래스에서 new Student()로 student1과 student2 객체를 만드는 과정" />
 
 같은 클래스에서 만들어졌지만 서로 다른 객체입니다.
 
@@ -164,7 +164,7 @@ student1.grade = 90;
 
 **객체를 가리키는 참조값(주소값)이 저장됩니다.**
 
-<LearnDiagram src="/learn-media/java-basics/classes-and-data/04-image.png" alt="클래스와 데이터 설명 그림 4" width={1260} height={665} tone="dark" />
+<LearnDiagram name="classes-and-data/04" alt="student1 변수의 x001이 Student 객체를 가리키는 관계" />
 
 이 구조가 왜 중요할까요?
 
@@ -182,7 +182,7 @@ student1.name = "학생1";
 
 실행 흐름은 다음과 같습니다.
 
-<LearnDiagram src="/learn-media/java-basics/classes-and-data/05-image.png" alt="클래스와 데이터 설명 그림 5" width={1236} height={666} tone="dark" />
+<LearnDiagram name="classes-and-data/05" alt="student1.name에 값을 대입할 때 참조값을 따라 객체에 접근하는 순서" />
 
 객체의 데이터를 읽는 것도 같습니다.
 
@@ -220,7 +220,7 @@ Student 객체의 참조값을 2개 보관할 수 있는 배열을 생성합니�
 
 각 요소는 처음에 `null`로 초기화됩니다.
 
-<LearnDiagram src="/learn-media/java-basics/classes-and-data/06-image.png" alt="클래스와 데이터 설명 그림 6" width={787} height={747} tone="dark" />
+<LearnDiagram name="classes-and-data/06" alt="students 배열의 x001, x002 참조값이 각각 Student 객체를 가리키는 구조" />
 
 예를 들어 다음 코드에서
 

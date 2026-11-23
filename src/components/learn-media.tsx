@@ -1,42 +1,31 @@
-import Image from "next/image";
+import { learnDiagrams } from "./learn-diagrams";
+import type { LearnDiagramName } from "./learn-diagrams/names";
 
-function assertMediaPath(src: string, extension: "png" | "html") {
-  const pattern = new RegExp(
-    `^/learn-media/java-basics/[a-z0-9-]+/[A-Za-z0-9_-]+\\.${extension}$`,
-  );
+function assertHtmlMediaPath(src: string) {
+  const pattern =
+    /^\/learn-media\/java-basics\/[a-z0-9-]+\/[A-Za-z0-9_-]+\.html$/;
   if (!pattern.test(src)) throw new Error(`Invalid Learn media path: ${src}`);
 }
 
+/** Renders a hand-built HTML/SVG diagram by name (see learn-diagrams/names). */
 export function LearnDiagram({
-  src,
+  name,
   alt,
-  width,
-  height,
-  tone = "dark",
 }: {
-  src: string;
+  name: LearnDiagramName;
   alt: string;
-  width: number;
-  height: number;
-  tone?: "light" | "dark";
 }) {
-  assertMediaPath(src, "png");
+  const Diagram = learnDiagrams[name];
+  if (!Diagram) throw new Error(`Unknown Learn diagram: ${name}`);
   return (
-    <figure className="diagram-card">
-      <Image
-        className={`diagram-${tone}`}
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        sizes="(max-width: 760px) 90vw, 744px"
-      />
+    <figure className="diagram-card" aria-label={alt}>
+      <Diagram />
     </figure>
   );
 }
 
 export function LearnExercise({ src, title }: { src: string; title: string }) {
-  assertMediaPath(src, "html");
+  assertHtmlMediaPath(src);
   return (
     <section className="exercise-frame" aria-label={title}>
       <div className="exercise-label">INTERACTIVE · 직접 실습</div>

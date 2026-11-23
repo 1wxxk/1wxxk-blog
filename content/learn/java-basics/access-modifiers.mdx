@@ -98,7 +98,7 @@ speaker.showVolume();
 
 스피커가 고장났습니다.
 
-<LearnDiagram src="/learn-media/java-basics/access-modifiers/01-image.png" alt="접근제어자 설명 그림 1" width={686} height={332} tone="light" />
+<LearnDiagram name="access-modifiers/01" alt="Speaker 사용자가 volume 필드와 세 메서드에 모두 직접 접근하는 구조" />
 
 앞서`volumeUp()`과 같은 메서드를 만들어서 음량이 100을 넘지 못하도록 기능을 개발했지만 소용이 없었습니다.
 
@@ -130,7 +130,7 @@ speaker.volume = 200; // 컴파일 오류
 
 자바 컴파일러가 막아버립니다.
 
-<LearnDiagram src="/learn-media/java-basics/access-modifiers/02-image.png" alt="접근제어자 설명 그림 2" width={682} height={266} tone="light" />
+<LearnDiagram name="access-modifiers/02" alt="volume 필드를 private으로 숨기고 사용자는 메서드로만 접근하는 구조" />
 
 그림을 보면`volume` 필드를`private`을 사용해서`Speaker`내부에 숨겼습니다.
 

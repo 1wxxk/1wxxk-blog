@@ -64,7 +64,7 @@ int age = 15;
 
 이 코드는 `age`라는 변수에 실제 숫자 `15`를 저장합니다.
 
-<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/01-image.png" alt="기본형과 참조형 설명 그림 1" width={402} height={323} tone="dark" />
+<LearnDiagram name="primitive-and-reference/01" alt="int age 변수에 실제 숫자 15가 들어 있는 기본형 변수" />
 
 실제 값이 저장되므로 바로 계산할 수 있습니다.
 
@@ -90,7 +90,7 @@ Student student1 = new Student();
 2. 객체가 생성된 위치를 가리키는 참조값이 만들어집니다.
 3. 그 참조값을 `student1` 변수에 저장합니다.
 
-<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/02-image.png" alt="기본형과 참조형 설명 그림 2" width={1115} height={555} tone="dark" />
+<LearnDiagram name="primitive-and-reference/02" alt="student1 변수의 x001이 Student 객체를 가리키는 참조형 변수" />
 
 여기서 반드시 구분해야 합니다.
 
@@ -298,7 +298,7 @@ Data dataB = dataA;
 
 `dataA`에 들어 있는 `x001`이라는 참조값만 복사합니다.
 
-<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/04-image.png" alt="기본형과 참조형 설명 그림 4" width={1285} height={747} tone="dark" />
+<LearnDiagram name="primitive-and-reference/04" alt="dataA와 dataB가 같은 x001 참조값으로 하나의 Data 객체를 가리키는 모습" />
 
 ③ dataA를 통해 객체 변경
 
@@ -464,7 +464,7 @@ changeReference(dataA);
 
 내부적으로 다음과 같은 관계가 됩니다.
 
-<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/05-image.png" alt="기본형과 참조형 설명 그림 5" width={1285} height={747} tone="dark" />
+<LearnDiagram name="primitive-and-reference/05" alt="dataA와 dataB가 같은 x001 참조값으로 하나의 Data 객체를 가리키는 모습" />
 
 이제 두 변수가 동일한 객체를 참조합니다.
 
@@ -587,7 +587,7 @@ static Student createStudent(String name, int age, int grade) {
 Student student1 = createStudent("학생1", 15, 90);
 ```
 
-<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/06-image.png" alt="기본형과 참조형 설명 그림 6" width={701} height={357} tone="light" />
+<LearnDiagram name="primitive-and-reference/06" alt="createStudent() 호출, 인스턴스 생성, 반환까지의 세 단계" />
 
 여기서 이런 의문이 생길 수 있습니다.
 
@@ -834,7 +834,7 @@ System.out.println(bigData.data.value); // 0
 
 새로 생성한 `Data` 객체의 `value`는 `int` 멤버 변수이기 때문에 기본값 0을 가집니다.
 
-<LearnDiagram src="/learn-media/java-basics/primitive-and-reference/07-image.png" alt="기본형과 참조형 설명 그림 7" width={681} height={323} tone="light" />
+<LearnDiagram name="primitive-and-reference/07" alt="BigData 인스턴스의 data 필드가 Data 인스턴스를 가리키는 구조" />
 
 
 

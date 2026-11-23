@@ -49,6 +49,12 @@ for (const path of paths) {
       !text.includes('name="robots" content="noindex'),
       `indexable ${path}`,
     );
+    // Diagrams are HTML/SVG now, so no lesson may reference a PNG diagram.
+    assert.ok(!/learn-media[^"']*\.png/.test(text), `no PNG diagram ${path}`);
+  }
+  if (path === "/learn/java-basics/classes-and-data") {
+    assert.ok(text.includes('class="diagram-card"'), `diagrams in ${path}`);
+    assert.ok(text.includes('class="ld"'), `HTML diagram body in ${path}`);
   }
   console.log(`PASS ${path}`);
 }
@@ -90,7 +96,6 @@ for (const filename of [
   console.log(`PASS local ${filename}`);
 }
 for (const path of [
-  "/learn-media/java-basics/classes-and-data/01-image.png",
   "/learn-media/java-basics/classes-and-data/07-quiz-blog.html",
 ]) {
   const media = await fetch(`${base}${path}`);
