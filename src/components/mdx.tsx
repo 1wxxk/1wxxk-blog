@@ -54,6 +54,13 @@ export const mdxComponents = {
   ConcurrencyVisualizer,
   MvcVisualizer,
   pre: MdxPre,
+  // The wrapper owns border, radius and horizontal scroll so the table itself
+  // can stay display: table and fill the full article width.
+  table: (props: React.ComponentPropsWithoutRef<"table">) => (
+    <div className="table-wrap">
+      <table {...props} />
+    </div>
+  ),
   a: ({
     href = "",
     children,

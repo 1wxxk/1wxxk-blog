@@ -1213,17 +1213,18 @@ a.breadcrumb:hover {
   margin: 24px 0;
   color: var(--muted);
 }
+.prose .table-wrap {
+  overflow-x: auto;
+  margin-block: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
 .prose table {
   width: 100%;
   font-size: 13px;
   border-collapse: separate;
   border-spacing: 0;
-  display: block;
-  overflow: auto;
-  margin-block: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 .prose th,
 .prose td {
