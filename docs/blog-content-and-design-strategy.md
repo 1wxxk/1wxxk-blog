@@ -77,3 +77,9 @@
 - Java 기본 레슨의 PNG 그림 28장을 `src/components/learn-diagrams/`의 HTML/CSS 및 인라인 SVG 컴포넌트로 다시 그렸다. 카드형 19장은 HTML/CSS, 손그림 스타일 9장(접근제어자, 생성자 02, JVM 02·03·09·10, 기본형 06·07)은 SVG로 옮겼고, 색은 사이트 테마 변수를 따라 다크/라이트에서 자동으로 바뀐다. 글자는 선택·검색이 되고, 좁은 화면에서 SVG는 가로 스크롤된다.
 - MDX는 `<LearnDiagram name="레슨/번호" alt="…" />`로 호출한다. 이름 목록은 `src/components/learn-diagrams/names.ts`가 단일 출처이며, `tests/learn-diagrams.test.ts`가 MDX의 모든 그림이 등록돼 있고 PNG가 남아 있지 않은지 검사한다. 기본형과 참조형 04·05는 원본 PNG가 바이트까지 같아서 한 컴포넌트를 함께 쓴다. 원본의 `static 메서드`/`인스턴스 메서드` 표(JVM 12)는 머리글과 체크 열이 어긋나 있어 열을 맞춰 다시 그렸다.
 - `public/learn-media/java-basics/`의 PNG는 삭제했다. HTML 실습 9개는 그대로다. `scripts/promote-java-lessons.mjs`는 일회성 승격 스크립트라 PNG 기반 `<LearnDiagram src=… />`를 만들던 옛 방식이 남아 있으므로, 다시 실행하지 않는다.
+
+## Learn 실습 iframe 정리 (2026-11-23)
+
+- 하단 빈칸: iframe 높이를 700px로 고정해서 짧은 실습 아래가 비었다. 실습은 `sandbox="allow-scripts"`라 부모가 내용을 잴 수 없으므로, 각 실습 HTML 끝의 `data-learn-autoheight` 스크립트가 `<html>` 높이를 `postMessage`로 알리고 `LearnExerciseFrame`(`src/components/learn-exercise-frame.tsx`)이 그 높이로 프레임을 맞춘다. 작은 실습은 React 하이드레이션보다 먼저 로드돼 첫 메시지를 놓칠 수 있어서, 부모가 하이드레이션 후 `learn-exercise-request-height`를 보내면 실습이 다시 답한다. 높이는 body가 아니라 `<html>`로 잰다(자식 마진이 body 밖으로 병합돼 잘리는 것을 막는다). 메시지 검증은 `src/lib/exercise-height.ts`.
+- 글꼴: sandbox 문서의 origin은 `null`이라 같은 사이트의 `PretendardVariable.woff2`도 CORS에 막혀 시스템 글꼴로 대체되고 있었다. `public/_headers`에서 이 폰트 파일에만 `Access-Control-Allow-Origin: *`를 준다. 개발 서버(`next dev`)는 `_headers`를 적용하지 않으므로, 확인은 정적 빌드(`out/`)를 `_headers`와 함께 서빙해서 해야 한다.
+- 글자 크기: 9개 실습의 `data-blog-theme` 블록 끝에 `/*learn-typography*/`를 추가해 블로그 본문과 같은 16px / 줄간격 1.7 / 자간 -0.015em로 맞췄다. 가로 1300px 기준으로 그려진 생성자·MusicPlayer 실습은 모바일 규칙(블로그 크기와 비슷)이 1400px까지 적용되도록 `@media` 기준을 넓혔다. 높이가 `vh`로 정해지던 JVM 실습의 `.code`, `.heap .cells`는 프레임 높이가 되먹임되지 않도록 px로 고정했다.

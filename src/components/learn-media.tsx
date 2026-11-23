@@ -1,4 +1,5 @@
 import { learnDiagrams } from "./learn-diagrams";
+import { LearnExerciseFrame } from "./learn-exercise-frame";
 import type { LearnDiagramName } from "./learn-diagrams/names";
 
 function assertHtmlMediaPath(src: string) {
@@ -29,7 +30,7 @@ export function LearnExercise({ src, title }: { src: string; title: string }) {
   return (
     <section className="exercise-frame" aria-label={title}>
       <div className="exercise-label">INTERACTIVE · 직접 실습</div>
-      <iframe src={src} title={title} loading="lazy" sandbox="allow-scripts" />
+      <LearnExerciseFrame src={src} title={title} />
       <a href={src} target="_blank" rel="noreferrer">
         전체 화면으로 실습하기 ↗
       </a>

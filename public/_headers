@@ -8,6 +8,9 @@
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: frame-ancestors 'self'
 
+/learn-media/java-basics/PretendardVariable.woff2
+  Access-Control-Allow-Origin: *
+
 /learn-media/java-basics/*
   ! X-Frame-Options
   X-Frame-Options: SAMEORIGIN
