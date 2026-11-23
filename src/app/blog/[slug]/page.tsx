@@ -87,7 +87,6 @@ export default async function ArticlePage({
           <div className="post-meta">
             <span className="post-category">{post.category}</span>
             <time dateTime={post.date}>{post.date.replaceAll("-", ".")}</time>
-            <span>{post.readingMinutes}분 읽기</span>
           </div>
           <h1>{post.title}</h1>
           <p className="lead">{post.description}</p>

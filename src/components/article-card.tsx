@@ -14,7 +14,6 @@ export function ArticleCard({
         <div className="post-meta">
           <span className="post-category">{post.category}</span>
           <time dateTime={post.date}>{post.date.replaceAll("-", ".")}</time>
-          <span>{post.readingMinutes}분 읽기</span>
           {post.sample && <span>초기 샘플</span>}
         </div>
         <h3>{post.title}</h3>
