@@ -651,7 +651,7 @@ input[type="range"] {
   color: var(--muted);
 }
 .post-category {
-  color: var(--accent);
+  color: var(--muted);
 }
 .project-row {
   border-top: 1px solid var(--line);
