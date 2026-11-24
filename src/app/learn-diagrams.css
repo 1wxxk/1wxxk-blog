@@ -6,6 +6,7 @@
   --ld-amber: #d9a441;
   --ld-green: #38b36b;
   --ld-red: #e5484d;
+  --ld-purple: #a07ef0;
   --ld-line: color-mix(in srgb, var(--ink) 48%, var(--surface));
   padding: 10px 8px 6px;
   color: var(--ink);
@@ -474,4 +475,186 @@
 }
 .ld .ld-s-person {
   fill: var(--ink);
+}
+
+/* Toned SVG boxes, text and connectors (class diagrams, references) */
+.ld .ld-s-box-blue,
+.ld .ld-s-box-green,
+.ld .ld-s-box-amber,
+.ld .ld-s-box-red,
+.ld .ld-s-box-purple,
+.ld .ld-s-box-teal {
+  --tone: var(--ld-blue);
+  fill: color-mix(in srgb, var(--tone) 9%, var(--surface));
+  stroke: var(--tone);
+  stroke-width: 2;
+}
+.ld .ld-s-box-green {
+  --tone: var(--ld-green);
+}
+.ld .ld-s-box-amber {
+  --tone: var(--ld-amber);
+}
+.ld .ld-s-box-red {
+  --tone: var(--ld-red);
+}
+.ld .ld-s-box-purple {
+  --tone: var(--ld-purple);
+}
+.ld .ld-s-box-teal {
+  --tone: var(--ld-teal);
+}
+.ld .ld-s-box-dashed {
+  stroke-dasharray: 7 5;
+}
+.ld .ld-svg .ld-t-blue {
+  fill: var(--ld-blue);
+}
+.ld .ld-svg .ld-t-green {
+  fill: var(--ld-green);
+}
+.ld .ld-svg .ld-t-amber {
+  fill: var(--ld-amber);
+}
+.ld .ld-svg .ld-t-red {
+  fill: var(--ld-red);
+}
+.ld .ld-svg .ld-t-purple {
+  fill: var(--ld-purple);
+}
+.ld .ld-s-line {
+  --tone: var(--ld-line);
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ld .ld-s-line-blue,
+.ld .ld-m-blue {
+  --tone: var(--ld-blue);
+}
+.ld .ld-s-line-green,
+.ld .ld-m-green {
+  --tone: var(--ld-green);
+}
+.ld .ld-s-line-amber,
+.ld .ld-m-amber {
+  --tone: var(--ld-amber);
+}
+.ld .ld-s-line-red,
+.ld .ld-m-red {
+  --tone: var(--ld-red);
+}
+.ld .ld-s-line-purple,
+.ld .ld-m-purple {
+  --tone: var(--ld-purple);
+}
+.ld .ld-s-line-teal,
+.ld .ld-m-teal {
+  --tone: var(--ld-teal);
+}
+.ld .ld-s-line-dashed {
+  stroke-dasharray: 7 6;
+  stroke-linecap: butt;
+}
+.ld .ld-s-line-bold {
+  stroke-width: 3;
+}
+/* Marker heads: the tone classes above set --tone; plain heads use the line colour. */
+.ld .ld-m {
+  fill: none;
+  stroke: var(--tone, var(--ld-line));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ld .ld-m-open {
+  fill: var(--tone, var(--ld-line));
+}
+.ld .ld-m-tri {
+  fill: var(--surface);
+}
+.ld .ld-s-icon {
+  fill: none;
+  stroke: var(--ld-line);
+  stroke-width: 2;
+}
+.ld .ld-s-icon-fill {
+  fill: var(--ld-line);
+}
+.ld .ld-s-badge {
+  fill: color-mix(in srgb, var(--ld-red) 16%, var(--surface));
+}
+
+/* Text colours for HTML diagrams */
+.ld .ld-green {
+  color: var(--ld-green);
+}
+.ld .ld-red {
+  color: var(--ld-red);
+}
+.ld .ld-amber {
+  color: var(--ld-amber);
+}
+
+/* Comparison panels with a status badge and object regions */
+.ld .ld-card-head span.ld-badge {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.ld .ld-card-head span.ld-badge-green {
+  color: var(--ld-green);
+  background: color-mix(in srgb, var(--ld-green) 14%, var(--surface));
+}
+.ld .ld-card-head span.ld-badge-red {
+  color: var(--ld-red);
+  background: color-mix(in srgb, var(--ld-red) 14%, var(--surface));
+}
+.ld .ld-region {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+}
+.ld .ld-region strong {
+  display: block;
+  font-weight: 650;
+}
+.ld .ld-region code {
+  color: var(--muted);
+}
+.ld .ld-region-missing {
+  border: 1px dashed var(--ld-red);
+  background: color-mix(in srgb, var(--ld-red) 6%, var(--surface));
+}
+.ld .ld-region-missing strong {
+  color: var(--ld-red);
+}
+.ld .ld-card-foot.ld-left {
+  font-size: 14px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+
+/* Program output, styled like the article code blocks */
+.ld .ld-console {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #282c34;
+  color: #98c379;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.ld .ld-console small {
+  display: block;
+  color: #abb2bf;
+  font-family: inherit;
+  font-size: 12px;
 }

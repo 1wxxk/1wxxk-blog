@@ -1,0 +1,792 @@
+---
+title: "다형성 활용"
+draft: false
+reviewed: true
+---
+
+이번 챕터부터 다형성을 왜 객체 지향 프로그래밍의 꽃이라고 부르는지 이해할 수 있습니다.
+
+앞선 다형성 글에서는 다형성이 **어떻게 동작하는지** 배웠다면, 이번에는 다형성을 **왜 사용하고, 어떻게 활용하는지** 배웁니다.
+
+## 다형성이 필요한 이유
+
+지금까지 학습한 다형성을 왜 사용하는지, 그 장점을 알아보기 위해 우선 다형성을 사용하지 않고 프로그램을 개발한 다음에 다형성을 사용하도록 코드를 변경해 봅시다.
+
+개, 고양이, 소의 울음소리를 출력하는 프로그램을 만든다고 가정하겠습니다.
+
+```java
+public class Dog {
+    public void sound() {
+        System.out.println("멍멍");
+    }
+}
+```
+
+```java
+public class Cat {
+    public void sound() {
+        System.out.println("냐옹");
+    }
+}
+```
+
+```java
+public class Cow {
+    public void sound() {
+        System.out.println("음매");
+    }
+}
+```
+
+이 객체들을 사용하는 코드를 작성해 보겠습니다.
+
+```java
+Dog dog = new Dog();
+Cat cat = new Cat();
+Cow cow = new Cow();
+
+System.out.println("동물 소리 테스트 시작");
+dog.sound();
+System.out.println("동물 소리 테스트 종료");
+
+System.out.println("동물 소리 테스트 시작");
+cat.sound();
+System.out.println("동물 소리 테스트 종료");
+
+System.out.println("동물 소리 테스트 시작");
+cow.sound();
+System.out.println("동물 소리 테스트 종료");
+```
+
+```txt
+동물 소리 테스트 시작
+멍멍
+동물 소리 테스트 종료
+동물 소리 테스트 시작
+냐옹
+동물 소리 테스트 종료
+동물 소리 테스트 시작
+음매
+동물 소리 테스트 종료
+```
+
+딱 봐도 중복이 많습니다.
+
+동물이 100종류로 늘어나면 비슷한 코드를 100번 작성해야 합니다.
+
+### 메서드로 중복 제거?
+
+메서드를 사용하면 다음과 같이 매개변수의 클래스를 `Dog`, `Cat`, `Cow` 중에 하나로 정해야 합니다.
+
+```java
+private static void soundAnimal(Dog dog) {
+    System.out.println("동물 소리 테스트 시작");
+    dog.sound();
+    System.out.println("동물 소리 테스트 종료");
+}
+```
+
+```java
+soundAnimal(dog); // 성공
+soundAnimal(cat); // 컴파일 오류
+soundAnimal(cow); // 컴파일 오류
+```
+
+메서드의 매개변수가 `Dog` 타입이라 다른 동물을 전달할 수 없습니다.
+
+### 배열과 for로 중복 제거?
+
+```java
+Dog[] dogArr = {cat, dog, cow}; //컴파일 오류 발생!
+System.out.println("동물 소리 테스트 시작");
+for (Dog dog : dogArr) {
+    dog.sound();
+}
+System.out.println("동물 소리 테스트 종료");
+```
+
+이것도 타입이 달라서 안 됩니다.
+
+결국 중복을 제거하지 못하는 근본적인 원인은 **타입이 서로 다르다는 것**입니다.
+
+그렇다면 서로 다른 타입을 하나의 타입으로 다룰 수 있으면 되지 않을까요?
+
+여기서 다형성이 등장합니다.
+
+## 다형성 활용
+
+### 하나의 타입으로 통일하기
+
+앞에서 배운 핵심 개념 두 가지를 다시 떠올려 봅시다.
+
+- 다형적 참조: 부모 타입으로 자식 객체를 참조할 수 있다.
+- 메서드 오버라이딩: 실제 객체에서 재정의한 메서드가 우선 실행된다.
+
+이 두 가지를 합쳐서 문제를 해결해 봅시다.
+
+```java
+public class Animal {
+    public void sound() {
+        System.out.println("동물 울음 소리");
+    }
+}
+```
+
+```java
+public class Dog extends Animal {
+    @Override
+    public void sound() {
+        System.out.println("멍멍");
+    }
+}
+```
+
+```java
+public class Cat extends Animal {
+    @Override
+    public void sound() {
+        System.out.println("냐옹");
+    }
+}
+```
+
+```java
+public class Cow extends Animal {
+    @Override
+    public void sound() {
+        System.out.println("음매");
+    }
+}
+```
+
+```java
+public class AnimalPolyMain1 {
+
+    public static void main(String[] args) {
+        Dog dog = new Dog();
+        Cat cat = new Cat();
+        Cow cow = new Cow();
+
+        soundAnimal(dog);
+        soundAnimal(cat);
+        soundAnimal(cow);
+    }
+
+    //동물이 추가 되어도 변하지 않는 코드
+    private static void soundAnimal(Animal animal) {
+        System.out.println("동물 소리 테스트 시작");
+        animal.sound();
+        System.out.println("동물 소리 테스트 종료");
+    }
+}
+```
+
+이제는 메서드 하나로 모든 동물을 처리할 수 있습니다.
+
+### 배열과 메서드로 리팩토링
+
+이제 모든 동물을 `Animal` 타입으로 다룰 수 있으므로 배열도 사용할 수 있습니다.
+
+```java
+public class AnimalPolyMain3 {
+    public static void main(String[] args) {
+        Animal[] animalArr = { new Dog(), new Cat(), new Cow() };
+
+        for (Animal animal : animalArr) {
+            soundAnimal(animal);
+        }
+    }
+    private static void soundAnimal(Animal animal) {
+        System.out.println("동물 소리 테스트 시작");
+        animal.sound();
+        System.out.println("동물 소리 테스트 종료");
+    }
+}
+```
+
+새로운 동물이 추가되어도 `soundAnimal(…)` 메서드는 코드 변경 없이 유지할 수 있습니다.
+
+이렇게 할 수 있는 이유는 이 메서드가 `Dog` 같은 구체적인 클래스를 참조하는 것이 아니라 `Animal`이라는 추상적인 부모를 참조하기 때문입니다.
+
+따라서 `Animal`을 상속받은 새로운 동물이 추가되어도 이 메서드의 코드는 변경 없이 유지할 수 있습니다.
+
+여기서 잘 보면 새로운 동물이 추가되었을 때 코드가 변하는 부분과 변하지 않는 부분이 있습니다.
+
+`main()`은 코드가 변하는 부분입니다. 새로운 동물을 생성하고 필요한 메서드를 호출합니다.
+
+`soundAnimal(…)`은 코드가 변하지 않는 부분입니다.
+
+새로운 기능이 추가되었을 때 변하는 부분을 최소화하는 것이 잘 작성된 코드입니다.
+
+이렇게 하기 위해서는 코드에서 변하는 부분과 변하지 않는 부분을 명확하게 구분하는 것이 좋습니다.
+
+### 남은 문제
+
+다형성으로 중복은 해결했지만 아직 두 가지 문제가 남아 있습니다.
+
+#### 문제 1. Animal 객체를 직접 생성할 수 있음
+
+```java
+Animal animal = new Animal();
+animal.sound();
+```
+
+개나 고양이는 실체가 있지만, 동물이라는 단어 자체는 개념입니다.
+
+우리에게 `Animal` 클래스는 다형성을 위한 부모 타입으로 필요한 것이지, 직접 생성하기 위해 필요한 것이 아닙니다.
+
+클래스는 다형성을 위해서 필요한 것이지 직접 인스턴스를 생성해서 사용할 일은 없습니다.
+
+그런데도 누군가 실수로 `new Animal()`을 사용해서 `Animal`의 객체를 생성할 수 있다는 뜻입니다.
+
+이렇게 생성된 객체는 작동은 하지만 제대로 된 기능을 수행하지는 않습니다.
+
+#### 문제 2. 오버라이딩이 누락될 수 있음
+
+```java
+public class Pig extends Animal {
+    // sound() 구현을 깜빡함
+}
+```
+
+```java
+Pig pig = new Pig();
+pig.sound();
+```
+
+```txt
+동물 울음 소리
+```
+
+꿀꿀이 나와야 하는데 부모 메서드가 실행됩니다.
+
+심지어 컴파일 오류도 발생하지 않습니다.
+
+좋은 프로그램은 제약이 있는 프로그램입니다.
+
+추상 클래스와 추상 메서드를 사용하면 이런 문제를 한 번에 해결할 수 있습니다.
+
+## abstract
+
+### 추상 클래스
+
+동물(`Animal`)과 같이 부모 클래스는 제공하지만, 실제 생성되면 안 되는 클래스를 추상 클래스라 합니다.
+
+추상 클래스는 이름 그대로 추상적인 개념을 제공하는 클래스입니다.
+
+따라서 실체인 인스턴스가 존재하지 않습니다.
+
+대신에 상속을 목적으로 사용되고, 부모 클래스 역할을 담당합니다.
+
+```java
+abstract class AbstractAnimal {...}
+```
+
+추상 클래스는 클래스를 선언할 때 앞에 추상이라는 의미의 `abstract` 키워드를 붙여주면 됩니다.
+
+추상 클래스는 기존 클래스와 완전히 같지만 `new AbstractAnimal()`과 같이 직접 인스턴스를 생성하지 못하는 제약이 추가된 것입니다.
+
+```java
+AbstractAnimal animal = new AbstractAnimal(); // 불가능
+```
+
+제약을 제외하고 기존 클래스와 같기 때문에 다음과 같이 참조 타입으로 사용할 수 있습니다.
+
+```java
+AbstractAnimal animal = new Dog(); // 가능
+```
+
+### 추상 메서드
+
+부모 클래스를 상속받는 자식 클래스가 반드시 오버라이딩해야 하는 메서드를 부모 클래스에 정의할 수 있습니다.
+
+이것을 추상 메서드라 합니다.
+
+추상 메서드는 이름 그대로 추상적인 개념을 제공하는 메서드입니다.
+
+따라서 실체가 존재하지 않고, 메서드 바디가 없습니다.
+
+```java
+public abstract void sound();
+```
+
+추상 메서드도 메서드를 선언할 때 앞에 추상이라는 의미의 `abstract` 키워드를 붙여주면 됩니다.
+
+추상 메서드는 다음과 같은 규칙이 있습니다.
+
+**추상 메서드가 하나라도 있는 클래스는 추상 클래스로 선언해야 합니다.**
+
+- 추상 메서드는 메서드 바디가 없습니다. 따라서 작동하지 않는 메서드를 가진 불완전한 클래스로 볼 수 있습니다. 그래서 직접 생성하지 못하도록 추상 클래스로 선언해야 합니다.
+
+**추상 메서드는 상속받는 자식 클래스가 반드시 오버라이딩해서 사용해야 합니다.**
+
+- 추상 메서드는 자식 클래스가 반드시 오버라이딩해야 하기 때문에 메서드 바디 부분이 없습니다.
+- 오버라이딩하지 않으면 자식도 추상 클래스가 되어야 합니다.
+
+추상 메서드는 기존 메서드와 완전히 같습니다.
+
+다만 메서드 바디가 없고, 자식 클래스가 해당 메서드를 반드시 오버라이딩해야 한다는 제약이 추가된 것입니다.
+
+이제 추상 클래스와 추상 메서드를 사용해서 문제를 해결해 봅시다.
+
+```java
+public abstract class AbstractAnimal {
+    public abstract void sound();
+    
+    public void move() {
+        System.out.println("동물이 움직입니다.");
+    }
+}
+```
+
+두 군데에 `abstract`를 붙였습니다.
+
+- `abstract class`: 직접 객체를 생성하지 못하게 제한
+- `abstract void sound()`: 구체적인 자식 클래스에서 구현하도록 강제
+
+```java
+public class Dog extends AbstractAnimal {
+    @Override
+    //오타: 컴파일 오류 발생
+    public void sount() {
+        System.out.println("멍멍");
+    }
+}
+```
+
+이제 `Dog`에서 `sound()` 구현을 누락하면 컴파일 오류가 발생합니다.
+
+```txt
+java: poly.ex3.Dog is not abstract and does not override abstract method 
+sound() in poly.ex3.AbstractAnimal
+```
+
+```java
+//추상클래스 생성 불가
+AbstractAnimal animal = new AbstractAnimal();
+```
+
+그리고 `AbstractAnimal`을 생성하려고 하면 다음과 같은 컴파일 오류가 발생합니다.
+
+```txt
+java: poly.ex3.AbstractAnimal is abstract; cannot be instantiated
+```
+
+### 순수 추상 클래스
+
+이번에는 동물마다 움직이는 방식까지 다르다고 해봅시다.
+
+그렇다면 `move()`도 각 동물마다 직접 구현하도록 강제해야겠죠.
+
+```java
+public abstract class AbstractAnimal {
+    public abstract void sound();
+    public abstract void move();
+}
+```
+
+```java
+public class Dog extends AbstractAnimal {
+    @Override
+    public void sound() {
+        System.out.println("멍멍");
+    }
+    @Override
+    public void move() {
+        System.out.println("개 이동");
+    }
+}
+```
+
+이제 부모 클래스에는 실제로 실행할 메서드 코드가 하나도 없습니다.
+
+이런 형태를 **순수 추상 클래스**라고 부릅니다.
+
+순수 추상 클래스는 다음과 같은 특징을 가집니다.
+
+- 인스턴스를 생성할 수 없다.
+- 상속 시 자식은 모든 메서드를 오버라이딩해야 한다.
+- 주로 다형성을 위해 사용된다.
+
+잘 생각해 보면 부모의 기능을 물려받는 것이 아니라 부모가 정해 놓은 규격을 따르고 있습니다.
+
+부모가 자식에게 요구하는 것은 다음 두 가지뿐입니다.
+
+- 소리를 내는 기능을 만들어라.
+- 움직이는 기능을 만들어라.
+
+구체적인 구현 방식은 자식이 알아서 결정합니다.
+
+자바에서는 이런 구조를 더 편리하게 사용하도록 별도의 문법을 제공합니다.
+
+바로 인터페이스입니다.
+
+## 인터페이스(Interface)
+
+인터페이스는 객체가 어떤 기능을 제공해야 하는지 정해 놓은 규격입니다.
+
+인터페이스는 자바에서뿐만 아니라 실생활에서도 흔히 볼 수 있는 말입니다.
+
+USB 인터페이스가 그중 하나인데요.
+
+<LearnDiagram name="polymorphism-in-practice/01" alt="키보드, 마우스, USB 메모리가 모두 USB 인터페이스를 통해 컴퓨터에 연결되는 구조" />
+
+단어의 의미는 자바의 인터페이스와 별다르지 않습니다.
+
+컴퓨터 제조사가 세상에 존재하는 모든 키보드와 마우스의 내부 구조를 알아야 할까요?
+
+그럴 필요가 없습니다.
+
+USB 규격에 맞춰서 연결하면 됩니다.
+
+자바의 인터페이스도 같은 원리입니다.
+
+실제 코드를 통해 알아봅시다.
+
+```java
+public abstract class AbstractAnimal {
+    public abstract void sound();
+    public abstract void move();
+}
+```
+
+인터페이스는 `class` 대신 `interface` 키워드를 사용하면 됩니다.
+
+```java
+public interface InterfaceAnimal {
+    void sound();
+    void move();
+}
+```
+
+인터페이스를 상속받을 땐 `extends`(상속) 대신 `implements`(구현) 키워드를 사용합니다.
+
+```java
+public class Dog implements InterfaceAnimal {
+    @Override
+    public void sound() {
+        System.out.println("멍멍");
+    }
+    @Override
+    public void move() {
+        System.out.println("개 이동");
+    }
+}
+```
+
+다형성의 동작 방식은 동일합니다.
+
+인터페이스는 앞서 설명한 순수 추상 클래스와 동일합니다.
+
+단지 다음과 같은 편의 기능이 추가됩니다.
+
+- 인터페이스의 메서드는 모두 `public`, `abstract`이다.
+- 메서드에 `public abstract`를 생략할 수 있다. (권장)
+- 인터페이스는 다중 구현(다중 상속)을 지원한다.
+
+즉 아래 두 코드는 모두 같은 코드입니다.
+
+```java
+public interface InterfaceAnimal {
+    void sound();
+    double MY_PI = 3.14;
+}
+```
+
+```java
+public interface InterfaceAnimal {
+    public abstract void sound();
+    public static final double MY_PI = 3.14;
+}
+```
+
+### 인터페이스의 멤버 변수
+
+인터페이스에서 멤버 변수는 `public static final`이 모두 포함되었다고 간주합니다.
+
+해석하자면 누구나 접근할 수 있고, 객체를 생성하지 않아도 사용할 수 있으며, 한 번 정한 값을 변경할 수 없는 변수입니다.
+
+그리고 보통 이런 변수를 우리는 상수라고 부릅니다.
+
+관례상 상수는 대문자에 언더스코어(`_`)로 구분합니다.
+
+```java
+public interface InterfaceAnimal {
+    public static final double MY_PI = 3.14;
+}
+```
+
+```java
+public interface InterfaceAnimal {
+    double MY_PI = 3.14;
+}
+```
+
+실무에서는 `public static final`을 주로 여러 클래스에서 공통으로 사용하는 고정된 값이나 서비스의 정책을 관리할 때 사용합니다.
+
+코드에 직접 작성된 숫자 중에서 그 숫자가 무엇을 의미하는지 바로 알기 어려운 값을 매직 넘버(Magic Number)라고 합니다.
+
+숫자가 어디서 나왔는지, 왜 그 값이어야 하는지 설명 없이 마법처럼 갑자기 등장하기 때문입니다.
+
+하지만 위처럼 숫자에 이름을 붙여 상수로 지정하면 숫자만 사용하는 것보다 해당 값이 무엇을 의미하는지 명확하게 전달할 수 있습니다.
+
+### 상속과 구현의 차이
+
+부모 클래스의 기능을 자식 클래스가 상속받을 때, 클래스는 상속받는다고 표현하지만, 부모 인터페이스의 기능을 자식이 상속받을 때는 인터페이스를 구현한다고 표현합니다.
+
+왜 이렇게 서로 다르게 표현할까요?
+
+상속은 말 그대로 부모의 기능을 물려받는 것이 목적입니다.
+
+부모가 가진 메서드가 있으면 상속받은 자식이 그대로 쓸 수 있다는 것이 핵심이죠.
+
+반면 인터페이스를 봅시다.
+
+인터페이스는 모든 메서드가 추상 메서드입니다.
+
+따라서 물려받을 기능이 없고, 오히려 인터페이스에서 정의한 모든 메서드를 자식이 직접 오버라이딩해 구현해야 합니다.
+
+그래서 인터페이스에서는 상속 대신 구현이라는 표현을 쓰는 것입니다.
+
+하지만 상속과 구현은 사람이 표현하는 단어만 다른 거지 자바 입장에서는 일반 상속 구조와 동일하게 작동합니다.
+
+| 구분 | 상속 | 구현 |
+| --- | --- | --- |
+| 키워드 | `extends` | `implements` |
+| 목적 | 부모의 기능과 구조를 물려받음 | 정해진 기능의 규격을 충족 |
+| 클래스 개수 | 하나만 상속 | 여러 인터페이스 구현 가능 |
+| 다형성 | 가능 | 가능 |
+
+### 인터페이스를 사용해야 하는 이유
+
+모든 메서드가 추상 메서드인 경우 순수 추상 클래스를 만들어도 되고, 인터페이스를 만들어도 됩니다.
+
+근데 왜 헷갈리게 따로 키워드를 하나 추가하면서까지 인터페이스라는 기능을 넣었을까요?
+
+단순히 `public abstract`를 치기 귀찮아서 생략하려고 만든 걸까요?
+
+단순히 편리하다는 이유를 넘어서 다음과 같은 이유가 있습니다.
+
+#### 제약
+
+인터페이스를 만드는 이유는 인터페이스를 구현하는 곳에서 반드시 인터페이스의 메서드를 구현하라고 제약을 주는 것입니다.
+
+USB 인터페이스를 생각해 봅시다.
+
+USB 인터페이스에 맞추어 키보드, 마우스를 개발하고 연결해야 합니다.
+
+그렇지 않으면 작동하지 않습니다.
+
+인터페이스의 규약(제약)은 반드시 구현해야 하는 것입니다.
+
+그런데 순수 추상 클래스의 경우 인터페이스와 달리 누군가 그곳에 실행 가능한 메서드를 끼워 넣을 수 있습니다.
+
+이렇게 되면 추가된 기능을 자식 클래스에서 구현하지 않을 수도 있고, 또 더는 순수 추상 클래스가 아니게 됩니다.
+
+인터페이스는 모든 메서드가 추상 메서드여야 합니다.
+
+따라서 이런 문제를 원천 차단할 수 있습니다.
+
+#### 다중 구현
+
+자바에서 클래스 상속은 부모를 하나만 지정할 수 있습니다.
+
+반면에 인터페이스는 부모를 여러 명 두는 다중 구현(상속)이 가능합니다.
+
+왜 인터페이스가 다중 구현이 가능한지는 아래에서 알아보겠습니다.
+
+> 참고로 Java 8부터는 인터페이스에 `default`, `static` 메서드를 작성할 수 있고, Java 9부터는 `private` 메서드도 작성할 수 있습니다.
+> 뒤에서 따로 다루니 지금은 기본적인 규격과 구현의 분리에 집중하면 됩니다.
+
+## 인터페이스 - 다중 구현
+
+자바는 다중 상속을 지원하지 않습니다.
+
+이전에 그 이유를 살펴봤지만 다시 한번 복습해 봅시다.
+
+만약 비행기와 자동차를 상속받아서 하늘을 나는 로드스터를 만든다고 가정해 봅시다.
+
+<LearnDiagram name="polymorphism-in-practice/02" alt="Airplane과 Car를 동시에 상속한 AirplaneCar가 어느 move()를 실행할지 모호한 다이아몬드 문제" />
+
+그렇다면 그림과 같이 다중 상속을 받아야 하는데, `AirplaneCar` 입장에서는 `move()`를 호출할 때 어떤 부모의 `move()`를 사용해야 하는지 애매한 문제가 발생합니다.
+
+이런 모호성과 상속 구조의 복잡성 때문에 자바는 클래스의 다중 상속을 허용하지 않습니다.
+
+대신에 인터페이스의 다중 구현을 허용해 이러한 문제를 해결합니다.
+
+클래스는 앞서 설명한 이유로 다중 상속이 불가능한데, 인터페이스의 다중 구현은 가능한 이유는 뭘까요?
+
+바로 인터페이스는 모두 추상 메서드로 이루어져 있기 때문입니다.
+
+다음 코드를 봅시다.
+
+```java
+public interface InterfaceA {
+    void methodA();
+    void methodCommon();
+}
+```
+
+```java
+public interface InterfaceB {
+    void methodB();
+    void methodCommon();
+}
+```
+
+```java
+public class Child implements InterfaceA, InterfaceB {
+    @Override
+    public void methodA() {
+        System.out.println("Child.methodA");
+    }
+    @Override
+    public void methodB() {
+        System.out.println("Child.methodB");
+    }
+    @Override
+    public void methodCommon() {
+        System.out.println("Child.methodCommon");
+    }
+}
+```
+
+<LearnDiagram name="polymorphism-in-practice/03" alt="InterfaceA와 InterfaceB가 모두 선언한 methodCommon()을 Child가 하나로 구현하는 구조" />
+
+`InterfaceA`와 `InterfaceB`는 둘 다 같은 `methodCommon()`을 가지고 있습니다.
+
+그리고 `Child`는 두 인터페이스를 구현했습니다.
+
+상속 관계의 경우 두 부모 중에 누구의 `methodCommon()`을 사용해야 할지 결정해야 하는 다이아몬드 문제가 발생합니다.
+
+하지만 인터페이스 자신은 구현을 가지지 않습니다.
+
+즉 인터페이스의 추상 메서드에는 실행 코드가 없습니다.
+
+상속에서 문제가 생겼던 이유는 두 메서드의 실행 코드가 달라서 뭘 선택해야 할지 결정해야 했던 건데, 구현에서는 어차피 실행 코드가 없으니 두 메서드는 완전히 똑같은 겁니다. 선택할 필요가 없습니다.
+
+이 메서드의 실행 코드는 `Child`에서 직접 작성(구현)해야 하므로 오버라이딩에 의해 두 메서드의 실행 코드는 어차피 같아집니다.
+
+결과적으로 두 부모 중에 어떤 한 부모의 `methodCommon()`을 선택하는 것이 아니라, 그냥 인터페이스들을 구현한 `Child` 안의 `methodCommon()`이 사용됩니다.
+
+```java
+Child child = new Child();
+
+InterfaceA a = child;
+InterfaceB b = child;
+
+a.methodCommon();
+b.methodCommon();
+```
+
+두 호출 모두 `Child.methodCommon()`이 실행됩니다.
+
+이런 이유로 인터페이스는 다이아몬드 문제가 발생하지 않고, 따라서 인터페이스의 경우 다중 구현을 허용합니다.
+
+## 클래스와 인터페이스 활용
+
+클래스 상속과 인터페이스 구현은 둘 중 하나를 선택해야 하는 것이 아닙니다.
+
+두 개 다 동시에 사용할 수 있습니다.
+
+코드를 통해 예시를 봅시다.
+
+개, 새, 닭은 모두 동물입니다.
+
+모든 동물은 이동할 수 있지만 모든 동물이 날 수 있는 것은 아닙니다.
+
+이럴 때 추상 클래스는 공통 구조를 제공하고, 인터페이스는 특정 기능을 가진 객체들을 묶는 역할을 할 수 있습니다.
+
+```java
+public abstract class AbstractAnimal {
+    public abstract void sound();
+    public void move() {
+        System.out.println("동물이 이동합니다.");
+    }
+}
+```
+
+```java
+public interface Fly {
+    void fly();
+}
+```
+
+이를 바탕으로 개, 새, 닭을 구현해 봅시다.
+
+```java
+public class Dog extends AbstractAnimal {
+    @Override
+    public void sound() {
+        System.out.println("멍멍");
+    }
+}
+```
+
+```java
+public class Bird extends AbstractAnimal implements Fly {
+    @Override
+    public void sound() {
+        System.out.println("짹짹");
+    }
+    @Override
+    public void fly() {
+        System.out.println("새 날기");
+    }
+}
+```
+
+```java
+public class Chicken extends AbstractAnimal implements Fly {
+    @Override
+    public void sound() {
+        System.out.println("꼬끼오");
+    }
+    @Override
+    public void fly() {
+        System.out.println("닭 날기");
+    }
+}
+```
+
+<LearnDiagram name="polymorphism-in-practice/04" alt="Dog, Bird, Chicken이 AbstractAnimal을 상속하고 Bird와 Chicken만 Fly 인터페이스를 구현하는 구조" />
+
+이렇게 객체를 구성하게 되면 `main` 코드가 매우 단순해집니다.
+
+```java
+//AbstractAnimal 사용 가능
+private static void soundAnimal(AbstractAnimal animal) {
+    animal.sound();
+}
+
+//Fly 인터페이스가 있으면 사용 가능
+private static void flyAnimal(Fly fly) {
+    fly.fly();
+}
+```
+
+각 객체에 해당하는 메서드를 만들 필요 없이, 그냥 동물(`AbstractAnimal`)이기만 하면 `soundAnimal()` 안에 넣어서 소리를 나게 할 수 있고
+
+```java
+soundAnimal(new Dog());      // 가능
+soundAnimal(new Bird());     // 가능
+soundAnimal(new Chicken());  // 가능
+```
+
+날 수 있기만(`Fly`) 하면 `flyAnimal()` 안에 넣어서 비행을 시킬 수 있습니다.
+
+```java
+flyAnimal(new Bird());      // 가능
+flyAnimal(new Chicken());   // 가능
+// flyAnimal(new Dog());    // 컴파일 오류
+```
+
+이것이 **다형적 참조와 메서드 오버라이딩**을 함께 활용하는 방식입니다.
+
+## 정리
+
+1. **다형성:** 다형적 참조와 메서드 오버라이딩을 활용해 서로 다른 객체를 하나의 타입으로 처리하고, 코드 중복과 변경 범위를 줄입니다.
+2. **추상 클래스:** 직접 객체 생성을 제한하고, 추상 메서드를 통해 자식 클래스가 필요한 기능을 반드시 구현하도록 강제합니다.
+3. **인터페이스:** 공통 규격을 정의하고 다중 구현을 지원하며, 추상 클래스와 함께 활용해 구현이 변경되어도 기존 코드의 수정이 최소화되는 유연한 구조를 만듭니다.
+
+**다형성은 추상 클래스와 인터페이스를 활용해 서로 다른 객체를 공통 타입으로 다루고, 구현이 바뀌거나 기능이 추가되어도 기존 코드의 변경을 최소화하는 객체 지향의 핵심 원리입니다.**

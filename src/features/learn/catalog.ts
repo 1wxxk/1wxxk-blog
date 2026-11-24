@@ -18,7 +18,7 @@ export const learnSeries: Series[] = [
     topic: "Java",
     title: "Java 기본",
     description:
-      "클래스와 객체에서 시작해 자바의 메모리 구조와 final까지, 순서대로 이해합니다.",
+      "클래스와 객체에서 시작해 상속과 다형성, 역할과 구현을 나누는 설계까지 순서대로 이해합니다.",
     lessons: [
       {
         slug: "classes-and-data",
@@ -68,6 +68,28 @@ export const learnSeries: Series[] = [
         slug: "final",
         title: "final",
         description: "한 번만 할당하는 변수와 참조, 불변 객체의 구분.",
+      },
+      {
+        slug: "inheritance",
+        title: "상속",
+        description:
+          "공통 기능을 부모로 묶고 오버라이딩과 super로 확장하는 방법.",
+      },
+      {
+        slug: "polymorphism",
+        title: "다형성",
+        description: "다형적 참조, 캐스팅, instanceof와 오버라이딩의 우선권.",
+      },
+      {
+        slug: "polymorphism-in-practice",
+        title: "다형성 활용",
+        description:
+          "추상 클래스와 인터페이스로 서로 다른 객체를 하나의 타입으로 다루기.",
+      },
+      {
+        slug: "polymorphism-and-design",
+        title: "다형성과 설계",
+        description: "역할과 구현의 분리, OCP 원칙과 전략 패턴.",
       },
     ],
   },

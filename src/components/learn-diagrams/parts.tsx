@@ -206,10 +206,58 @@ export function RefPair({
 
 /* ---------- Inline SVG primitives ---------- */
 
+/** Semantic stroke colours for SVG lines, boxes and text. */
+export type SvgTone = "blue" | "green" | "amber" | "red" | "purple" | "teal";
+const lineTones = [
+  "line",
+  "blue",
+  "green",
+  "amber",
+  "red",
+  "purple",
+  "teal",
+] as const;
+
 /** Shared arrow heads. Identical defs per SVG, so repeated ids are harmless. */
 function SvgDefs() {
   return (
     <defs>
+      {lineTones.map((tone) => (
+        <Fragment key={tone}>
+          {/* Filled arrow head: calls, references, "uses". */}
+          <marker
+            id={`ld-open-${tone}`}
+            viewBox="0 0 12 12"
+            refX="11"
+            refY="6"
+            markerWidth="13"
+            markerHeight="13"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path
+              className={`ld-m ld-m-open ld-m-${tone}`}
+              d="M1 1.5 L11 6 L1 10.5 Z"
+            />
+          </marker>
+          {/* Hollow UML triangle: extends / implements. */}
+          <marker
+            id={`ld-tri-${tone}`}
+            viewBox="0 0 16 16"
+            refX="14"
+            refY="8"
+            markerWidth="16"
+            markerHeight="16"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path
+              className={`ld-m ld-m-tri ld-m-${tone}`}
+              d="M2 1.5 L14 8 L2 14.5 Z"
+            />
+          </marker>
+        </Fragment>
+      ))}
       <marker
         id="ld-head"
         viewBox="0 0 12 12"
@@ -268,17 +316,19 @@ export function SBox({
   h,
   r = 8,
   tone,
+  dashed = false,
 }: {
   x: number;
   y: number;
   w: number;
   h: number;
   r?: number;
-  tone?: "soft" | "area" | "accent" | "heavy";
+  tone?: "soft" | "area" | "accent" | "heavy" | SvgTone;
+  dashed?: boolean;
 }) {
   return (
     <rect
-      className={`ld-s-box${tone ? ` ld-s-box-${tone}` : ""}`}
+      className={`ld-s-box${tone ? ` ld-s-box-${tone}` : ""}${dashed ? " ld-s-box-dashed" : ""}`}
       x={x}
       y={y}
       width={w}
@@ -298,6 +348,7 @@ export function SText({
   muted = false,
   teal = false,
   mono = false,
+  tone,
 }: {
   x: number;
   y: number;
@@ -308,12 +359,14 @@ export function SText({
   muted?: boolean;
   teal?: boolean;
   mono?: boolean;
+  tone?: SvgTone;
 }) {
   const classes = [
     bold && "ld-t-bold",
     muted && "ld-t-muted",
     teal && "ld-t-teal",
     mono && "ld-t-mono",
+    tone && `ld-t-${tone}`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -362,6 +415,94 @@ export function SPerson({ x, y }: { x: number; y: number }) {
       <circle cx="0" cy="-34" r="9" />
       <path d="M-14 -22 H14 a4 4 0 0 1 4 4 V6 H-18 V-18 a4 4 0 0 1 4 -4 Z" />
       <path d="M-12 8 H-1 V40 H-12 Z M1 8 H12 V40 H1 Z" />
+    </g>
+  );
+}
+
+/** A connector path. `head` picks an open chevron or a hollow UML triangle. */
+export function SLine({
+  d,
+  tone,
+  dashed = false,
+  bold = false,
+  head = "none",
+}: {
+  d: string;
+  tone?: SvgTone;
+  dashed?: boolean;
+  bold?: boolean;
+  head?: "none" | "open" | "tri";
+}) {
+  const classes = [
+    "ld-s-line",
+    tone && `ld-s-line-${tone}`,
+    dashed && "ld-s-line-dashed",
+    bold && "ld-s-line-bold",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return (
+    <path
+      className={classes}
+      d={d}
+      markerEnd={
+        head === "none" ? undefined : `url(#ld-${head}-${tone ?? "line"})`
+      }
+    />
+  );
+}
+
+export type SCardLine = {
+  text: ReactNode;
+  size?: number;
+  bold?: boolean;
+  muted?: boolean;
+  mono?: boolean;
+  tone?: SvgTone;
+};
+
+/** A box with centred lines of text, placed `top` px down and `gap` px apart. */
+export function SCard({
+  x,
+  y,
+  w,
+  h,
+  r = 10,
+  tone,
+  dashed = false,
+  top = 30,
+  gap = 26,
+  lines,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  r?: number;
+  tone?: "soft" | SvgTone;
+  dashed?: boolean;
+  top?: number;
+  gap?: number;
+  lines: SCardLine[];
+}) {
+  return (
+    <g>
+      <SBox x={x} y={y} w={w} h={h} r={r} tone={tone} dashed={dashed} />
+      {lines.map((line, i) => (
+        <SText
+          key={i}
+          x={x + w / 2}
+          y={y + top + i * gap}
+          anchor="middle"
+          size={line.size}
+          bold={line.bold}
+          muted={line.muted}
+          mono={line.mono}
+          tone={line.tone}
+        >
+          {line.text}
+        </SText>
+      ))}
     </g>
   );
 }

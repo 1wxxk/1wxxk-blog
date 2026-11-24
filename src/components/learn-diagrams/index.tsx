@@ -20,6 +20,37 @@ import {
   JvmMemoryAndStatic11,
   JvmMemoryAndStatic12,
 } from "./jvm-memory-and-static";
+import {
+  Inheritance01,
+  Inheritance02,
+  Inheritance03,
+  Inheritance04,
+  Inheritance06,
+  Inheritance07,
+  Inheritance08,
+  Inheritance09,
+} from "./inheritance";
+import {
+  Polymorphism01,
+  Polymorphism02,
+  Polymorphism04,
+  Polymorphism06,
+  Polymorphism07,
+  Polymorphism08,
+} from "./polymorphism";
+import {
+  PolymorphismInPractice01,
+  PolymorphismInPractice02,
+  PolymorphismInPractice03,
+  PolymorphismInPractice04,
+} from "./polymorphism-in-practice";
+import {
+  PolymorphismAndDesign01,
+  PolymorphismAndDesign02,
+  PolymorphismAndDesign03,
+  PolymorphismAndDesign05,
+  PolymorphismAndDesign06,
+} from "./polymorphism-and-design";
 import { ObjectOrientedProgramming01 } from "./object-oriented-programming";
 import { Packages01, Packages02 } from "./packages";
 import {
@@ -61,4 +92,27 @@ export const learnDiagrams: Record<LearnDiagramName, ComponentType> = {
   "primitive-and-reference/05": PrimitiveAndReferenceShared,
   "primitive-and-reference/06": PrimitiveAndReference06,
   "primitive-and-reference/07": PrimitiveAndReference07,
+  "inheritance/01": Inheritance01,
+  "inheritance/02": Inheritance02,
+  "inheritance/03": Inheritance03,
+  "inheritance/04": Inheritance04,
+  "inheritance/06": Inheritance06,
+  "inheritance/07": Inheritance07,
+  "inheritance/08": Inheritance08,
+  "inheritance/09": Inheritance09,
+  "polymorphism/01": Polymorphism01,
+  "polymorphism/02": Polymorphism02,
+  "polymorphism/04": Polymorphism04,
+  "polymorphism/06": Polymorphism06,
+  "polymorphism/07": Polymorphism07,
+  "polymorphism/08": Polymorphism08,
+  "polymorphism-in-practice/01": PolymorphismInPractice01,
+  "polymorphism-in-practice/02": PolymorphismInPractice02,
+  "polymorphism-in-practice/03": PolymorphismInPractice03,
+  "polymorphism-in-practice/04": PolymorphismInPractice04,
+  "polymorphism-and-design/01": PolymorphismAndDesign01,
+  "polymorphism-and-design/02": PolymorphismAndDesign02,
+  "polymorphism-and-design/03": PolymorphismAndDesign03,
+  "polymorphism-and-design/05": PolymorphismAndDesign05,
+  "polymorphism-and-design/06": PolymorphismAndDesign06,
 };

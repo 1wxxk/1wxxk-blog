@@ -33,7 +33,7 @@ async function diagramTags() {
 
 test("every LearnDiagram references a registered HTML diagram by name", async () => {
   const tags = await diagramTags();
-  assert.equal(tags.length, 28);
+  assert.equal(tags.length, 51);
   for (const { file, tag } of tags) {
     assert.doesNotMatch(tag, /\bsrc=/, `${file} still uses an image src`);
     const name = tag.match(/\bname="([a-z0-9-]+\/\d{2})"/)?.[1];

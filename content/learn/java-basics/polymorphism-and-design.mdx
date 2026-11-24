@@ -1,0 +1,770 @@
+---
+title: "다형성과 설계"
+draft: false
+reviewed: true
+---
+
+지금까지 배운 자바 객체 지향 개념을 실제 설계에 적용해 봅시다.
+
+앞에서 상속, 다형적 참조, 오버라이딩, 추상 클래스, 인터페이스를 배웠다면, 이제는 이런 기능들을 도대체 왜 만들었고 실무에서 어떻게 활용하는가를 이해할 차례입니다.
+
+## 좋은 객체 지향 프로그래밍이란?
+
+객체 지향 프로그래밍은 컴퓨터 프로그래밍을 명령어의 목록으로 보는 시각에서 벗어나 여러 개의 독립된 단위, 즉 "**객체**"들의 모임으로 파악하고자 하는 것입니다.
+
+객체 지향 프로그래밍에는 네 가지 대표적인 특징이 있습니다.
+
+| 특징 | 역할 |
+| --- | --- |
+| 추상화 | 필요한 특징과 기능을 뽑아냄 |
+| 캡슐화 | 내부 데이터와 구현을 보호함 |
+| 상속 | 기존 클래스의 속성과 기능을 물려받음 |
+| 다형성 | 다양한 객체를 공통된 타입으로 사용함 |
+
+저는 이 중에서 제일 중요한 하나만 고르자면 다형성이라고 생각합니다.
+
+다형성을 활용하면 프로그램을 유연하고 변경하기 쉽게 설계할 수 있기 때문입니다.
+
+실제 프로그램은 한 번 개발하고 끝나지 않습니다.
+
+결제 서비스라면 카카오페이만 지원하다가 네이버페이나 토스페이를 추가해야 할 수도 있습니다.
+
+그런데 결제 수단 하나를 추가할 때마다 주문, 결제, 회원 관련 코드를 전부 수정해야 한다면 유지보수가 어려워집니다.
+
+그래서 새로운 기능을 추가하더라도 기존 코드가 최대한 영향을 받지 않는 구조가 필요합니다.
+
+이때 사용하는 핵심 아이디어가 바로 **역할과 구현을 분리하는 것**입니다.
+
+### 역할과 구현을 분리?
+
+역할과 구현을 분리하라는 게 확 와닿지 않습니다.
+
+실생활에서의 예를 들어 이해해 봅시다.
+
+우리가 운전할 때 우리는 핸들, 브레이크, 가속 페달의 사용법만 알면 됩니다.
+
+자동차가 K3에서 모델3로 바뀌더라도 운전 방법이라는 공통적인 약속은 유지됩니다.
+
+자동차가 바뀌었다고 운전면허를 다시 따지는 않습니다.
+
+자동차 내부의 엔진 구조나 배터리 작동 원리를 전부 공부할 필요도 없습니다.
+
+자동차를 운전하는 방법이라는 공통된 규칙이 있기 때문입니다.
+
+즉, **사용하는 사람은 구체적인 대상이 누구인지보다 어떤 기능을 제공하는지가 중요하다**는 것입니다.
+
+이것을 자바 코드에 적용하면 다음과 같습니다.
+
+| 구분 | 의미 | 자바에서 |
+| --- | --- | --- |
+| 역할 | 어떤 기능을 제공해야 하는가 | `Car` 인터페이스 |
+| 구현 | 해당 기능을 어떻게 실행하는가 | `K3Car`, `Model3Car` |
+| 클라이언트 | 해당 기능을 사용하는 대상 | `Driver` |
+
+여기서 클라이언트는 반드시 웹 브라우저를 뜻하지 않습니다. **다른 객체의 기능을 호출하는 객체**도 클라이언트입니다.
+
+즉, `Driver`는 자동차의 기능을 사용하는 클라이언트입니다.
+
+실제 코드를 통해 다형성을 적용했을 때 얼마나 편리한지 알아봅시다.
+
+## 운전자와 자동차
+
+앞서 설명한 내용을 더 깊이 있게 이해하기 위해, 간단한 운전자와 자동차의 관계를 개발해 봅시다.
+
+먼저 다형성을 사용하지 않고, 역할과 구현을 분리하지 않고 단순하게 개발해 봅시다.
+
+### K3 운전
+
+우선 K3 자동차와 운전자를 만들어 보겠습니다.
+
+```java
+public class K3Car {
+    public void startEngine() {
+        System.out.println("K3Car.startEngine");
+    }
+    public void offEngine() {
+        System.out.println("K3Car.offEngine");
+    }
+    public void pressAccelerator() {
+        System.out.println("K3Car.pressAccelerator");
+    }
+}
+```
+
+K3 자동차에는 시동 걸기, 시동 끄기, 가속하기 기능이 있습니다.
+
+```java
+public class Driver {
+    private K3Car k3Car;
+    
+    //K3 에 타기
+    public void setK3Car(K3Car k3Car) {
+        this.k3Car = k3Car;
+    }
+    public void drive() {
+        System.out.println("자동차를 운전합니다.");
+        k3Car.startEngine(); //K3 시동걸기
+        k3Car.pressAccelerator(); //K3 주행하기
+        k3Car.offEngine(); //K3 엔진끄기
+    }
+}
+```
+
+운전자는 K3 자동차를 가지고 있고, K3 면허를 따서 `drive()`를 호출하면 자동차의 기능을 사용합니다.
+
+```java
+public class CarMain0 {
+    public static void main(String[] args) {
+        Driver driver = new Driver();
+        K3Car k3Car = new K3Car();
+        driver.setK3Car(k3Car); //K3 에 타기
+        driver.drive();
+    }
+}
+```
+
+<LearnDiagram name="polymorphism-and-design/01" alt="힙의 Driver 객체가 k3Car 필드로 K3Car 객체 x002를 참조하고 drive()를 실행한 결과" />
+
+여기서 `setK3Car()`는 자동차를 복사하는 것이 아닙니다.
+
+외부에서 생성한 자동차의 위치를 `Driver`에 전달하는 것입니다.
+
+현재는 아무 문제 없이 작동합니다.
+
+그런데 새로운 자동차가 추가되면 어떻게 될까요?
+
+### Model3Car 추가
+
+여러분이 돈을 많이 벌어서 차를 한 대 더 샀습니다.
+
+```java
+public class Model3Car {
+    public void startEngine() {
+        System.out.println("Model3Car.startEngine");
+    }
+    public void offEngine() {
+        System.out.println("Model3Car.offEngine");
+    }
+    public void pressAccelerator() {
+        System.out.println("Model3Car.pressAccelerator");
+    }
+}
+```
+
+자동차 클래스 하나만 추가하면 될 것 같지만, 기존 `Driver`도 수정해야 합니다.
+
+```java
+public class Driver {
+    private K3Car k3Car;
+    private Model3Car model3Car; // model3Car추가
+    public void setK3Car(K3Car k3Car) {
+        this.k3Car = k3Car;
+    }
+    public void setModel3Car(Model3Car model3Car) {
+        this.model3Car = model3Car;
+    }
+    public void drive() {
+        System.out.println("자동차를 운전합니다.");
+        if (k3Car != null) {
+            k3Car.startEngine();
+            k3Car.pressAccelerator();
+            k3Car.offEngine();
+            
+            //model3Car 운전
+        } else if (model3Car != null) {
+            model3Car.startEngine();
+            model3Car.pressAccelerator();
+            model3Car.offEngine();
+        }
+    }
+}
+```
+
+Model3을 샀는데 여러분은 K3와 다른 Model3 면허를 또 따로 따야 합니다.
+
+```java
+public class CarMain0 {
+    public static void main(String[] args) {
+        Driver driver = new Driver();
+        K3Car k3Car = new K3Car();
+        driver.setK3Car(k3Car); 
+        driver.drive();
+        
+        Model3Car model3Car = new Model3Car();
+        driver.setK3Car(null);  //K3에서 내리기
+        driver.setModel3Car(model3Car); //Model3 타기
+        driver.drive(); //Model3 운전하기
+    }
+}
+```
+
+<LearnDiagram name="polymorphism-and-design/02" alt="Driver가 K3Car, Model3Car에 직접 의존해서 새 자동차마다 필드와 setter, 분기가 늘어나는 구조" />
+
+다형성을 활용하지 않은 현재 구조에서는 운전자가 각각의 자동차에 개별적으로 대응해야 합니다.
+
+자동차 하나만 추가했을 뿐인데 각 차마다 전용 운전면허를 또 따야 합니다.
+
+즉, 차에서 내리는 행동, 새로운 차에 타는 행동, 새로운 차를 운전하는 법을 하나하나 알아야 합니다.
+
+자동차가 100종류라면 어떻게 될까요?
+
+필드 100개, setter 100개, 조건문도 100개가 필요해질 수 있습니다.
+
+근본적인 문제는 `Driver`가 자동차라는 역할에 의존하지 않고 구체적인 자동차 구현에 직접 의존한다는 것입니다.
+
+**이 문제를 해결하기 위해 다형성과 인터페이스를 사용하는 것입니다.**
+
+### 다형성으로 문제 해결
+
+자동차 회사들이 자동차의 조작 방법을 하나로 통일하기로 했습니다.
+
+시동 걸기, 가속하기, 시동 끄기라는 공통 규격을 정한 것입니다.
+
+이제 운전자는 K3인지 Model3인지 알 필요가 없습니다.
+
+그저 자동차라는 역할과 공통 조작 방법만 알고 있으면 됩니다.
+
+새로운 자동차가 출시되더라도 이 규격만 지킨다면 운전자는 별도의 면허를 딸 필요가 없습니다.
+
+<LearnDiagram name="polymorphism-and-design/03" alt="Driver는 Car 인터페이스에 의존하고 K3Car와 Model3Car가 Car를 구현하는 클래스 다이어그램" />
+
+여기서 의존 관계란 쉽게 말해 어떤 클래스가 다른 클래스를 알고 있는가입니다.
+
+```java
+public interface Car {
+    void startEngine();
+    void offEngine();
+    void pressAccelerator();
+}
+```
+
+자동차라면 당연히 제공해야 하는 기능을 정의합니다.
+
+어떤 방식으로 시동을 걸고 가속할지는 여기서 정하지 않습니다.
+
+그것은 각각의 자동차가 알아서 할 일입니다.
+
+```java
+public class K3Car implements Car {
+    @Override
+    public void startEngine() {
+        System.out.println("K3Car.startEngine");
+    }
+    @Override
+    public void offEngine() {
+        System.out.println("K3Car.offEngine");
+    }
+    @Override
+    public void pressAccelerator() {
+        System.out.println("K3Car.pressAccelerator");
+    }
+}
+```
+
+```java
+public class Model3Car implements Car {
+    @Override
+    public void startEngine() {
+        System.out.println("Model3Car.startEngine");
+    }
+    @Override
+    public void offEngine() {
+        System.out.println("Model3Car.offEngine");
+    }
+    @Override
+    public void pressAccelerator() {
+        System.out.println("Model3Car.pressAccelerator");
+    }
+}
+```
+
+두 자동차는 같은 인터페이스를 구현하지만 실제 기능은 각자 다르게 구현할 수 있습니다.
+
+```java
+public class Driver {
+    private Car car;
+    public void setCar(Car car) {
+        System.out.println("자동차를 설정합니다: " + car);
+        this.car = car;
+    }
+    public void drive() {
+        System.out.println("자동차를 운전합니다.");
+        car.startEngine();
+        car.pressAccelerator();
+        car.offEngine();
+    }
+}
+```
+
+이제 운전자는 K3, 모델3 각각의 면허가 아닌 "**자동차**" 면허만 있으면 됩니다.
+
+`Driver` 안에는 K3라는 단어도, Model3라는 단어도 없습니다.
+
+따라서 새로운 자동차가 추가되더라도 `Driver`는 알 필요가 없습니다.
+
+```java
+private Car car;
+```
+
+기존에는 `K3Car`, `Model3Car`처럼 구체적인 타입을 사용했습니다.
+
+이제는 `Car` 인터페이스를 타입으로 사용합니다.
+
+다형적 참조 덕분에 다음 코드가 모두 가능합니다.
+
+```java
+Car car = new K3Car();
+Car car = new Model3Car();
+```
+
+게다가 메서드 오버라이딩 덕분에 `car.startEngine()`을 호출해도 실제 참조하는 자동차의 메서드가 실행됩니다.
+
+조건문으로 어떤 자동차인지 확인할 이유가 없어진 것입니다.
+
+쉽게 말해서 어떤 차를 타든 차에 타는 행동, 시동 거는 행동, 운전하는 행동이 모두 통일되어 있어서 그냥 어느 차에 탈지만 알려주면 됩니다.
+
+이제 운전을 해 봅시다.
+
+```java
+public class CarMain1 {
+    public static void main(String[] args) {
+        Driver driver = new Driver();
+        // K3 자동차 선택
+        Car k3Car = new K3Car();
+        driver.setCar(k3Car);
+        driver.drive();
+        // Model 3로 변경
+        Car model3Car = new Model3Car();
+        driver.setCar(model3Car);
+        driver.drive();
+    }
+}
+```
+
+`driver.drive()`는 동일한 메서드입니다. 하지만 어떤 객체를 전달하느냐에 따라 실행 결과가 바뀝니다.
+
+<LearnExercise src="/learn-media/java-basics/polymorphism-and-design/04-setCar-blog.html" title="다형성과 설계 실습 4" />
+
+## OCP 원칙 (Open-Closed Principle)
+
+좋은 객체 지향 설계 원칙 중 하나로 OCP 원칙이라는 것이 있습니다.
+
+- Open for extension: 확장에는 열려 있어야 한다.
+- Closed for modification: 수정에는 닫혀 있어야 한다.
+
+쉽게 이야기해서 기존의 코드 수정 없이 새로운 기능을 추가할 수 있어야 한다는 의미입니다.
+
+기능은 추가하라면서 코드는 수정하지 말라니, 처음 들으면 모순처럼 느껴집니다.
+
+하지만 방금 만든 자동차 예제가 바로 OCP 원칙을 잘 지키고 있는 코드입니다.
+
+한번 새로운 자동차를 추가해 봅시다.
+
+```java
+public class NewCar implements Car {
+    @Override
+    public void startEngine() {
+        System.out.println("NewCar.startEngine");
+    }
+    @Override
+    public void offEngine() {
+        System.out.println("NewCar.offEngine");
+    }
+    @Override
+    public void pressAccelerator() {
+        System.out.println("NewCar.pressAccelerator");
+    }
+}
+```
+
+```java
+Car newCar = new NewCar();
+driver.setCar(newCar);
+driver.drive();
+```
+
+끝입니다. `Driver`는 수정할 필요가 없습니다.
+
+### Open
+
+이제 `Car` 인터페이스를 이용해서 새로운 차를 자유롭게 추가할 수 있습니다.
+
+즉, `Car` 인터페이스를 구현해서 기능을 추가할 수 있다는 의미입니다.
+
+그리고 `Car` 인터페이스를 사용하는 클라이언트 코드인 `Driver`도 `Car` 인터페이스를 통해 새로운 차를 자유롭게 호출할 수 있습니다.
+
+이것이 확장에 열려 있다는 의미입니다.
+
+### Closed
+
+새로운 자동차를 추가할 때 가장 영향을 받는 중요한 클라이언트는 바로 `Car`의 기능을 사용하는 `Driver`입니다.
+
+하지만 방금 봤듯이 새로운 차를 추가해도 `Car` 인터페이스를 사용하는 클라이언트인 `Driver`의 코드를 수정하지 않아도 됩니다.
+
+이것이 수정에 닫혀 있다는 뜻입니다.
+
+### 정말 아무 코드도 수정하지 않는 것인가?
+
+그건 아닙니다.
+
+| 코드 | 변경 여부 |
+| --- | --- |
+| `Car` | 변경 없음 |
+| `Driver` | **변경 없음** |
+| `K3Car` | 변경 없음 |
+| `Model3Car` | 변경 없음 |
+| `NewCar` | 신규 추가 |
+| `CarMain1` | 변경 필요 |
+
+`main()`은 프로그램 전체를 설정하고 조립하는 역할을 합니다.
+
+따라서 새로운 객체를 생성하고 연결해 주기 위해 수정이 발생할 수밖에 없습니다.
+
+중요한 것은 기능이 확장되더라도 기존에 잘 동작하던 핵심 비즈니스 로직은 수정하지 않는다는 점입니다.
+
+### 전략 패턴(Strategy Pattern)
+
+디자인 패턴 중에 가장 중요한 패턴을 하나 뽑으라고 하면 전략 패턴을 뽑을 수 있습니다.
+
+디자인 패턴은 개발하다 보면 반복해서 발생하는 설계 문제들이 있는데, 이를 해결하기 위해 이미 검증된 설계 방법을 정리해 놓은 것입니다.
+
+전략 패턴은 알고리즘을 클라이언트 코드의 변경 없이 쉽게 교체할 수 있습니다.
+
+방금 만든 코드가 바로 전략 패턴을 사용한 코드입니다.
+
+<LearnDiagram name="polymorphism-and-design/05" alt="Driver(Context)가 Car(Strategy)를 사용하고 K3Car, Model3Car, NewCar가 구체적인 전략인 전략 패턴 구조" />
+
+`Car` 인터페이스가 바로 전략을 정의하는 인터페이스가 되고, 각각의 차량이 전략의 구체적인 구현이 됩니다.
+
+그리고 전략을 클라이언트 코드(`Driver`)의 변경 없이 손쉽게 교체할 수 있습니다.
+
+그럼 이제 실무에 가까운 문제를 다형성을 이용해 풀어봅시다.
+
+## 문제 1. 다중 메시지 발송
+
+### 문제
+
+한 번에 여러 곳에 메시지를 발송하는 프로그램을 개발하려고 합니다.
+
+이메일, SMS, 페이스북은 각각 메시지를 발송하는 방식이 다릅니다.
+
+하지만 메시지를 발송하는 공통 기능을 가지고 있습니다.
+
+#### 요구사항
+
+- 다형성을 활용하세요.
+- `Sender` 인터페이스를 사용하세요.
+- `EmailSender`, `SmsSender`, `FaceBookSender` 클래스를 구현하세요.
+- 아래 `SendMain` 코드를 그대로 실행할 수 있도록 구현하세요.
+
+#### 주어진 코드 - SendMain.java
+
+```java
+package poly.ex.sender;
+public class SendMain {
+    public static void main(String[] args) {
+        Sender[] senders = {
+            new EmailSender(),
+            new SmsSender(),
+            new FaceBookSender()
+        };
+        for (Sender sender : senders) {
+            sender.sendMessage("환영합니다!");
+        }
+    }
+}
+```
+
+#### 실행 결과
+
+```txt
+메일을 발송합니다: 환영합니다!
+SMS를 발송합니다: 환영합니다!
+페이스북에 발송합니다: 환영합니다!
+```
+
+<details className="learn-answer">
+<summary>정답 보기</summary>
+
+```java
+package poly.ex.sender;
+public interface Sender {
+    void sendMessage(String message);
+}
+```
+
+메시지를 어떻게 발송할지는 정하지 않습니다.
+
+메시지를 발송하는 객체라면 `sendMessage()`라는 기능을 반드시 제공하도록 규칙만 정합니다.
+
+```java
+package poly.ex.sender;
+public class EmailSender implements Sender {
+    @Override
+    public void sendMessage(String message) {
+        System.out.println("메일을 발송합니다: " + message);
+    }
+}
+```
+
+```java
+package poly.ex.sender;
+public class SmsSender implements Sender {
+    @Override
+    public void sendMessage(String message) {
+        System.out.println("SMS를 발송합니다: " + message);
+    }
+}
+```
+
+```java
+package poly.ex.sender;
+public class FaceBookSender implements Sender {
+    @Override
+    public void sendMessage(String message) {
+        System.out.println("페이스북에 발송합니다: " + message);
+    }
+}
+```
+
+각 클래스는 `Sender`라는 동일한 역할을 수행하지만, 실제 메시지를 발송하는 방법은 서로 다릅니다.
+
+</details>
+
+## 문제 2. 결제 시스템 개발
+
+### 문제
+
+여러분은 결제 시스템 개발팀에 입사했습니다.
+
+현재 시스템은 카카오페이와 네이버페이 두 가지 결제 수단을 지원합니다.
+
+앞으로 5개의 결제 수단을 추가로 지원할 예정입니다.
+
+**새로운 결제 수단을 쉽게 추가할 수 있도록 기존 코드를 리팩토링하세요.**
+
+#### 요구사항
+
+- OCP 원칙을 지키세요.
+- 기존 클래스와 메서드를 수정해도 됩니다.
+- 새로운 클래스나 인터페이스를 추가해도 됩니다.
+- 단, 프로그램을 실행하는 `PayMain0` 코드는 변경하지 않아야 합니다.
+- 리팩토링 후에도 실행 결과는 기존과 같아야 합니다.
+
+#### 주어진 코드
+
+```java
+package poly.ex.pay0;
+public class KakaoPay {
+    public boolean pay(int amount) {
+        System.out.println("카카오페이 시스템과 연결합니다.");
+        System.out.println(amount + "원 결제를 시도합니다.");
+        return true;
+    }
+}
+```
+
+```java
+package poly.ex.pay0;
+public class NaverPay {
+    public boolean pay(int amount) {
+        System.out.println("네이버페이 시스템과 연결합니다.");
+        System.out.println(amount + "원 결제를 시도합니다.");
+        return true;
+    }
+}
+```
+
+```java
+package poly.ex.pay0;
+public class PayService {
+    public void processPay(String option, int amount) {
+        boolean result;
+        System.out.println("결제를 시작합니다: option=" + option + ", amount=" + amount);
+        if (option.equals("kakao")) {
+            KakaoPay kakaoPay = new KakaoPay();
+            result = kakaoPay.pay(amount);
+        } else if (option.equals("naver")) {
+            NaverPay naverPay = new NaverPay();
+            result = naverPay.pay(amount);
+        } else {
+            System.out.println("결제 수단이 없습니다.");
+            result = false;
+        }
+        if (result) {
+            System.out.println("결제가 성공했습니다.");
+        } else {
+            System.out.println("결제가 실패했습니다.");
+        }
+    }
+}
+```
+
+```java
+package poly.ex.pay0;
+public class PayMain0 {
+    public static void main(String[] args) {
+        PayService payService = new PayService();
+        // 카카오페이 결제
+        String payOption1 = "kakao";
+        int amount1 = 5000;
+        payService.processPay(payOption1, amount1);
+        // 네이버페이 결제
+        String payOption2 = "naver";
+        int amount2 = 10000;
+        payService.processPay(payOption2, amount2);
+        // 잘못된 결제 수단 선택
+        String payOption3 = "bad";
+        int amount3 = 15000;
+        payService.processPay(payOption3, amount3);
+    }
+}
+```
+
+#### 실행 결과
+
+```txt
+결제를 시작합니다: option=kakao, amount=5000
+카카오페이 시스템과 연결합니다.
+5000원 결제를 시도합니다.
+결제가 성공했습니다.
+결제를 시작합니다: option=naver, amount=10000
+네이버페이 시스템과 연결합니다.
+10000원 결제를 시도합니다.
+결제가 성공했습니다.
+결제를 시작합니다: option=bad, amount=15000
+결제 수단이 없습니다.
+결제가 실패했습니다.
+```
+
+<details className="learn-answer">
+<summary>정답 보기</summary>
+
+```java
+package poly.ex.pay1;
+public interface Pay {
+    boolean pay(int amount);
+}
+```
+
+카카오페이든 네이버페이든 토스페이든 결국 돈을 결제한다는 공통 기능을 가지고 있습니다.
+
+따라서 `Pay`라는 인터페이스로 역할을 정의합니다.
+
+| 요소 | 의미 |
+| --- | --- |
+| `int amount` | 결제할 금액 |
+| `boolean` | 결제 성공 여부 |
+| `pay()` | 결제 요청 |
+
+```java
+package poly.ex.pay1;
+public class KakaoPay implements Pay {
+    @Override
+    public boolean pay(int amount) {
+        System.out.println("카카오페이 시스템과 연결합니다.");
+        System.out.println(amount + "원 결제를 시도합니다.");
+        return true;
+    }
+}
+```
+
+```java
+package poly.ex.pay1;
+public class NaverPay implements Pay {
+    @Override
+    public boolean pay(int amount) {
+        System.out.println("네이버페이 시스템과 연결합니다.");
+        System.out.println(amount + "원 결제를 시도합니다.");
+        return true;
+    }
+}
+```
+
+기존 결제 기능은 그대로 유지합니다.
+
+달라진 것은 두 클래스가 모두 `Pay` 인터페이스를 구현한다는 것입니다.
+
+이제 다형적 참조가 가능합니다.
+
+```java
+package poly.ex.pay1;
+public class DefaultPay implements Pay {
+    @Override
+    public boolean pay(int amount) {
+        System.out.println("결제 수단이 없습니다.");
+        return false;
+    }
+}
+```
+
+왜 결제에 실패하는 클래스까지 따로 만들었을까요?
+
+잘못된 결제 수단을 입력했을 때도 동일한 `pay()` 메서드를 사용할 수 있게 만들기 위해서입니다.
+
+`null` 대신 항상 실패하는 객체를 반환하는 것입니다.
+
+이러한 설계 방식을 Null Object Pattern(널 객체 패턴)이라고 합니다.
+
+```java
+package poly.ex.pay1;
+public abstract class PayStore {
+    public static Pay findPay(String option) {
+        if (option.equals("kakao")) {
+            return new KakaoPay();
+        } else if (option.equals("naver")) {
+            return new NaverPay();
+        } else {
+            return new DefaultPay();
+        }
+    }
+}
+```
+
+이번 문제에서 가장 중요한 설계 중 하나입니다.
+
+기존에는 `PayService`가 결제 수단을 선택하고 객체를 직접 생성했습니다.
+
+이제 그 책임을 `PayStore`에게 넘깁니다.
+
+```java
+package poly.ex.pay1;
+public class PayService {
+    public void processPay(String option, int amount) {
+        System.out.println("결제를 시작합니다: option=" + option + ", amount=" + amount);
+        Pay pay = PayStore.findPay(option); //결제 수단을 가져옵니다
+        boolean result = pay.pay(amount); //가져온 결제 수단에 결제를 요청합니다
+        if (result) {
+            System.out.println("결제가 성공했습니다.");
+        } else {
+            System.out.println("결제가 실패했습니다.");
+        }
+    }
+}
+```
+
+<LearnDiagram name="polymorphism-and-design/06" alt="PayService가 PayStore에서 Pay 구현체를 받아 사용하고 KakaoPay, NaverPay, DefaultPay가 Pay를 구현하는 구조" />
+
+</details>
+
+## 정리
+
+객체 지향 설계의 핵심은 **역할과 구현의 분리**입니다.
+
+다형성을 활용하면 클라이언트 코드를 변경하지 않고도 실행 시점에 구현체를 유연하게 교체할 수 있습니다. 이를 통해 OCP 원칙을 실현하고 확장성 높은 구조를 만들 수 있습니다.
+
+이러한 원리는 다양한 디자인 패턴과 스프링 프레임워크의 기반이 됩니다.
+
+**결국 좋은 객체 지향 설계란 변경의 영향을 최소화하면서 새로운 기능을 유연하게 확장할 수 있는 구조를 만드는 것입니다.**
+
+## 마무리 및 다음으로
+
+지금까지 클래스와 객체, 기본형과 참조형, 캡슐화, 상속, 다형성을 학습하고 이를 활용한 객체 지향 설계까지 살펴보았습니다.
+
+자바 기본편의 핵심은 단순히 문법을 익히는 것이 아니라, 객체 간의 협력 관계를 이해하고 변경에 유연한 프로그램을 설계하는 것입니다.
+
+다음 자바 중급편에서는 이러한 객체 지향 기본기를 바탕으로 Object 클래스, 불변 객체, String, 래퍼 클래스, 열거형, 날짜와 시간, 중첩 클래스, 예외 처리 등 자바의 핵심 기능을 학습합니다.
+
+기본편에서 객체 지향 프로그래밍의 기반을 다졌다면, 중급편에서는 자바가 제공하는 다양한 기능이 왜 등장했으며 어떤 문제를 해결하는지 이해하는 데 집중합니다.
+
+수고하셨습니다.

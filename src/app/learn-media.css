@@ -42,3 +42,21 @@
 .prose .exercise-frame a:hover {
   text-decoration: underline;
 }
+
+/* Collapsible answers in Learn exercises ("정답 보기") */
+.prose details.learn-answer {
+  margin: 24px 0;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+}
+.prose details.learn-answer > summary {
+  padding-block: 14px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 650;
+}
+.prose details.learn-answer[open] > summary {
+  border-bottom: 1px solid var(--line);
+}

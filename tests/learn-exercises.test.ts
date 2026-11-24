@@ -45,7 +45,7 @@ test("exercise height messages are validated and clamped", () => {
 
 test("every exercise reports its height and shares the blog typography", async () => {
   const files = await exerciseFiles();
-  assert.equal(files.length, 9);
+  assert.equal(files.length, 15);
   for (const file of files) {
     const html = await readFile(file, "utf8");
     const name = path.relative(mediaRoot, file);

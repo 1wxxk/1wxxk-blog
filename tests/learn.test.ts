@@ -28,7 +28,7 @@ test("only an explicit reviewed non-draft lesson with content can be served", ()
   );
 });
 
-test("the Java curriculum keeps all eight ordered topics without a lecture-intro slot", async () => {
+test("the Java curriculum keeps all twelve ordered topics without a lecture-intro slot", async () => {
   const catalog = await getLearnCatalog();
   assert.deepEqual(
     catalog.map((series) => series.slug),
@@ -45,6 +45,10 @@ test("the Java curriculum keeps all eight ordered topics without a lecture-intro
       "access-modifiers",
       "jvm-memory-and-static",
       "final",
+      "inheritance",
+      "polymorphism",
+      "polymorphism-in-practice",
+      "polymorphism-and-design",
     ],
   );
 });
@@ -64,11 +68,11 @@ test("Learn entry is discoverable through navigation and sitemap", async () => {
   }
 });
 
-test("all eight Java lessons are public while unfinished series remain drafts", async () => {
+test("all twelve Java lessons are public while unfinished series remain drafts", async () => {
   const catalog = await getLearnCatalog();
   assert.equal(
     catalog[0].lessons.filter((lesson) => lesson.published).length,
-    8,
+    12,
   );
   assert.equal(
     catalog

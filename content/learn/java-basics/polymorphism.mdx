@@ -1,0 +1,489 @@
+---
+title: "다형성"
+draft: false
+reviewed: true
+---
+
+객체지향 프로그래밍의 대표적인 특징으로는 캡슐화, 상속, 다형성이 있습니다.
+
+그중에서 다형성은 객체지향 프로그래밍의 꽃이라 불립니다.
+
+다형성은 **객체를 사용하는 코드는 그대로 유지하면서, 실제로 동작하는 객체를 유연하게 바꿀 수 있도록 하는 기술**입니다.
+
+앞서 학습한 캡슐화나 상속은 직관적으로 이해하기 쉽습니다.
+
+반면에 다형성은 제대로 이해하기도 어렵고, 잘 활용하기는 더 어렵습니다.
+
+하지만 좋은 개발자가 되기 위해서는 다형성에 대한 이해가 필수입니다.
+
+## 다형성을 왜 사용하는가?
+
+쇼핑몰의 결제 시스템을 개발한다고 가정해 보겠습니다.
+
+카카오페이, 네이버페이, 토스페이를 지원해야 합니다.
+
+```java
+KakaoPay kakaoPay = new KakaoPay();
+NaverPay naverPay = new NaverPay();
+TossPay tossPay = new TossPay();
+```
+
+모두 결제라는 공통 기능을 수행하지만 타입이 서로 다릅니다.
+
+```java
+kakaoPay.pay();
+naverPay.pay();
+tossPay.pay();
+```
+
+다형성을 사용하면 이들을 하나의 공통 타입으로 다룰 수 있습니다.
+
+```java
+Payment payment = new KakaoPay();
+payment.pay();
+
+payment = new NaverPay();
+payment.pay();
+```
+
+실제 결제 수단이 변경되었지만 결제를 요청하는 코드는 그대로입니다.
+
+이것이 다형성을 사용하는 궁극적인 이유입니다.
+
+다형성을 이해하기 위해서는 크게 2가지 핵심 이론을 알아야 합니다.
+
+- 다형적 참조
+- 메서드 오버라이딩
+
+먼저 다형적 참조라 불리는 개념에 대해 알아봅시다.
+
+### 다형적 참조
+
+다형적 참조를 이해하기 위해 다음과 같은 간단한 상속 관계를 코드로 만들어 봅시다.
+
+<LearnDiagram name="polymorphism/01" alt="Parent 클래스를 Child 클래스가 extends로 상속받는 관계" />
+
+```java
+public class Parent {
+    public void parentMethod() {
+        System.out.println("Parent.parentMethod");
+    }
+}
+```
+
+```java
+public class Child extends Parent {
+    public void childMethod() {
+        System.out.println("Child.childMethod");
+    }
+}
+```
+
+기존에는 변수의 타입과 생성하는 객체의 타입이 같았습니다.
+
+```java
+Parent parent = new Parent();
+Child child = new Child();
+```
+
+그런데 자바에서는 다음 코드도 가능합니다.
+
+```java
+Parent poly = new Child();
+```
+
+부모 타입의 변수에 자식 객체의 참조값을 담는 것입니다.
+
+이처럼 자바에서 부모 타입은 자신은 물론이고, 자신을 기준으로 모든 자식 타입을 참조할 수 있습니다.
+
+이것이 바로 다양한 형태를 참조할 수 있다고 해서 **다형적 참조**라고 합니다.
+
+```java
+Parent poly = new Parent();  // 가능
+Parent poly = new Child();   // 가능
+Parent poly = new Grandson(); // 가능 (Child의 자식이라면)
+Child child = new Parent();  // 컴파일 오류
+```
+
+부모는 모든 하위 자식 타입을 참조할 수 있습니다. 하지만 그 반대는 불가능합니다.
+
+자식 타입은 부모의 기능을 전부 가지고 있지만, 부모 객체는 자식만의 기능을 가지고 있지 않기 때문입니다.
+
+<LearnDiagram name="polymorphism/02" alt="Child 객체는 Parent 부분이 있어 Parent 타입으로 참조할 수 있지만 Parent 객체는 Child 부분이 없어 Child 타입으로 참조할 수 없음을 비교" />
+
+메모리에서의 동작을 통해 이해해 봅시다.
+
+<LearnExercise src="/learn-media/java-basics/polymorphism/03-poly2-blog.html" title="다형성 실습 3" />
+
+위 시뮬레이터에서 다음 코드를 실행해 보면 문제가 발생합니다.
+
+```java
+Parent poly = new Child();
+poly.parentMethod(); // 성공
+poly.childMethod();  // 컴파일 오류
+```
+
+실제 객체는 분명히 `Child`인데 왜 `childMethod()`를 호출하지 못할까요?
+
+자바 컴파일러는 메서드를 호출할 수 있는지 판단할 때 **참조 변수에 선언된 타입**을 기준으로 검사하기 때문입니다.
+
+`poly`는 `Parent` 타입입니다.
+
+따라서 `Parent` 클래스부터 시작해서 필요한 기능을 올라가며 찾아봅니다.
+
+그런데 상속 관계는 부모 방향으로 찾아 올라갈 수는 있지만 자식 방향으로 찾아 내려갈 수는 없습니다.
+
+`Parent`는 부모 타입이고 상위에 부모가 없습니다.
+
+자바 입장에서는 `childMethod()`를 위에서 찾을 수 없으므로 컴파일 오류가 발생합니다.
+
+이런 경우 `childMethod()`를 호출하고 싶으면 어떻게 해야 할까요?
+
+이 문제를 해결하기 위해 등장하는 것이 캐스팅입니다.
+
+## 다형성과 캐스팅
+
+`Parent` 타입은 부모 타입이기 때문에 자신보다 아래에 있는 `Child` 타입의 메서드를 호출할 수 없습니다.
+
+그렇다는 말은 호출하는 타입을 `Child` 타입으로 변경하면 `childMethod()`를 호출할 수 있다는 말이 됩니다.
+
+하지만 다음과 같은 문제에 봉착합니다.
+
+**부모는 자식을 담을 수 있지만 자식은 부모를 담을 수 없다.**
+
+위에서 보시다시피
+
+```java
+Parent parent = new Child()
+Parent parent = child //Child child 변수
+```
+
+처럼 부모는 자식을 담을 수 있지만
+
+```java
+Child child = poly //Parent poly 변수
+```
+
+이렇게 자식 타입 변수는 부모 타입 변수를 담을 수 없습니다.
+
+부모 타입을 사용하는 변수를 자식 타입에 대입하려고 하면 컴파일 오류가 발생합니다.
+
+이때는 다운캐스팅이라는 기능을 사용해서 부모 타입을 잠깐 자식 타입으로 변경하면 됩니다.
+
+<LearnDiagram name="polymorphism/04" alt="Parent poly의 참조값 x001을 Child child로 다운캐스팅한 뒤 childMethod()를 호출하는 과정" />
+
+캐스팅은 쉽게 말하면 **같은 객체를 다른 타입으로 바라보는 것**입니다.
+
+부모 타입으로 참조하던 객체를 자식 타입으로 참조하면 자식의 기능도 사용할 수 있습니다.
+
+```java
+Parent poly = new Child();
+Child child = (Child) poly; //Parent poly
+child.childMethod();
+```
+
+```txt
+Child.childMethod
+```
+
+`(타입)`처럼 괄호와 그 사이에 타입을 지정하면 참조 대상을 특정 타입으로 변경할 수 있습니다.
+
+오른쪽에 있는 `(Child) poly`를 봅시다.
+
+`poly`는 `Parent` 타입입니다.
+
+이 타입을 `(Child)`를 이용해서 일시적으로 자식 타입인 `Child` 타입으로 변경합니다.
+
+그리고 나서 왼쪽에 있는 `Child child`에 대입합니다.
+
+이렇게 되면 자식이 부모 타입을 담을 수 없다는 원칙을 지키면서 객체 내부의 `Child` 타입의 메서드를 꺼낼 수 있습니다.
+
+```java
+Child child = (Child) poly //다운캐스팅을 통해 부모타입을 자식 타입으로 변환한 다음에 대입 시도
+Child child = (Child) x001 //참조값을 읽은 다음 자식 타입으로 지정
+Child child = x001 //최종 결과
+```
+
+다만 알아둬야 할 게 있습니다.
+
+**캐스팅은 객체를 바꾸는 게 아니라, 그 객체를 바라보는 타입을 바꾸는 것입니다.**
+
+캐스팅을 한다고 해서 객체가 새롭게 생성되거나 변경되는 것은 아닙니다.
+
+즉, `Parent poly`가 `Child poly`로 변하는 것은 아닙니다.
+
+해당 참조값을 꺼내고 꺼낸 참조값이 `Child` 타입이 되는 것입니다.
+
+이전에 배운 참조형의 원칙처럼 객체 자체가 아닌 참조(주소)값을 복사해서 대입하는 것입니다.
+
+<LearnExercise src="/learn-media/java-basics/polymorphism/05-downCasting-blog.html" title="다형성 실습 5" />
+
+## 캐스팅의 종류
+
+### 다운캐스팅 (Downcasting)
+
+위처럼 부모 타입인 자식 객체를 자식 타입으로 변환하는 것을 다운캐스팅이라고 부릅니다.
+
+```java
+Parent poly = new Child();
+Child child = (Child) poly;
+```
+
+이렇게 일일이 별도의 변수를 선언하지 않고 일시적으로 변환하는 것도 가능합니다.
+
+```java
+((Child) poly).childMethod();
+```
+
+```java
+((Child) poly).childMethod() //다운캐스팅을 통해 부모타입을 자식 타입으로 변환 후 기능 호출
+((Child) x001).childMethod() //참조값을 읽은 다음 자식 타입으로 다운캐스팅
+```
+
+이것을 일시적 다운캐스팅이라고 합니다.
+
+<LearnDiagram name="polymorphism/06" alt="별도 변수 없이 ((Child) poly).childMethod()로 Child 부분의 메서드를 호출하는 일시적 다운캐스팅" />
+
+이렇게 일시적 다운캐스팅을 사용하면 별도의 변수 없이 인스턴스의 자식 타입의 기능을 사용할 수 있습니다.
+
+### 업캐스팅 (Upcasting)
+
+반대로 자식 타입에서 부모 타입으로 변환하는 것을 업캐스팅이라고 합니다.
+
+```java
+Child child = new Child();
+Parent parent = (Parent) child;
+```
+
+업캐스팅은 다운캐스팅에 비해 안전하기 때문에 캐스팅을 생략할 수 있습니다.
+
+그 이유는 다운캐스팅은 예외가 발생 가능하기 때문인데 자세한 건 아래에서 다시 설명해 드리겠습니다.
+
+```java
+Parent parent = child;
+```
+
+<LearnDiagram name="polymorphism/07" alt="Grandson, Child, Parent 순서로 위로 가는 업캐스팅은 자동 변환, 아래로 가는 다운캐스팅은 명시적 변환" />
+
+| 구분 | 업캐스팅 | 다운캐스팅 |
+| --- | --- | --- |
+| 변환 방향 | 자식 → 부모 | 부모 → 자식 |
+| 캐스팅 생략 | 가능 | 불가능 |
+| 안전성 | 안전 | 예외 발생 가능 |
+| 사용 목적 | 공통 타입으로 처리 | 자식의 고유 기능 사용 |
+| 사용 빈도 | 높음 | 상대적으로 낮음 |
+
+업캐스팅은 생략해도 되고, 다운캐스팅은 왜 개발자가 직접 명시적으로 캐스팅을 해야 할까요?
+
+## 다운캐스팅과 주의점
+
+다운캐스팅은 실제 객체가 해당 자식 타입이라는 보장이 없기 때문에 위험합니다.
+
+코드를 통해 살펴봅시다.
+
+```java
+Parent parent2 = new Parent();
+Child child2 = (Child) parent2;
+child2.childMethod();
+```
+
+컴파일은 성공하지만 실행하는 순간 심각한 런타임 오류가 발생합니다.
+
+```txt
+java.lang.ClassCastException
+```
+
+`new Parent()`로 객체를 생성했기 때문에 `Child` 타입으로 참조할 수 없는 것입니다.
+
+<LearnDiagram name="polymorphism/08" alt="new Parent()로 만든 객체에는 Child 부분이 없어 Child 타입으로 다운캐스팅하면 런타임 오류가 나는 구조" />
+
+<LearnExercise src="/learn-media/java-basics/polymorphism/09-ClassCastException-blog.html" title="다형성 실습 9" />
+
+```java
+Parent parent2 = new Parent();
+```
+
+`new Parent()`로 객체를 생성하면 `parent2`가 참조하는 객체 안에는 부모 타입만 존재합니다.
+
+자식 타입은 전혀 존재하지 않습니다.
+
+```java
+Child child2 = (Child) parent2
+```
+
+다음으로 `parent2`가 참조하는 객체를 `Child` 타입으로 다운캐스팅하고 `child2`로 참조한 후 실행하면 `child2`는 존재하지 않는 자식 타입을 가져오려고 하게 됩니다.
+
+따라서 `ClassCastException`이라는 오류가 발생하게 됩니다.
+
+### 업캐스팅은 왜 안전할까?
+
+업캐스팅의 경우 이런 문제가 절대로 발생하지 않습니다.
+
+왜냐하면 객체를 생성할 때 이미 해당 타입의 상위 부모 타입은 모두 함께 생성되기 때문입니다.
+
+따라서 위로만 타입을 변경하는 업캐스팅은 메모리상에 인스턴스가 모두 존재하기 때문에 항상 안전합니다.
+
+반면 다운캐스팅의 경우 인스턴스에 존재하지 않는 하위 타입으로 캐스팅하는 문제가 발생할 수 있습니다.
+
+왜냐하면 객체를 생성하면 부모 타입은 모두 함께 생성되지만 자식 타입은 함께 생성되지 않기 때문입니다.
+
+따라서 개발자가 이런 문제를 인지하고 사용해야 한다는 의미로 명시적으로 캐스팅을 해주게 만든 겁니다.
+
+### 컴파일 오류 vs 런타임 오류
+
+컴파일 오류는 변수명 오타, 잘못된 클래스 이름 사용 등 자바 프로그램을 실행하기 전에 발생하는 오류입니다.
+
+이런 오류는 IDE에서 즉시 확인할 수 있기 때문에 안전하고 좋은 오류입니다.
+
+반면 런타임 오류는 이름 그대로 프로그램이 실행되고 있는 시점에 발생하는 오류입니다.
+
+런타임 오류는 매우 안 좋은 오류인데, 왜냐하면 보통 고객이 해당 프로그램을 실행하는 도중에 발생하기 때문입니다.
+
+즉, 컴파일 오류는 고객이 사용하기 전에 인지하기 쉽지만, 런타임 오류는 직접 실행하기 전까지는 오류를 발견하기 어렵기 때문에 매우 안 좋은 오류입니다.
+
+## instanceof
+
+다형성에서 참조형 변수는 이름 그대로 다양한 자식을 대상으로 참조할 수 있습니다.
+
+그런데 어떤 인스턴스를 참조하고 있는지 확인하려면 어떻게 해야 할까요?
+
+`instanceof`로 확인하면 됩니다.
+
+`instanceof`는 실제 객체를 특정 타입으로 참조할 수 있는지 확인하는 연산자입니다.
+
+변수에 선언된 타입이 아니라 실제 참조하는 객체를 기준으로 판단합니다.
+
+```java
+Parent parent1 = new Parent();
+Parent parent2 = new Child();
+System.out.println(parent1 instanceof Child); // false
+System.out.println(parent2 instanceof Child); // true
+```
+
+여기서 `Parent`는 자신과 같은 `Parent`의 인스턴스도 참조 가능하고, 자식 타입인 `Child`의 인스턴스도 참조할 수 있습니다.
+
+이때 `parent1`과 `parent2`가 참조하는 인스턴스의 타입을 확인하고 싶다면 `instanceof` 키워드를 사용하면 됩니다.
+
+이를 이용해 다음과 같이 안전하게 다운캐스팅을 하는 방법을 사용할 수도 있습니다.
+
+```java
+private static void call(Parent parent) {
+    parent.parentMethod();
+    
+    //실제 객체가 Child 타입인 경우에만 다운캐스팅
+    if (parent instanceof Child) {
+        Child child = (Child) parent;
+        child.childMethod();
+    }
+}
+```
+
+헷갈린다면 오른쪽 타입의 변수에 왼쪽 객체를 대입할 수 있는지를 생각하면 쉽습니다.
+
+| 코드 | 결과 | 설명 |
+| --- | --- | --- |
+| `new Parent() instanceof Parent` | true | `Parent p = new Parent()`<br />`Parent` 타입 변수가 `Parent`의 인스턴스를 참조하는 경우 |
+| `new Parent() instanceof Child` | false | `Child c = new Parent()`<br />`Child` 타입 변수가 `Parent`의 인스턴스를 참조하는 경우 |
+| `new Child() instanceof Parent` | true | `Parent p = new Child()`<br />`Parent` 타입 변수가 `Child`의 인스턴스를 참조하는 경우 |
+| `new Child() instanceof Child` | true | `Child c = new Child()`<br />`Child` 타입 변수가 `Child`의 인스턴스를 참조하는 경우 |
+
+### Java 16 - 패턴 매칭
+
+자바 16부터는 타입 확인과 다운캐스팅을 동시에 할 수 있습니다.
+
+```java
+if (parent instanceof Child) {
+    Child child = (Child) parent; // 기존 방식
+    child.childMethod();
+}
+```
+
+```java
+//개선된 방식
+if (parent instanceof Child child) {
+    child.childMethod();
+}
+```
+
+덕분에 인스턴스가 맞는 경우 직접 다운캐스팅하는 코드를 생략할 수 있습니다.
+
+## 다형성과 메서드 오버라이딩
+
+지금까지는 다형성의 첫 번째 퍼즐인 다형적 참조를 배웠습니다.
+
+다형성을 이루는 또 하나의 중요한 핵심 이론은 바로 메서드 오버라이딩입니다.
+
+메서드 오버라이딩에서 꼭 기억해야 할 점은 오버라이딩된 메서드가 항상 우선권을 가진다는 점입니다.
+
+그래서 이름도 기존 기능을 덮어 새로운 기능을 재정의한다는 뜻의 오버라이딩입니다.
+
+앞서 메서드 오버라이딩을 학습했지만 지금까지 학습한 메서드 오버라이딩은 반쪽짜리입니다.
+
+메서드 오버라이딩의 진짜 힘은 다형성과 함께 사용할 때 나타납니다.
+
+다음 코드를 통해 다형성과 메서드 오버라이딩을 알아봅시다.
+
+```java
+public class Parent {
+    public String value = "parent";
+    public void method() {
+        System.out.println("Parent.method");
+    }
+}
+```
+
+```java
+public class Child extends Parent {
+    public String value = "child";
+    @Override
+    public void method() {
+        System.out.println("Child.method");
+    }
+}
+```
+
+부모와 자식 모두 `value`라는 멤버 변수와 `method()`라는 메서드를 가지고 있습니다.
+
+다음 코드를 실행하면 어떤 결과가 나올까요?
+
+```java
+Parent poly = new Child();
+System.out.println(poly.value);
+poly.method();
+```
+
+```txt
+parent
+Child.method
+```
+
+변수는 부모의 것을 사용했는데 메서드는 자식의 것을 사용했습니다.
+
+왜 그럴까요?
+
+### 멤버 변수와 메서드의 동작 차이
+
+**멤버 변수는 오버라이딩되지 않습니다. 하지만 인스턴스 메서드는 오버라이딩됩니다.**
+
+그래서 멤버 변수는 참조 변수의 타입을 기준으로 접근하고, 오버라이딩된 인스턴스 메서드는 실제 객체의 타입을 기준으로 실행합니다.
+
+<LearnExercise src="/learn-media/java-basics/polymorphism/10-overriding-blog.html" title="다형성 실습 10" />
+
+오버라이딩된 메서드는 항상 우선권을 가집니다.
+
+오버라이딩은 부모 타입에서 정의한 기능을 자식 타입에서 재정의하는 것입니다.
+
+만약 자식에서도 오버라이딩하고 손자에서도 같은 메서드를 오버라이딩하면 손자의 오버라이딩 메서드가 우선권을 가집니다.
+
+더 하위 자식의 오버라이딩된 메서드가 우선권을 가지는 것입니다.
+
+## 정리
+
+지금까지 다형성을 이루는 핵심 이론인 다형적 참조와 메서드 오버라이딩에 대해 학습했습니다.
+
+1. **다형적 참조:** 하나의 변수 타입으로 다양한 자식 인스턴스를 참조할 수 있는 기능
+2. **메서드 오버라이딩:** 기존 기능을 하위 타입에서 새로운 기능으로 재정의
+
+이 둘을 이해하고 나면 진정한 다형성의 위력을 맛볼 수 있습니다.
+
+다음 챕터에서는 지금까지 학습한 이론들이 다형성에 어떻게 활용되는지 다형성의 힘을 예제를 통해 알아봅시다.

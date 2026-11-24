@@ -1,0 +1,816 @@
+---
+title: "상속"
+draft: false
+reviewed: true
+---
+
+상속은 **기존 클래스의 기능을 재사용하면서 새로운 기능을 추가하거나, 기존 기능을 변경할 수 있게 해주는 기능**입니다.
+
+그런데 단순히 코드를 재사용하려고 상속을 쓰는 것은 아닙니다.
+
+더 중요한 것은 **여러 클래스의 공통점을 부모 클래스로 묶고, 각 클래스의 차이점만 따로 관리하는 것**입니다.
+
+상속이 왜 필요한지부터 생성자까지 자바의 발전 과정을 살펴보겠습니다.
+
+## 상속은 왜 필요할까요?
+
+### 기존 방식의 문제: 중복 코드
+
+자동차 프로그램을 만든다고 가정하겠습니다.
+
+```java
+public class ElectricCar {
+    public void move() {
+        System.out.println("차를 이동합니다.");
+    }
+    public void charge() {
+        System.out.println("충전합니다.");
+    }
+}
+```
+
+```java
+public class GasCar {
+    public void move() {
+        System.out.println("차를 이동합니다.");
+    }
+    public void fillUp() {
+        System.out.println("기름을 주유합니다.");
+    }
+}
+```
+
+```java
+public class CarMain {
+    public static void main(String[] args) {
+        ElectricCar electricCar = new ElectricCar();
+        electricCar.move();
+        electricCar.charge();
+
+        GasCar gasCar = new GasCar();
+        gasCar.move();
+        gasCar.fillUp();
+    }
+}
+```
+
+전기차(`ElectricCar`)와 가솔린 차(`GasCar`)를 만들어 봤습니다.
+
+<LearnDiagram name="inheritance/01" alt="ElectricCar와 GasCar가 각각 move()를 따로 가지고 있는 두 클래스" />
+
+전기차는 이동 `move()`와 충전 `charge()` 기능이 있고, 가솔린차는 이동 `move()`와 주유 `fillUp()` 기능이 있습니다.
+
+두 클래스 모두 `move()`라는 똑같은 메서드를 가지고 있습니다.
+
+지금은 자동차가 두 종류뿐이니 별문제가 없어 보입니다.
+
+그런데 앞으로 수소차, 하이브리드차, 디젤차까지 추가된다면 어떻게 될까요?
+
+각 클래스에 `move()`를 계속 작성해야 합니다. 나중에 이동 기능을 수정하려면 자동차 종류만큼 코드를 변경해야 할 수도 있습니다.
+
+**문제는 공통 기능을 여러 클래스가 중복해서 가지고 있다는 것입니다.**
+
+### 해결: 부모 클래스로 공통 기능 묶기
+
+전기차와 가솔린차는 모두 자동차입니다.
+
+그렇다면 `Car`라는 부모 클래스를 만들고 둘을 묶어서 공통 기능인 `move()`를 그 안에 넣으면 어떨까요?
+
+```java
+public class Car {
+    public void move() {
+        System.out.println("차를 이동합니다.");
+    }
+}
+```
+
+```java
+public class ElectricCar extends Car {
+    public void charge() {
+        System.out.println("충전합니다.");
+    }
+}
+```
+
+```java
+public class GasCar extends Car {
+    public void fillUp() {
+        System.out.println("기름을 주유합니다.");
+    }
+}
+```
+
+<LearnDiagram name="inheritance/02" alt="Car 부모 클래스 아래에 ElectricCar와 GasCar가 extends로 연결된 상속 구조" />
+
+여기서 새롭게 등장한 것이 `extends`입니다.
+
+`ElectricCar extends Car`는 **ElectricCar가 Car를 상속받는다**는 뜻입니다.
+
+따라서 `ElectricCar`에는 `move()`를 직접 작성하지 않아도 됩니다.
+
+만약에 수소차를 하나 더 만든다고 해도 `move()`는 따로 만들 필요가 없고 `Car`에서 상속받아 사용하기만 하면 됩니다.
+
+상속은 객체 지향 프로그래밍의 핵심 요소 중 하나로, 기존 클래스의 필드와 메서드를 새로운 클래스에서 재사용하게 해줍니다.
+
+이름 그대로 기존 클래스의 속성과 기능을 그대로 물려받습니다.
+
+상속을 사용하려면 위처럼 `extends` 키워드를 사용하면 됩니다.
+
+그리고 `extends`의 대상은 하나만 선택할 수 있습니다. (부모는 한 명만 가질 수 있습니다.)
+
+자바에서는 `extends Car, Airplane`처럼 두 클래스를 동시에 상속받을 수 없습니다.
+
+두 부모가 모두 `move()`를 가지고 있다면 어느 것을 사용해야 할지 모호해질 수 있기 때문입니다.
+
+이렇게 두 부모의 상속을 받을 때 어떤 메서드를 선택해야 할지 애매한 문제를 다이아몬드 문제라고 합니다.
+
+이후 배우는 인터페이스는 여러 개를 구현할 수 있지만, 클래스 상속 자체는 하나만 가능합니다.
+
+#### 상속에서 사용하는 용어
+
+| 용어 | 의미 |
+| --- | --- |
+| 부모 클래스(Superclass) | 공통 기능을 제공하는 클래스 |
+| 자식 클래스(Subclass) | 부모를 상속받아 확장한 클래스 |
+| `extends` | 클래스 상속을 선언하는 키워드 |
+| 단일 상속 | 하나의 클래스가 직접 상속할 수 있는 부모 클래스는 하나뿐이라는 규칙 |
+
+## 상속과 메모리 구조
+
+> **이 부분을 제대로 이해하는 것이 앞으로 정말 중요합니다.**
+> 이후에 배우는 **다형성**도 이 원리를 알아야 제대로 이해할 수 있습니다.
+
+앞에서 다음과 같이 객체를 생성했습니다.
+
+```java
+ElectricCar electricCar = new ElectricCar();
+```
+
+여기서 질문 하나 해보겠습니다.
+
+`new ElectricCar()`를 호출하면 메모리에는 `ElectricCar`만 생성될까요?
+
+**아닙니다. 부모인 `Car` 부분도 함께 만들어집니다.**
+
+<LearnDiagram name="inheritance/03" alt="참조값 x001 하나가 Car 부분과 ElectricCar 부분을 함께 가진 인스턴스를 가리키는 구조" />
+
+그렇다고 `Car` 객체와 `ElectricCar` 객체가 별도로 두 개 생성되는 것은 아닙니다.
+
+**하나의 ElectricCar 객체 안에 부모 부분과 자식 부분이 구분되어 존재하는 것**입니다.
+
+참조값은 `x001`로 하나지만 실제로 그 안에는 `Car`와 `ElectricCar`라는 두 가지 클래스 정보가 공존합니다.
+
+상속이라고 해서 단순하게 부모의 필드와 메서드만 물려받는 것이 아닙니다.
+
+상속 관계를 사용하면 부모 클래스도 함께 포함해서 생성합니다.
+
+외부에서 볼 때는 하나의 인스턴스를 생성하는 것 같지만 내부에서는 부모와 자식 모두 생성되고 공간도 구분됩니다.
+
+그림은 어느 타입에서 해당 메서드를 찾을 수 있는지 보여주기 위해 저렇게 되어 있지만, 메서드 코드는 앞서 배운 메서드 영역에서 관리된다는 점도 구분해 두시면 됩니다.
+
+<LearnDiagram name="inheritance/04" alt="힙의 두 ElectricCar 객체가 메서드 영역의 Car.move() 코드 하나를 함께 사용하는 개념도" />
+
+### 메서드를 호출하면 어디서 찾을까요?
+
+이제 `electricCar.move()`를 호출한다고 해보겠습니다.
+
+자바는 호출하는 변수의 타입을 기준으로 메서드를 찾기 시작합니다.
+
+`electricCar`의 타입은 `ElectricCar`입니다. 따라서 여기부터 확인합니다.
+
+<LearnExercise src="/learn-media/java-basics/inheritance/05-method-lookup-blog.html" title="상속 실습 5" />
+
+여기까지의 핵심 원리는 간단합니다.
+
+**자기 타입에서 먼저 찾고, 없으면 부모 타입으로 올라가서 찾습니다.**
+
+다만 뒤에서 배우는 오버라이딩은 추가 규칙이 있습니다.
+
+실제 객체의 자식 메서드가 부모 메서드를 재정의했다면 그 메서드가 우선 실행됩니다.
+
+이 부분이 다음 장의 다형성과도 연결됩니다.
+
+지금까지 설명한 상속과 메모리 구조는 반드시 이해해야 합니다.
+
+- 상속 관계의 객체를 생성하면 그 내부에는 부모와 자식이 모두 생성됩니다.
+- 상속 관계의 객체를 호출할 때, 대상 타입을 정해야 합니다. 이때 호출자의 타입을 통해 대상 타입을 찾습니다.
+- 현재 타입에서 기능을 찾지 못하면 상위 부모 타입으로 기능을 찾아서 실행합니다. 기능을 찾지 못하면 컴파일 오류가 발생합니다.
+
+## 상속과 기능 추가
+
+이제 프로그램의 요구사항이 변경됩니다.
+
+기존 자동차에 새로운 기능을 추가해야 합니다.
+
+### 첫 번째 변경: 모든 자동차에 문 열기 추가
+
+기존 방식이라면 `ElectricCar`, `GasCar`에 모두 `openDoor()`를 추가해야 합니다.
+
+하지만 상속 관계에서는 부모인 `Car`에 한 번만 작성하면 됩니다.
+
+```java
+public class Car {
+    public void move() {
+        System.out.println("차를 이동합니다.");
+    }
+    public void openDoor() {
+        System.out.println("문을 엽니다.");
+    }
+}
+```
+
+이제 전기차와 가솔린차는 별도로 코드를 수정하지 않아도 `openDoor()`를 사용할 수 있습니다.
+
+```java
+ElectricCar electricCar = new ElectricCar();
+electricCar.openDoor();
+GasCar gasCar = new GasCar();
+gasCar.openDoor();
+```
+
+공통 기능이 한곳에 모여 있으니 변경할 곳도 한곳입니다.
+
+### 두 번째 변경: 수소차 추가
+
+이번에는 `HydrogenCar`라는 새로운 종류의 자동차를 추가합니다.
+
+수소차는 당연히 이동도 하고, 문도 열 수 있어야 합니다. 하지만 수소 충전이라는 별도의 기능이 필요합니다.
+
+```java
+public class HydrogenCar extends Car {
+    public void fillHydrogen() {
+        System.out.println("수소를 충전합니다.");
+    }
+}
+```
+
+```java
+HydrogenCar hydrogenCar = new HydrogenCar();
+hydrogenCar.move();
+hydrogenCar.openDoor();
+hydrogenCar.fillHydrogen();
+```
+
+```txt
+차를 이동합니다.
+문을 엽니다.
+수소를 충전합니다.
+```
+
+수소차에는 `fillHydrogen()`만 작성했는데도 세 가지 기능을 모두 사용할 수 있습니다.
+
+여기서 `extends`가 단순히 '물려받는다'는 의미를 넘어 **기존 클래스를 확장한다**는 의미라는 것을 이해할 수 있습니다.
+
+<LearnDiagram name="inheritance/06" alt="Car에 openDoor()를 추가하고 HydrogenCar가 fillHydrogen()만 작성해 상속받는 구조" />
+
+즉, 상속의 장점은 두 가지입니다.
+
+공통 기능을 수정할 때는 **부모 클래스 한곳만 수정**하면 됩니다.
+
+새로운 종류를 만들 때는 **부모 기능을 재사용하고 차이점만 추가**하면 됩니다.
+
+## 부모 기능이 마음에 들지 않으면? — 오버라이딩
+
+지금까지는 부모의 기능을 그대로 사용하는 방법을 배웠습니다.
+
+하지만 모든 자식이 부모의 기능을 똑같이 사용해야 하는 것은 아닙니다.
+
+예를 들어 `Car`의 이동 기능은 다음과 같습니다.
+
+```java
+public void move() {
+    System.out.println("차를 이동합니다.");
+}
+```
+
+전기차는 좀 더 빠르게 이동한다는 메시지를 출력하고 싶다고 가정하겠습니다.
+
+이럴 때 사용하는 것이 **메서드 오버라이딩**(Method Overriding)입니다.
+
+### 부모 메서드를 자식에서 다시 정의하기
+
+```java
+public class ElectricCar extends Car {
+    @Override
+    public void move() {
+        System.out.println("전기차를 빠르게 이동합니다.");
+    }
+    public void charge() {
+        System.out.println("충전합니다.");
+    }
+}
+```
+
+`ElectricCar`에 `move()`를 다시 작성했습니다.
+
+이제 실행해 보면 다음과 같습니다.
+
+```java
+ElectricCar electricCar = new ElectricCar();
+electricCar.move();
+GasCar gasCar = new GasCar();
+gasCar.move();
+```
+
+```txt
+전기차를 빠르게 이동합니다.
+차를 이동합니다.
+```
+
+왜 다른 결과가 나올까요?
+
+전기차는 부모의 `move()`를 오버라이딩했기 때문입니다.
+
+가솔린차는 오버라이딩하지 않았으므로 부모의 메서드를 그대로 사용합니다.
+
+### `@Override`는 왜 붙일까요?
+
+이 코드를 보겠습니다.
+
+```java
+@Override
+public void move() {
+    System.out.println("전기차를 빠르게 이동합니다.");
+}
+```
+
+`@`이 붙은 부분을 애노테이션이라 합니다.
+
+애노테이션은 주석과 비슷한데, 프로그램이 읽을 수 있는 특별한 주석이라 생각하면 됩니다.
+
+애노테이션에 대한 자세한 내용은 따로 설명하겠습니다.
+
+<LearnDiagram name="inheritance/07" alt="ElectricCar가 Car의 move()를 오버라이딩하고 GasCar는 그대로 상속받는 구조" />
+
+`@Override`는 컴파일러에게 부모 메서드를 재정의하겠다는 의도를 알려주는 애노테이션입니다.
+
+실수로 메서드 이름을 `mvoe()`라고 작성했다고 가정하겠습니다.
+
+`@Override`가 없으면 새로운 메서드로 취급될 수 있습니다.
+
+하지만 `@Override`가 있으면 부모에 해당 메서드가 없으므로 컴파일 오류가 발생합니다.
+
+**오버라이딩할 때는 `@Override`를 붙이는 습관을 들이시면 됩니다.**
+
+#### 오버로딩과 오버라이딩은 다릅니다
+
+| 구분 | 오버로딩(Overloading) | 오버라이딩(Overriding) |
+| --- | --- | --- |
+| 목적 | 같은 이름으로 여러 메서드 제공 | 부모 메서드 재정의 |
+| 매개변수 | 달라야 함 | 같아야 함 |
+| 상속 관계 | 필요 없음 | 필요함 |
+| 예시 | `move()`, `move(int speed)` | 자식에서 `move()` 재정의 |
+
+### 메서드 오버라이딩 조건
+
+메서드 오버라이딩은 다음과 같은 까다로운 조건을 가지고 있습니다.
+
+오버라이딩은 메서드 이름과 매개변수가 같아야 하며, 반환 타입과 접근 제어자 등도 규칙을 지켜야 합니다.
+
+`static`, `final`, `private` 메서드, 그리고 생성자는 오버라이딩할 수 없습니다.
+
+- `static`은 객체가 아니라 클래스 소속이기 때문에 오버라이딩이 의미가 없습니다. 쉽게 이야기해서 상속하지 않고 그냥 클래스 이름을 통해 필요한 곳에 직접 접근하면 됩니다.
+- `final`은 메서드 재정의를 금지하는 키워드입니다.
+- `private` 메서드는 선언한 클래스 내부에서만 접근할 수 있습니다. 따라서 자식에게 상속되는 메서드가 아니기 때문에 오버라이딩이 불가능합니다.
+- 생성자는 상속받는 대상이 아니라 각 클래스를 초기화하는 기능이기 때문에 오버라이딩이 불가능합니다.
+
+특히 앞에서 배운 `final`은 여기서 다시 등장합니다.
+
+| 구분 | 오버라이딩 불가 이유 | 같은 이름으로 선언 가능? |
+| --- | --- | --- |
+| `static` | 클래스에 속하며 컴파일 시점의 타입으로 결정 | 가능, 메서드 숨김 |
+| `final` | 재정의를 명시적으로 금지 | 같은 시그니처로 불가 |
+| `private` | 자식에게 상속되지 않음 | 가능, 별개의 메서드 |
+| 생성자 | 상속되지 않으며 클래스 초기화 담당 | 자식 자신의 생성자만 선언 |
+
+## 상속과 접근 제어
+
+자식은 부모의 모든 기능에 접근할 수 있을까요?
+
+정답은 **아닙니다. 상속받았다고 해서 부모의 모든 필드와 메서드에 접근할 수 있는 것은 아닙니다.**
+
+앞에서 배운 접근 제어자가 여기서 다시 등장합니다.
+
+| 접근 제어자 | 다른 패키지의 자식 클래스에서 접근 |
+| --- | --- |
+| `public` | 가능 |
+| `protected` | 가능 (상속을 통한 접근) |
+| `default` | 불가능 |
+| `private` | 불가능 |
+
+특히 새롭게 이해해야 하는 것은 `protected`입니다.
+
+`protected`는 같은 패키지에서는 접근할 수 있고, 다른 패키지라도 자식 클래스에서 상속을 통해 접근할 수 있습니다.
+
+코드로 확인해 봅시다.
+
+```java
+package extends1.access.parent;
+public class Parent {
+    public int publicValue;
+    protected int protectedValue;
+    int defaultValue;
+    private int privateValue;
+}
+```
+
+```java
+package extends1.access.child;
+import extends1.access.parent.Parent;
+public class Child extends Parent {
+    public void call() {
+        publicValue = 1;
+        protectedValue = 1;
+        //defaultValue = 1; // 컴파일 오류
+        //privateValue = 1; // 컴파일 오류
+    }
+}
+```
+
+`Child`는 부모를 상속받았지만 `defaultValue`와 `privateValue`에는 직접 접근할 수 없습니다.
+
+여기서 중요한 차이가 있습니다.
+
+부모의 `private` 필드가 메모리에 없는 것이 아닙니다.
+
+존재하지만 자식 클래스에서 직접 접근할 수 없는 것입니다.
+
+부모 자신의 메서드는 `privateValue`에 접근할 수 있습니다.
+
+자식은 그 부모 메서드가 `public`이면 호출할 수 있고요.
+
+따라서 실무에서도 상속받는다고 부모의 필드를 전부 공개할 필요는 없습니다.
+
+## super - 부모 참조
+
+앞에서 오버라이딩을 배웠습니다.
+
+그런데 새로운 문제가 생깁니다.
+
+자식 클래스가 부모의 `hello()`를 오버라이딩했는데, 부모의 원래 `hello()`도 실행하고 싶다면 어떻게 해야 할까요?
+
+이때 `super`를 사용합니다.
+
+### `this`와 `super`의 차이
+
+쉽게 생각하면 다음과 같습니다.
+
+`this`는 현재 자신의 객체를 가리킵니다.
+
+`super`는 부모 클래스의 멤버를 명시적으로 선택할 때 사용합니다.
+
+코드로 확인해 보겠습니다.
+
+```java
+public class Parent {
+    public String value = "parent";
+    public void hello() {
+        System.out.println("Parent.hello");
+    }
+}
+```
+
+```java
+public class Child extends Parent {
+    public String value = "child";
+    @Override
+    public void hello() {
+        System.out.println("Child.hello");
+    }
+    public void call() {
+        System.out.println("this value = " + this.value);
+        System.out.println("super value = " + super.value);
+        this.hello();
+        super.hello();
+    }
+}
+```
+
+```java
+Child child = new Child();
+child.call();
+```
+
+```txt
+this value = child
+super value = parent
+Child.hello
+Parent.hello
+```
+
+동작을 비교해 보겠습니다.
+
+| 호출 | 접근하는 대상 |
+| --- | --- |
+| `this.value` | 자식의 `value` |
+| `super.value` | 부모의 `value` |
+| `this.hello()` | 자식의 `hello()` |
+| `super.hello()` | 부모의 `hello()` |
+
+왜 `super`가 필요할까요?
+
+기존에는 부모의 메서드를 재정의하면 자식의 메서드가 우선 실행됩니다.
+
+자식 객체에서는 절대로 원래 부모의 메서드 호출이 불가능해 보입니다.
+
+하지만 `super.hello()`를 사용하면 부모에 정의된 메서드를 명시적으로 호출할 수 있습니다.
+
+즉, 부모의 기존 기능을 버리지 않고 자식의 기능을 추가할 수도 있습니다.
+
+## super - 생성자
+
+상속 관계의 인스턴스를 생성하면 결국 메모리 내부에는 하나의 객체 안에 자식과 부모 클래스가 각각 다 만들어집니다.
+
+예를 들어 `new Child()`를 실행하면 `Child` 객체 하나가 생성되며, 그 안에 `Parent` 부분도 포함됩니다.
+
+자바에서는 객체가 만들어지면 반드시 생성자를 통해 초기화를 해주어야 합니다.
+
+따라서 각각의 생성자도 모두 호출되어야 합니다.
+
+그렇다면 부모와 자식의 데이터를 초기화하는 생성자는 어떤 순서로 실행되어야 할까요?
+
+**부모부터 초기화하고, 그다음 자식을 초기화해야 합니다.**
+
+자식은 부모의 기능과 데이터를 사용할 수 있기 때문입니다.
+
+코드를 통해 알아봅시다.
+
+```java
+public class ClassA {
+    public ClassA() {
+        System.out.println("ClassA 생성자");
+    }
+}
+```
+
+```java
+public class ClassB extends ClassA {
+    public ClassB(int a) {
+        super();  //기본 생성자 생략 가능
+        System.out.println("ClassB 생성자 a=" + a);
+    }
+    public ClassB(int a, int b) {
+        super();  //기본 생성자 생략 가능
+        System.out.println("ClassB 생성자 a=" + a + " b=" + b);
+    }
+}
+```
+
+```java
+public class ClassC extends ClassB {
+    public ClassC() {
+        super(10, 20);
+        System.out.println("ClassC 생성자");
+    }
+}
+```
+
+여기서 `super()`는 부모의 생성자를 호출하는 코드입니다.
+
+`super(10, 20)`은 부모 클래스에서 두 개의 매개변수를 받는 생성자를 호출합니다.
+
+```java
+ClassC classC = new ClassC();
+```
+
+이 코드가 실행되면 다음과 같은 일이 일어납니다.
+
+<LearnDiagram name="inheritance/08" alt="ClassC 생성자 호출이 super로 ClassB, ClassA까지 올라간 뒤 ClassA부터 순서대로 실행되는 과정" />
+
+최종 출력은 다음과 같습니다.
+
+```txt
+ClassA 생성자
+ClassB 생성자 a=10 b=20
+ClassC 생성자
+```
+
+호출은 자식 생성자에서 시작하지만, **생성자의 본문이 실행되는 순서는 부모 → 자식**입니다.
+
+### `super()`의 생략
+
+반드시 부모 생성자가 호출되어야 하지만, 코드를 항상 직접 작성해야 하는 것은 아닙니다.
+
+부모에게 매개변수 없는 생성자가 있다면 다음과 같이 생략할 수 있습니다.
+
+```java
+public class ClassB extends ClassA {
+    public ClassB(int a) {
+        //super();  //기본 생성자 생략 가능
+        System.out.println("ClassB 생성자 a=" + a);
+    }
+```
+
+컴파일러가 `super()`를 자동으로 추가합니다.
+
+하지만 `ClassB`처럼 매개변수가 있는 생성자만 있다면, 이를 상속한 `ClassC`는 `super(10, 20)`과 같이 알맞은 부모 생성자를 직접 호출해야 합니다.
+
+`this()`를 사용하면 아래처럼 부모 생성자 호출을 같은 클래스의 다른 생성자에게 맡길 수 있습니다.
+
+하지만 생성자 호출이 이어지는 과정에서 결국 `super()`를 통해 부모 생성자가 먼저 실행되어야 합니다.
+
+```java
+class Parent {
+    Parent() {
+        System.out.println("1. 부모 생성자 실행");
+    }
+}
+
+class Child extends Parent {
+
+    Child() {
+        this("전기차"); // 같은 클래스의 다른 생성자 호출(부모 생성자 호출 떠넘김)
+        System.out.println("3. Child() 실행");
+    }
+
+    Child(String name) {
+        super(); // 부모 생성자 호출
+        System.out.println("2. Child(String name) 실행: " + name);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Child child = new Child();
+    }
+}
+```
+
+```txt
+1. 부모 생성자 실행
+2. Child(String name) 실행: 전기차
+3. Child() 실행
+```
+
+여기까지 정리하면 `super`는 크게 두 가지 용도로 사용합니다.
+
+| 코드 | 역할 |
+| --- | --- |
+| `super.move()` | 부모 메서드 호출 |
+| `super(...)` | 부모 생성자 호출 |
+
+둘 다 부모와 관련이 있지만 하나는 **일반 메서드**, 다른 하나는 **객체 초기화**를 담당합니다.
+
+## 문제와 풀이
+
+쇼핑몰에서 판매하는 상품을 만들어 보세요.
+
+쇼핑몰에는 `Book`, `Album`, `Movie`라는 3가지 상품이 있습니다.
+
+각 상품에 공통으로 들어가는 속성과 개별 속성이 있습니다.
+
+**요구사항**
+
+- 코드 중복을 줄이기 위해 상속 관계를 사용하세요.
+- 부모 클래스는 `Item`으로 만드세요.
+- 모든 상품의 공통 속성은 `name`, `price`입니다.
+- 상품마다 고유한 속성을 추가하세요.
+- `getPrice()`로 상품 가격을 반환하고 `print()`로 상품 정보를 출력하세요.
+
+| 클래스 | 속성 |
+| --- | --- |
+| Item (부모) | `name`, `price` |
+| Book | `author`, `isbn` |
+| Album | `artist` |
+| Movie | `director`, `actor` |
+
+**실행 코드 — ShopMain.java**
+
+아래 코드를 정상적으로 실행할 수 있도록 `Item`, `Book`, `Album`, `Movie` 클래스를 구현하세요.
+
+```java
+package extends1.ex;
+
+public class ShopMain {
+    public static void main(String[] args) {
+        Book book = new Book("JAVA", 10000, "han", "12345");
+        Album album = new Album("앨범1", 15000, "seo");
+        Movie movie = new Movie("영화1", 18000, "감독1", "배우1");
+
+        book.print();
+        album.print();
+        movie.print();
+
+        int sum = book.getPrice() + album.getPrice() + movie.getPrice();
+        System.out.println("상품 가격의 합: " + sum);
+    }
+}
+```
+
+```txt
+이름:JAVA, 가격:10000
+- 저자:han, isbn:12345
+이름:앨범1, 가격:15000
+- 아티스트:seo
+이름:영화1, 가격:18000
+- 감독:감독1, 배우:배우1
+상품 가격의 합: 43000
+```
+
+<details className="learn-answer">
+<summary>정답 보기</summary>
+
+**Item.java — 부모 클래스**
+
+상품의 공통 속성과 기능을 정의합니다.
+
+```java
+public class Item {
+    private String name;
+    private int price;
+
+    public Item(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    public void print() {
+        System.out.println("이름:" + name + ", 가격:" + price);
+    }
+}
+```
+
+**Book.java — 책**
+
+`Item`을 상속받아 저자와 ISBN을 추가합니다.
+
+```java
+public class Book extends Item {
+    private String author;
+    private String isbn;
+
+    public Book(String name, int price, String author, String isbn) {
+        super(name, price);
+        this.author = author;
+        this.isbn = isbn;
+    }
+
+    @Override
+    public void print() {
+        super.print();
+        System.out.println("- 저자:" + author + ", isbn:" + isbn);
+    }
+}
+```
+
+**Album.java — 앨범**
+
+`Item`을 상속받아 아티스트 정보를 추가합니다.
+
+```java
+public class Album extends Item {
+    private String artist;
+
+    public Album(String name, int price, String artist) {
+        super(name, price);
+        this.artist = artist;
+    }
+
+    @Override
+    public void print() {
+        super.print();
+        System.out.println("- 아티스트:" + artist);
+    }
+}
+```
+
+**Movie.java — 영화**
+
+`Item`을 상속받아 감독과 배우 정보를 추가합니다.
+
+```java
+public class Movie extends Item {
+    private String director;
+    private String actor;
+
+    public Movie(String name, int price, String director, String actor) {
+        super(name, price);
+        this.director = director;
+        this.actor = actor;
+    }
+
+    @Override
+    public void print() {
+        super.print();
+        System.out.println("- 감독:" + director + ", 배우:" + actor);
+    }
+}
+```
+
+**클래스 상속 구조**
+
+<LearnDiagram name="inheritance/09" alt="Item 부모 클래스 아래 Book, Album, Movie가 상속받는 구조" />
+
+</details>
+
+## 정리
+
+핵심은 세 가지입니다.
+
+부모와 자식이 하나의 객체 안에 함께 존재한다는 것, 메서드를 찾는 규칙과 오버라이딩의 우선순위를 이해하는 것, 부모 초기화는 자식보다 먼저 진행된다는 것입니다.
+
+상속을 이해했다는 것은 `extends` 문법을 아는 것이 아니라, 객체가 생성되고 메서드가 호출되며 부모와 자식의 기능이 어떻게 연결되는지 설명할 수 있다는 뜻입니다.
