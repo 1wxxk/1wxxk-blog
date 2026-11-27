@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { projects } from "@/config/projects";
@@ -6,7 +7,7 @@ import { PageIntro } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "NEMO와 AImong의 백엔드 설계, 성능 최적화, 데이터 정합성 문제 해결 기록.",
+    "NEMO, AImong, ReplyNoti의 백엔드 설계와 성능 최적화, 로컬 유틸리티 개발 기록.",
   alternates: { canonical: "/projects" },
 };
 export default function ProjectsPage() {
@@ -39,6 +40,14 @@ export default function ProjectsPage() {
                     <span />
                   </div>
                 </div>
+              ) : p.slug === "replynoti" ? (
+                <Image
+                  src="/images/replynoti/logo.png"
+                  alt=""
+                  width={100}
+                  height={100}
+                  style={{ objectFit: "contain" }}
+                />
               ) : (
                 <div className="aimong-mark">
                   Ai<span style={{ fontWeight: 300 }}>mong</span>

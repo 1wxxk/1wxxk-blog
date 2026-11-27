@@ -92,4 +92,65 @@ export const projects = [
       },
     ],
   },
+  {
+    slug: "replynoti",
+    name: "ReplyNoti",
+    korean: "Windows 답변 알림",
+    tagline: "답변이 준비되면 알려드립니다.",
+    description:
+      "ChatGPT Windows 데스크톱 앱의 답변 완료를 감지하는 로컬 오픈소스 유틸리티. 공식 완료 API 없이 접근성 상태를 추적하고 필요한 순간에 알림을 전달합니다.",
+    role: "1인 개발 · 기획, 구현 및 배포",
+    stack: [
+      "Rust",
+      "Windows UI Automation",
+      "Tauri 2",
+      "React",
+      "TypeScript",
+      "NSIS",
+    ],
+    github: "https://github.com/1wxxk/replynoti-for-chatgpt",
+    service: "https://github.com/1wxxk/replynoti-for-chatgpt/releases/latest",
+    diagram:
+      "flowchart TD\n C[ChatGPT Windows 앱] --> U[UI Automation]\n U --> M[Rust 상태 머신]\n M --> N[완료 및 중복 확인]\n N --> P[스마트 알림 정책]\n P --> T[Windows Toast]\n S[Tauri 설정 UI] --> P",
+    diagramNote:
+      "실제 구현의 주요 모듈을 기준으로 단순화한 로컬 아키텍처입니다. 별도 API 키나 외부 서버가 필요하지 않습니다.",
+    responsibilities: [
+      "사용자 문제 정의와 제품 기획",
+      "Rust 기반 Windows 접근성 감지 엔진 및 상태 머신 설계",
+      "스마트 알림, 중복 방지, 미리보기 및 대화 이동 구현",
+      "Tauri 기반 다국어 설정 UI와 설치형·포터블 배포",
+      "개인정보 처리 범위 정의 및 MIT 라이선스 공개",
+    ],
+    problems: [
+      {
+        title: "공식 완료 API 없이 답변 상태를 추적하기",
+        cause:
+          "생성 중지 버튼이 사라지는 것만으로는 완료, 취소, 대화 전환을 구분하기 어렵습니다. 짧은 응답은 관찰 주기 사이에 끝날 수도 있습니다.",
+        solution:
+          "UIA Runtime ID로 대화와 요청을 추적하고, 상태 머신에서 완료 관련 컨트롤과 연속 관찰 결과를 확인합니다. 완료 후보에는 1.25초 유예 시간을 두며 생성 중 200ms, 대기 중 800ms로 폴링 주기를 구분합니다.",
+        result:
+          "완료 후보 초기화, 짧은 응답의 별도 처리, 중복 알림 방지 로직을 구현했습니다. 현재 실험적 베타이며 전체 환경의 감지 정확도는 측정하지 않았습니다.",
+        tradeoff:
+          "UIA 구조가 변경되면 감지에 실패할 수 있고, 유예 시간은 오탐 가능성을 줄이는 대신 알림 지연을 더합니다.",
+        learning:
+          "외부 UI의 불확실한 신호를 곧바로 완료 이벤트로 해석하지 않고, 내부 상태와 검증 조건을 분리해야 합니다.",
+        lab: "",
+        article: "replynoti-development",
+      },
+      {
+        title: "완료 감지와 사용자 알림을 분리하기",
+        cause:
+          "답변을 이미 보고 있거나 공식 앱이 자체 알림을 보낸 상황에서 추가 알림은 방해가 될 수 있습니다.",
+        solution:
+          "활성 창과 마지막 PC 입력 시각으로 전송·보류·폐기를 결정합니다. 공식 앱의 최근 Windows 알림 시각은 중복 방지 보조 신호로 사용합니다.",
+        result:
+          "스마트 알림, 항상 알림, 백그라운드에서만 알림을 지원합니다. 보류 중 대화 전환이나 새 생성, 5분 경과 시 알림을 폐기합니다.",
+        tradeoff:
+          "마지막 입력 시각은 실제 자리 비움 여부를 보장하지 않으며, 알림 시각은 대화별 완료 신호가 아닙니다.",
+        learning: "감지 성공과 알림 전달은 서로 다른 책임으로 설계해야 합니다.",
+        lab: "",
+        article: "replynoti-development",
+      },
+    ],
+  },
 ] as const;

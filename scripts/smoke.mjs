@@ -31,6 +31,8 @@ const paths = [
   "/projects",
   "/projects/nemo",
   "/projects/aimong",
+  "/projects/replynoti",
+  "/blog/replynoti-development",
 ];
 for (const path of paths) {
   const r = await fetch(`${base}${path}`);
