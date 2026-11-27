@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { projects } from "@/config/projects";
+import { projectStories } from "@/config/project-stories";
 import { ArchitectureDiagram } from "@/components/architecture-diagram";
-import { Evidence, Callout } from "@/components/ui";
+import { Evidence } from "@/components/ui";
+
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
@@ -14,8 +16,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params,
-    p = projects.find((p) => p.slug === slug);
+  const { slug } = await params;
+  const p = projects.find((p) => p.slug === slug);
   return p
     ? {
         title: p.name,
@@ -29,110 +31,131 @@ export default async function ProjectPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params,
-    p = projects.find((p) => p.slug === slug);
+  const { slug } = await params;
+  const p = projects.find((p) => p.slug === slug);
   if (!p) notFound();
+  const story = projectStories[p.slug];
   return (
-    <article className="wrap project-detail">
-      <header className="page-intro">
+    <article className="wrap project-detail portfolio-detail">
+      <header className="page-intro portfolio-detail-header">
         <Link className="breadcrumb" href="/projects">
-          <ArrowLeft size={13} />
-          Projects
+          <ArrowLeft size={13} /> Projects
         </Link>
-        <p className="eyebrow">PROJECT CASE STUDY / {p.role}</p>
-        <div className="project-title-row" style={{ marginTop: 15 }}>
-          <h1>{p.name}</h1>
-          <span>{p.korean}</span>
+        <div className="portfolio-detail-heading">
+          <Image
+            className="portfolio-detail-icon"
+            src={story.icon}
+            alt=""
+            width={80}
+            height={80}
+          />
+          <div>
+            <p className="eyebrow">
+              {story.year} · {p.role}
+            </p>
+            <h1>{p.name}</h1>
+            <p className="small muted">{p.korean}</p>
+          </div>
         </div>
+        <h2 className="portfolio-tagline">{p.tagline}</h2>
         <p className="intro-copy">{p.description}</p>
-        <div className="tags" style={{ marginTop: 25 }}>
+        <div className="tags" style={{ marginTop: 20 }}>
           {p.stack.map((s) => (
             <span className="tag" key={s}>
               {s}
             </span>
           ))}
-        </div>
-        <div className="contact-links" style={{ marginTop: 20 }}>
-          {p.github ? (
-            <a
-              className="text-link"
-              href={p.github}
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub <ArrowUpRight size={14} />
-            </a>
-          ) : (
-            <span className="small muted">GitHub 링크 미등록</span>
-          )}
-          {p.service ? (
-            <a
-              className="text-link"
-              href={p.service}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {p.slug === "replynoti" ? "다운로드" : "서비스"}{" "}
-              <ArrowUpRight size={14} />
-            </a>
-          ) : (
-            <span className="small muted">서비스 링크 미등록</span>
+          {p.slug === "replynoti" && (
+            <>
+              <span className="tag">MIT License</span>
+              <span className="tag">Beta</span>
+            </>
           )}
         </div>
+        {(p.github || p.service) && (
+          <div className="hero-actions portfolio-actions">
+            {p.service && (
+              <a
+                className="button primary"
+                href={p.service}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {p.slug === "replynoti" ? "다운로드" : "서비스 보기"}{" "}
+                <ArrowUpRight size={15} />
+              </a>
+            )}
+            {p.github && (
+              <a
+                className="button"
+                href={p.github}
+                target="_blank"
+                rel="noreferrer"
+              >
+                GitHub <ArrowUpRight size={15} />
+              </a>
+            )}
+          </div>
+        )}
       </header>
       {p.slug === "replynoti" && (
-        <section className="lab-section">
-          <h2>실제 설정 화면</h2>
+        <figure className="portfolio-screenshot">
           <Image
             src="/images/replynoti/settings-ko-dark.png"
             alt="ReplyNoti 한국어 다크 테마 설정 화면"
             width={1500}
             height={1290}
             sizes="(max-width: 760px) 90vw, 820px"
-            style={{ width: "100%", height: "auto", borderRadius: "12px" }}
           />
-          <p className="small muted">
-            실제 UI의 내장 데모 데이터를 사용한 화면입니다.
-          </p>
-          <Link className="text-link" href="/blog/replynoti-development">
-            전체 기술 개발기 <ArrowUpRight size={14} />
-          </Link>
-        </section>
+          <figcaption>
+            실제 UI의 내장 데모 데이터를 사용한 설정 화면입니다.
+          </figcaption>
+        </figure>
       )}
-      <section className="lab-section">
-        <h2>담당한 일</h2>
-        <ul className="prose" style={{ paddingLeft: 20, listStyle: "disc" }}>
-          {p.responsibilities.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
+      <section className="lab-section portfolio-story">
+        <p className="eyebrow">WHY I BUILT IT</p>
+        <h2>개발 배경</h2>
+        {story.context.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
       </section>
-      <section className="lab-section">
-        <h2>{p.slug === "replynoti" ? "앱의 큰 구조" : "서비스의 큰 구조"}</h2>
+      <section className="lab-section portfolio-story">
+        <p className="eyebrow">FEATURES</p>
+        <h2>주요 기능</h2>
+        <div className="portfolio-features">
+          {story.features.map((feature) => (
+            <div key={feature.title} className="portfolio-feature">
+              <h3>{feature.title}</h3>
+              <p>{feature.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="lab-section portfolio-story">
+        <p className="eyebrow">ARCHITECTURE</p>
+        <h2>아키텍처</h2>
         <ArchitectureDiagram
           chart={p.diagram}
           caption={p.diagramNote}
-          description={`${p.name} 개념 아키텍처. ${p.slug === "nemo" ? "Client에서 Spring Boot API로, JPA를 통해 PostgreSQL에 접근하고 AWS S3와 외부 QR API를 연결합니다." : p.slug === "replynoti" ? "UI Automation으로 상태를 읽고 Rust 상태 머신과 스마트 알림 정책을 거쳐 Windows 알림을 보냅니다." : "학습 Client에서 Spring Boot와 문제은행·학습 미션 도메인으로 연결합니다. Firebase 세부 연동은 확인 예정입니다."}`}
+          description={
+            p.slug === "nemo"
+              ? "Client에서 Spring Boot API로, JPA를 통해 PostgreSQL에 접근하고 AWS S3와 외부 QR API를 연결합니다."
+              : p.slug === "replynoti"
+                ? "UI Automation으로 상태를 읽고 Rust 상태 머신과 스마트 알림 정책을 거쳐 Windows 알림을 보냅니다."
+                : "학습 Client에서 Spring Boot와 문제은행·학습 미션 도메인으로 연결합니다. Firebase 세부 연동은 확인 예정입니다."
+          }
         />
       </section>
-      <section className="lab-section">
-        <h2>해결한 기술적 문제</h2>
-        {p.problems.map((problem, i) => (
-          <section className="project-problem" key={problem.title}>
-            <p className="eyebrow" style={{ marginBottom: 10 }}>
-              ENGINEERING NOTE / 0{i + 1}
-            </p>
+      <section className="lab-section portfolio-story">
+        <p className="eyebrow">ENGINEERING CHALLENGES</p>
+        <h2>기술적 도전</h2>
+        {p.problems.map((problem) => (
+          <section className="portfolio-challenge" key={problem.title}>
             <h3>{problem.title}</h3>
-            <h4>원인</h4>
             <p>{problem.cause}</p>
-            <h4>선택한 해결 방법</h4>
             <p>{problem.solution}</p>
-            <h4>적용 결과</h4>
             <p>{problem.result}</p>
-            <h4>트레이드오프</h4>
             <p>{problem.tradeoff}</p>
-            <h4>배운 점</h4>
-            <p>{problem.learning}</p>
             <div className="contact-links">
               {problem.lab && (
                 <Link className="text-link" href={`/lab/${problem.lab}`}>
@@ -147,16 +170,30 @@ export default async function ProjectPage({
         ))}
       </section>
       {p.slug === "nemo" && (
-        <section className="lab-section">
+        <section className="lab-section portfolio-story">
+          <p className="eyebrow">RESULTS</p>
           <h2>성능 측정 기록</h2>
           <Evidence />
         </section>
       )}
-      <Callout title="이 사례의 공개 범위">
-        {p.slug === "replynoti"
-          ? "Windows 11 x64 및 공식 ChatGPT 데스크톱 앱 Chat 모드 대상 비공식 실험적 베타입니다. 다른 환경과 앱 버전의 호환성은 추가 검증이 필요합니다. 미리보기는 로컬에서 처리하지만 Windows 알림 기록에 남을 수 있습니다. 설치 파일은 코드 서명되지 않았습니다."
-          : "제공된 프로젝트 설명과 측정 결과를 기준으로 작성했습니다. 저장소·테스트 원본·전체 운영 구성·미공개 정책은 자료 확인 후 보완합니다. 외부 API 최적화와 모니터링의 세부 수치는 기재하지 않았습니다."}
-      </Callout>
+      <section className="lab-section portfolio-story">
+        <p className="eyebrow">RETROSPECTIVE</p>
+        <h2>회고 및 개선 방향</h2>
+        <p>{story.reflection}</p>
+        <p className="small muted">{story.scope}</p>
+      </section>
+      {p.slug === "replynoti" && (
+        <section className="lab-section portfolio-story">
+          <h2>개발 과정 더 읽기</h2>
+          <p>
+            UI Automation, 상태 머신, 스마트 알림의 구현 방식은 기술 블로그에서
+            자세히 설명했습니다.
+          </p>
+          <Link className="text-link" href="/blog/replynoti-development">
+            ReplyNoti 개발기 읽기 <ArrowUpRight size={14} />
+          </Link>
+        </section>
+      )}
     </article>
   );
 }

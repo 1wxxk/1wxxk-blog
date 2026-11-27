@@ -5,7 +5,7 @@ import { getPosts } from "@/lib/content";
 import { SectionTitle, JsonLd } from "@/components/ui";
 import { ArticleCard } from "@/components/article-card";
 import { getLearnCatalog } from "@/lib/learn";
-import { projects } from "@/config/projects";
+import { ProjectGrid } from "@/components/project-grid";
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -102,22 +102,7 @@ export default async function Home() {
           href="/projects"
           label="프로젝트 보기"
         />
-        <div className="home-paths">
-          {projects.map((project) => (
-            <Link
-              key={project.slug}
-              className="home-path"
-              href={`/projects/${project.slug}`}
-            >
-              <span className="eyebrow">{project.korean}</span>
-              <h3>
-                <span className="home-path-title">{project.name}</span>{" "}
-                <ArrowRight size={15} />
-              </h3>
-              <p>{project.description}</p>
-            </Link>
-          ))}
-        </div>
+        <ProjectGrid />
       </section>
       <JsonLd
         value={{
