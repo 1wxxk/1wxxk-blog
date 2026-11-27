@@ -2642,6 +2642,7 @@ html[data-theme-transition="light"]::view-transition-new(root) {
 .portfolio-card { min-width: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: 0 3px 12px rgb(0 0 0 / .045); transition: transform .18s ease, box-shadow .18s ease; }
 .portfolio-card:hover { transform: translateY(-3px); box-shadow: 0 9px 24px rgb(0 0 0 / .09); }
 .portfolio-card-link { display: flex; flex-direction: column; height: 100%; text-decoration: none; color: var(--ink); }
+.portfolio-card-link:hover { text-decoration: none; }
 .portfolio-card-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: 16px; }
 .portfolio-art { position: relative; display: grid; place-items: center; min-height: 0; aspect-ratio: 1.65; border-bottom: 1px solid rgb(0 0 0 / .06); }
 .portfolio-art--nemo { background: linear-gradient(135deg,#f3edf9,#ded5f1); }
