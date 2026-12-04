@@ -32,6 +32,7 @@ const paths = [
   "/projects/nemo",
   "/projects/aimong",
   "/projects/replynoti",
+  "/projects/my-cheongyak",
   "/blog/replynoti-development",
 ];
 for (const path of paths) {

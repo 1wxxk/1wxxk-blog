@@ -1,9 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { projects } from "@/config/projects";
 
-const artwork = {
+type ProjectArtwork = {
+  year: string;
+  role: string;
+  icon: string;
+  summary: string;
+  portalHref?: string;
+};
+
+const artwork: Record<(typeof projects)[number]["slug"], ProjectArtwork> = {
   nemo: {
     year: "2025",
     role: "Backend · Team",
@@ -24,13 +32,64 @@ const artwork = {
     summary:
       "ChatGPT 답변이 끝나면 Windows 알림으로 알려주는 무료 오픈소스 앱.",
   },
-} as const;
+  "my-cheongyak": {
+    year: "2026",
+    role: "Backend · Team",
+    icon: "/images/projects/my-cheongyak.png",
+    summary:
+      "개인 맞춤형 청약 자격 분석·주거환경 탐색 백엔드 설계와 인터랙티브 설계문서 포털.",
+    portalHref: "/my-cheongyak/",
+  },
+};
 
 export function ProjectGrid() {
   return (
     <div className="portfolio-grid">
       {projects.map((project) => {
         const art = artwork[project.slug];
+        if (art.portalHref) {
+          return (
+            <article className="portfolio-card" key={project.slug}>
+              <div className="portfolio-card-link">
+                <a
+                  href={art.portalHref}
+                  className={`portfolio-art portfolio-art--${project.slug}`}
+                  aria-label={`${project.name} 설계문서 포털로 이동`}
+                >
+                  <span className="portfolio-year">{art.year}</span>
+                  <Image
+                    className="portfolio-icon"
+                    src={art.icon}
+                    alt=""
+                    width={96}
+                    height={96}
+                  />
+                </a>
+                <div className="portfolio-copy">
+                  <div className="portfolio-card-heading">
+                    <h3>
+                      <a href={art.portalHref}>{project.name}</a>
+                    </h3>
+                    <span>{art.role}</span>
+                  </div>
+                  <p>{art.summary}</p>
+                  <div className="portfolio-card-actions">
+                    <a className="portfolio-more" href={art.portalHref}>
+                      문서 포털 열기{" "}
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </a>
+                    <Link
+                      className="portfolio-sub-link"
+                      href={`/projects/${project.slug}`}
+                    >
+                      프로젝트 소개 <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        }
         return (
           <article className="portfolio-card" key={project.slug}>
             <Link

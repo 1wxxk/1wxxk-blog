@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>마이청약 설계문서 포털</title>
+  <meta name="description" content="마이청약 백엔드 팀원(비전공자 포함)을 위한 시각적 설계문서 포털" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%23165e4d'/%3E%3Cpath d='M48 130L128 50L208 130V202H180V142L128 90L76 142V202H48Z' fill='%23fafaf7'/%3E%3Cpath d='M94 164L106 152L122 168L154 136L166 148L122 192Z' fill='%238fd9b6'/%3E%3C/svg%3E" />
+  
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("mycheongyak_portal_state_v1");
+        var theme = raw ? (JSON.parse(raw).theme || "system") : "system";
+        var dark = theme === "dark" || (theme === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <div id="app"></div>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

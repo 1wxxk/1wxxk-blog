@@ -2648,9 +2648,11 @@ html[data-theme-transition="light"]::view-transition-new(root) {
 .portfolio-art--nemo { background: linear-gradient(135deg,#f3edf9,#ded5f1); }
 .portfolio-art--aimong { background: linear-gradient(135deg,#fff1d9,#fbe0b6); }
 .portfolio-art--replynoti { background: linear-gradient(135deg,#e2f0fa,#c5dfee); }
+.portfolio-art--my-cheongyak { background: linear-gradient(135deg,#e0f1ea,#c0dfd1); }
 .dark .portfolio-art--nemo { background: linear-gradient(135deg,#40394a,#51445e); }
 .dark .portfolio-art--aimong { background: linear-gradient(135deg,#4b3e2e,#604b32); }
 .dark .portfolio-art--replynoti { background: linear-gradient(135deg,#2b424d,#364e62); }
+.dark .portfolio-art--my-cheongyak { background: linear-gradient(135deg,#223e35,#2d5447); }
 .portfolio-year { position: absolute; top: 14px; left: 14px; border-radius: 999px; background: rgb(255 255 255 / .82); color: #394741; padding: 2px 11px; font-size: 12px; font-weight: 650; }
 .dark .portfolio-year { color: var(--ink); background: rgb(0 0 0 / .25); }
 .portfolio-icon { width: clamp(76px, 9vw, 100px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 23%; filter: drop-shadow(0 10px 11px rgb(0 0 0 / .18)); }
@@ -2660,6 +2662,10 @@ html[data-theme-transition="light"]::view-transition-new(root) {
 .portfolio-card-heading > span { color: var(--muted); font-size: 11px; white-space: nowrap; }
 .portfolio-copy > p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 0 8px; }
 .portfolio-more { margin-top: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 650; color: var(--accent); }
+.portfolio-card-actions { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.portfolio-card-actions .portfolio-more { margin-top: 0; }
+.portfolio-sub-link { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.portfolio-sub-link:hover { color: var(--ink); }
 .portfolio-detail-heading { display: flex; align-items: center; gap: 20px; margin: 25px 0; }
 .portfolio-detail-icon { border-radius: 22%; object-fit: contain; flex-shrink: 0; }
 .portfolio-detail-heading h1 { font-size: clamp(36px, 5vw, 52px); line-height: 1.1; letter-spacing: -.04em; margin: 4px 0; }

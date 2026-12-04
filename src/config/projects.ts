@@ -153,4 +153,66 @@ export const projects = [
       },
     ],
   },
+  {
+    slug: "my-cheongyak",
+    name: "마이청약",
+    korean: "개인 맞춤형 청약 및 주거환경 탐색",
+    tagline: "복잡한 청약 자격과 근거를, 한눈에.",
+    description:
+      "KT cloud TECH UP 5인 백엔드 팀 프로젝트. 서울·경기 청약 공고, 설명 가능한 자격 분석, 필요 자금·주거환경을 하나의 흐름으로 설계하고 팀원용 인터랙티브 설계문서 포털을 구축했습니다.",
+    role: "팀 프로젝트 · 백엔드 설계 및 멘토",
+    stack: [
+      "Java 21",
+      "Spring Boot 4.1.3",
+      "JPA",
+      "PostgreSQL",
+      "PostGIS",
+      "OpenAPI 3.0",
+    ],
+    github: "https://github.com/kt-techup-back1/my-cheongyak",
+    service: "/my-cheongyak/",
+    diagram:
+      "flowchart TD\n C[웹·Swagger·Postman] --> A[Spring Security / REST API]\n A --> H[공고·주택형 housing]\n A --> G[비회원 임시입력 member.guest]\n A --> E[자격 분석 eligibility]\n S[수집 Scheduler integration] --> H\n H --> DB[(PostgreSQL + PostGIS)]\n G --> DB\n P[청약홈 공공 API] --> S",
+    diagramNote:
+      "첫 통합(C안) 설계 기준의 도메인별 계층형 모놀리스 개념도입니다. 상세 설계와 인터랙티브 도식은 설계문서 포털에서 확인할 수 있습니다.",
+    responsibilities: [
+      "도메인별 계층형 모놀리스 아키텍처 및 패키지 경계 설계",
+      "첫 통합 독립 OpenAPI(7개 API) 및 전체 MVP(42개 API 초안) 계약 정의",
+      "청약 자격·지역 우선공급 분리 판정 및 공고 지문(notice_fingerprint) 보류 규칙 설계",
+      "비회원 임시 입력 쿠키 해시·Origin 검사·7일 고정 만료 보안 정책 수립",
+      "비전공자 포함 팀원 온보딩용 시각적 설계문서 포털 제작",
+    ],
+    problems: [
+      {
+        title: "신청 자격·지역 우선·미확인을 섞지 않고 설명하기",
+        cause:
+          "청약 공고마다 나이·거주·통장 조건이 다르고, 정정공고나 누락 필드가 있는 상태에서 단순 통과/실패만 표시하면 신청 불가능한 사용자에게 잘못된 안내를 할 위험이 큽니다.",
+        solution:
+          "신청 자격(APPLICATION)과 지역 우선공급(REGIONAL_PRIORITY)을 분리 판정하고, 키 생략(NOT_ANSWERED)과 모름(UNKNOWN)을 구분했습니다. 공고 내용 지문이 바뀌거나 출처가 미확인이면 판정을 자동 보류하고 첫 통합 종합 상태를 NEEDS_REVIEW로 고정했습니다.",
+        result:
+          "경희궁 에피트 기준일(2026-11-13) 경계 사례와 6개 인수 기준(AC-01~06), 독립 OpenAPI 계약(v0.4.0)으로 검증 가능한 규칙 체계를 확정했습니다.",
+        tradeoff:
+          "보수적인 보류 원칙은 오안내 위험을 줄이지만, 모든 세부 특별공급 규칙을 한 번에 자동 판정하기보다 검증된 범위부터 수직적으로 확장해야 합니다.",
+        learning:
+          "법령·공고처럼 예외가 많은 도메인에서는 '판정 불가'와 '근거 출처'를 일급 개념으로 모델링해야 합니다.",
+        lab: "",
+        article: "",
+      },
+      {
+        title: "로그인 없는 비회원 입력을 안전하게 7일간 유지하기",
+        cause:
+          "비회원도 청약 조건을 입력해 자격 분석을 받아야 하지만, 로그인 없이 쿠키를 쓰면 타 사이트 위조 요청(CSRF)이나 공용 PC 캐시 잔류, 만료 우회 위험이 생깁니다.",
+        solution:
+          "DB에는 불투명 쿠키 토큰의 해시(token_hash)만 저장하고, 최초 저장 시점 + 7일로 만료를 고정했습니다. 쿠키 변경 요청(POST·PUT·DELETE)은 Origin 헤더를 서버 허용 출처와 엄격 대조(403)하고 모든 응답에 Cache-Control: no-store를 적용하도록 설계했습니다.",
+        result:
+          "만료 1초 전과 만료 시각 경계(404 GUEST_DRAFT_NOT_FOUND), 멱등 삭제(204), 후속 회원 이관(Idempotency-Key) 보안 계약을 문서화했습니다.",
+        tradeoff:
+          "SameSite에만 의존하지 않고 Origin을 엄격히 검증하면 크로스 오리진 배포 시 별도 출처 정책을 다시 합의해야 합니다.",
+        learning:
+          "임시 데이터라도 개인 민감 정보가 들어가면 세션·만료·캐시·로그 비노출을 처음부터 계약으로 묶어야 합니다.",
+        lab: "",
+        article: "",
+      },
+    ],
+  },
 ] as const;

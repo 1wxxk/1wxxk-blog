@@ -78,10 +78,15 @@ export default async function ProjectPage({
               <a
                 className="button primary"
                 href={p.service}
-                target="_blank"
-                rel="noreferrer"
+                {...(p.service.startsWith("http")
+                  ? { target: "_blank", rel: "noreferrer" }
+                  : {})}
               >
-                {p.slug === "replynoti" ? "다운로드" : "서비스 보기"}{" "}
+                {p.slug === "replynoti"
+                  ? "다운로드"
+                  : p.slug === "my-cheongyak"
+                    ? "설계문서 포털 열기"
+                    : "서비스 보기"}{" "}
                 <ArrowUpRight size={15} />
               </a>
             )}
@@ -142,7 +147,9 @@ export default async function ProjectPage({
               ? "Client에서 Spring Boot API로, JPA를 통해 PostgreSQL에 접근하고 AWS S3와 외부 QR API를 연결합니다."
               : p.slug === "replynoti"
                 ? "UI Automation으로 상태를 읽고 Rust 상태 머신과 스마트 알림 정책을 거쳐 Windows 알림을 보냅니다."
-                : "학습 Client에서 Spring Boot와 문제은행·학습 미션 도메인으로 연결합니다. Firebase 세부 연동은 확인 예정입니다."
+                : p.slug === "my-cheongyak"
+                  ? "Spring Security REST API가 공고·비회원 임시입력·자격분석 도메인으로 연결되고 수집 스케줄러가 청약홈 공공 API를 PostgreSQL에 저장합니다."
+                  : "학습 Client에서 Spring Boot와 문제은행·학습 미션 도메인으로 연결합니다. Firebase 세부 연동은 확인 예정입니다."
           }
         />
       </section>
@@ -156,16 +163,20 @@ export default async function ProjectPage({
             <p>{problem.solution}</p>
             <p>{problem.result}</p>
             <p>{problem.tradeoff}</p>
-            <div className="contact-links">
-              {problem.lab && (
-                <Link className="text-link" href={`/lab/${problem.lab}`}>
-                  원리를 실험하기 <ArrowUpRight size={14} />
-                </Link>
-              )}
-              <Link className="text-link" href={`/blog/${problem.article}`}>
-                관련 기술 글 <ArrowUpRight size={14} />
-              </Link>
-            </div>
+            {(problem.lab || problem.article) && (
+              <div className="contact-links">
+                {problem.lab && (
+                  <Link className="text-link" href={`/lab/${problem.lab}`}>
+                    원리를 실험하기 <ArrowUpRight size={14} />
+                  </Link>
+                )}
+                {problem.article && (
+                  <Link className="text-link" href={`/blog/${problem.article}`}>
+                    관련 기술 글 <ArrowUpRight size={14} />
+                  </Link>
+                )}
+              </div>
+            )}
           </section>
         ))}
       </section>
