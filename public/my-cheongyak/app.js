@@ -1322,27 +1322,51 @@ function importanceBadgeClass(imp) {
 // ============================================================
 // Theme Management (light / dark / system)
 // ============================================================
+const THEME_KEY = "theme"; // Same storage key as next-themes.
+let themeTransitioning = false;
+let temporaryTheme = null;
+function getTheme() {
+  try {
+    const theme = localStorage.getItem(THEME_KEY);
+    if (["light", "dark", "system"].includes(theme)) return theme;
+    return location.protocol === "file:" ? getState().theme || "system" : "system";
+  } catch { return temporaryTheme || getState().theme || "system"; }
+}
 function applyTheme(theme) {
   const root = document.documentElement;
-  const prefersDark =
-    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const isDark = theme === "dark" || (theme === "system" && prefersDark);
-  root.classList.toggle("dark", isDark);
+  const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  root.classList.toggle("dark", dark);
+  root.classList.toggle("light", !dark);
+  root.style.colorScheme = dark ? "dark" : "light";
   root.dataset.themeMode = theme;
 }
-
-function cycleTheme() {
-  const cur = getState().theme || "system";
-  const next = cur === "light" ? "dark" : cur === "dark" ? "system" : "light";
-  updateState((s) => ({ ...s, theme: next }));
-  applyTheme(next);
-  render();
-}
-
-function themeMeta(theme) {
-  if (theme === "dark") return { icon: ICONS.moon, label: "다크 테마 (클릭: 시스템)" };
-  if (theme === "light") return { icon: ICONS.sun, label: "라이트 테마 (클릭: 다크)" };
-  return { icon: ICONS.monitor, label: "시스템 테마 (클릭: 라이트)" };
+function toggleTheme(event) {
+  if (themeTransitioning) return;
+  const root = document.documentElement;
+  const next = root.classList.contains("dark") ? "light" : "dark";
+  const change = () => {
+    temporaryTheme = next;
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
+    updateState((s) => ({ ...s, theme: next }));
+    applyTheme(next);
+  };
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { change(); return; }
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.style.setProperty("--theme-transition-x", x + "px");
+  root.style.setProperty("--theme-transition-y", y + "px");
+  root.style.setProperty("--theme-transition-radius", radius + "px");
+  root.dataset.themeTransition = next;
+  themeTransitioning = true;
+  const transition = document.startViewTransition(change);
+  transition.finished.finally(() => {
+    themeTransitioning = false;
+    delete root.dataset.themeTransition;
+    root.style.removeProperty("--theme-transition-x");
+    root.style.removeProperty("--theme-transition-y");
+    root.style.removeProperty("--theme-transition-radius");
+  }).catch(() => {});
 }
 
 // ============================================================
@@ -1567,8 +1591,6 @@ function renderSearchModal() {
 let mobileMenuOpen = false;
 
 function renderHeader(route) {
-  const st = getState();
-  const tm = themeMeta(st.theme || "system");
   const nav = [
     { href: "#/start", label: "처음부터", match: "/start" },
     { href: "#/docs", label: "설계문서", match: "/docs" },
@@ -1580,6 +1602,7 @@ function renderHeader(route) {
   return `
     <header class="site-header">
       <div class="header-inner">
+        <a class="blog-home-link" href="${location.protocol === "file:" ? "https://1wxxk.com/" : "/"}" aria-label="1wxxk 블로그 홈" title="1wxxk 블로그 홈"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M5 12h14"/></svg><span>1wxxk</span></a>
         <a class="brand" href="#/">
           <span class="brand-mark" aria-hidden="true">MC</span>
           <span>마이청약 설계 포털</span>
@@ -1599,8 +1622,9 @@ function renderHeader(route) {
             <span class="search-label">검색</span>
             <span class="kbd" aria-hidden="true">/</span>
           </button>
-          <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="${esc(tm.label)}" title="${esc(tm.label)}">
-            ${tm.icon}
+          <button type="button" class="icon-btn theme-toggle" id="theme-toggle-btn" aria-label="밝은 모드와 어두운 모드 전환" title="밝은 모드와 어두운 모드 전환">
+            ${ICONS.sun.replace("<svg", '<svg class="sun"').replace('width="16" height="16"', 'width="18" height="18"')}
+            ${ICONS.moon.replace("<svg", '<svg class="moon"').replace('width="16" height="16"', 'width="18" height="18"')}
           </button>
           <button type="button" class="icon-btn menu-toggle" id="menu-toggle-btn"
             aria-controls="main-nav" aria-expanded="${mobileMenuOpen ? "true" : "false"}"
@@ -2474,7 +2498,7 @@ function render() {
 
 function bindEvents(route) {
   // Header controls
-  document.getElementById("theme-toggle-btn")?.addEventListener("click", cycleTheme);
+  document.getElementById("theme-toggle-btn")?.addEventListener("click", toggleTheme);
   document.getElementById("menu-toggle-btn")?.addEventListener("click", () => {
     mobileMenuOpen = !mobileMenuOpen;
     render();
@@ -2660,7 +2684,7 @@ function bindEvents(route) {
     reader.onload = () => {
       try {
         importStateJson(String(reader.result || ""));
-        applyTheme(getState().theme || "system");
+        applyTheme(getTheme());
         render();
       } catch (err) {
         window.alert(`가져오기 실패: ${err.message}`);
@@ -2704,10 +2728,13 @@ window.addEventListener("hashchange", () => {
 });
 
 window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if ((getState().theme || "system") === "system") applyTheme("system");
+  if (getTheme() === "system") applyTheme("system");
+});
+window.addEventListener("storage", (event) => {
+  if (event.key === THEME_KEY || event.key === null) applyTheme(getTheme());
 });
 
-applyTheme(getState().theme || "system");
+applyTheme(getTheme());
 render();
 
 })();
