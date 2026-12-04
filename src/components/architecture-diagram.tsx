@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useState } from "react";
-import { useTheme } from "next-themes";
+import { useTheme } from "./tab-theme";
 
 export function ArchitectureDiagram({
   chart,

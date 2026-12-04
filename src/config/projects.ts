@@ -2,6 +2,7 @@
 export const projects = [
   {
     slug: "my-cheongyak",
+    status: "in-progress",
     name: "마이청약",
     korean: "개인 맞춤형 청약 및 주거환경 탐색",
     tagline: "복잡한 청약 자격과 근거를, 한눈에.",

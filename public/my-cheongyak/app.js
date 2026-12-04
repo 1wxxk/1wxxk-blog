@@ -1322,33 +1322,14 @@ function importanceBadgeClass(imp) {
 // ============================================================
 // Theme Management (light / dark / system)
 // ============================================================
-const THEME_KEY = "theme"; // Same storage key as next-themes.
 let themeTransitioning = false;
-let temporaryTheme = null;
-function getTheme() {
-  try {
-    const theme = localStorage.getItem(THEME_KEY);
-    if (["light", "dark", "system"].includes(theme)) return theme;
-    return location.protocol === "file:" ? getState().theme || "system" : "system";
-  } catch { return temporaryTheme || getState().theme || "system"; }
-}
-function applyTheme(theme) {
-  const root = document.documentElement;
-  const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  root.classList.toggle("dark", dark);
-  root.classList.toggle("light", !dark);
-  root.style.colorScheme = dark ? "dark" : "light";
-  root.dataset.themeMode = theme;
-}
 function toggleTheme(event) {
   if (themeTransitioning) return;
   const root = document.documentElement;
   const next = root.classList.contains("dark") ? "light" : "dark";
   const change = () => {
-    temporaryTheme = next;
-    try { localStorage.setItem(THEME_KEY, next); } catch {}
+    window.__tabTheme.set(next);
     updateState((s) => ({ ...s, theme: next }));
-    applyTheme(next);
   };
   if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { change(); return; }
   const rect = event.currentTarget.getBoundingClientRect();
@@ -2718,7 +2699,7 @@ function bindEvents(route) {
     reader.onload = () => {
       try {
         importStateJson(String(reader.result || ""));
-        applyTheme(getTheme());
+        window.__tabTheme.apply();
         render();
       } catch (err) {
         window.alert(`가져오기 실패: ${err.message}`);
@@ -2761,14 +2742,6 @@ window.addEventListener("hashchange", () => {
   render();
 });
 
-window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (getTheme() === "system") applyTheme("system");
-});
-window.addEventListener("storage", (event) => {
-  if (event.key === THEME_KEY || event.key === null) applyTheme(getTheme());
-});
-
-applyTheme(getTheme());
 render();
 
 })();

@@ -39,7 +39,7 @@ tests/                          시뮬레이션·콘텐츠·MDX 회귀 테스트
 scripts/smoke.mjs               실행 중 서버의 페이지/SEO 응답 검사
 ```
 
-사이트는 Next.js App Router, TypeScript, React, Tailwind CSS 4를 사용합니다. 글은 `next-mdx-remote`로 서버에서 렌더링하고 Shiki로 하이라이트합니다. 테마는 `next-themes`, 아이콘은 Lucide, 개념 아키텍처는 Mermaid입니다. 필요한 UI만 직접 구현했으며 shadcn/ui 전체 패키지는 추가하지 않았습니다. 본문 폭은 최대 744px, 줄 간격은 1.75입니다.
+사이트는 Next.js App Router, TypeScript, React, Tailwind CSS 4를 사용합니다. 글은 `next-mdx-remote`로 서버에서 렌더링하고 Shiki로 하이라이트합니다. 테마는 탭별 `sessionStorage`와 기본값 `localStorage`, 아이콘은 Lucide, 개념 아키텍처는 Mermaid입니다. 필요한 UI만 직접 구현했으며 shadcn/ui 전체 패키지는 추가하지 않았습니다. 본문 폭은 최대 744px, 줄 간격은 1.75입니다.
 
 홈, Lab, 프로젝트, About과 글 상세는 빌드 시 생성됩니다. `/blog`의 공유 가능한 `?tag=`와 필터는 브라우저에서 처리합니다. 새 글은 다음 빌드/배포 때 상세·목록·RSS·sitemap에 자동 반영됩니다. 개발 중에는 페이지 새로고침으로 확인할 수 있습니다.
 

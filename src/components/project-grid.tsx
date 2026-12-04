@@ -51,12 +51,17 @@ export function ProjectGrid() {
           return (
             <article className="portfolio-card" key={project.slug}>
               <div className="portfolio-card-link">
-                <a
-                  href={art.portalHref}
+                <Link
+                  href={`/projects/${project.slug}`}
                   className={`portfolio-art portfolio-art--${project.slug}`}
-                  aria-label={`${project.name} 설계문서 포털로 이동`}
+                  aria-label={`${project.name} 프로젝트 보기`}
                 >
                   <span className="portfolio-year">{art.year}</span>
+                  {"status" in project && project.status === "in-progress" && (
+                    <span className="portfolio-status portfolio-status-card">
+                      진행 중
+                    </span>
+                  )}
                   <Image
                     className="portfolio-icon"
                     src={art.icon}
@@ -64,26 +69,28 @@ export function ProjectGrid() {
                     width={96}
                     height={96}
                   />
-                </a>
+                </Link>
                 <div className="portfolio-copy">
                   <div className="portfolio-card-heading">
                     <h3>
-                      <a href={art.portalHref}>{project.name}</a>
+                      <Link href={`/projects/${project.slug}`}>
+                        {project.name}
+                      </Link>
                     </h3>
                     <span>{art.role}</span>
                   </div>
                   <p>{art.summary}</p>
                   <div className="portfolio-card-actions">
-                    <a className="portfolio-more" href={art.portalHref}>
-                      문서 포털 열기{" "}
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                    </a>
                     <Link
-                      className="portfolio-sub-link"
+                      className="portfolio-more"
                       href={`/projects/${project.slug}`}
                     >
-                      프로젝트 소개 <ArrowRight size={14} aria-hidden="true" />
+                      프로젝트 보기 <ArrowRight size={15} aria-hidden="true" />
                     </Link>
+                    <a className="portfolio-sub-link" href={art.portalHref}>
+                      문서 포털 열기{" "}
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
                   </div>
                 </div>
               </div>

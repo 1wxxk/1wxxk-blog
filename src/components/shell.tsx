@@ -2,31 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ThemeProvider, useTheme } from "next-themes";
-import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useTheme } from "./tab-theme";
+import { useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { navigation, site } from "@/config/site";
 import { SiteFooter } from "./site-footer.mjs";
 
-export function Providers({ children }: { children: ReactNode }) {
-  return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-    >
-      {children}
-    </ThemeProvider>
-  );
-}
 function ThemeSwitch() {
   const { resolvedTheme, setTheme } = useTheme();
   const isTransitioning = useRef(false);
   function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
     if (isTransitioning.current) return;
-    const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
+    const nextTheme =
+      (resolvedTheme ??
+        (document.documentElement.classList.contains("dark")
+          ? "dark"
+          : "light")) === "dark"
+        ? "light"
+        : "dark";
     if (
       !document.startViewTransition ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -50,9 +44,6 @@ function ThemeSwitch() {
     isTransitioning.current = true;
     const transition = document.startViewTransition(() => {
       flushSync(() => setTheme(nextTheme));
-      root.classList.toggle("dark", nextTheme === "dark");
-      root.classList.toggle("light", nextTheme === "light");
-      root.style.colorScheme = nextTheme;
     });
     void transition.finished
       .finally(() => {

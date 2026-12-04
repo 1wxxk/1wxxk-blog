@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { NavigationProgress } from "@/components/navigation-progress";
-import { Providers, Header, Footer } from "@/components/shell";
+import { Header, Footer } from "@/components/shell";
+import { tabThemeBootstrap } from "@/lib/tab-theme-bootstrap";
 import { site } from "@/config/site";
 import "./globals.css";
 
@@ -36,20 +37,21 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: tabThemeBootstrap }} />
+      </head>
       <body>
-        <Providers>
-          <Suspense fallback={null}>
-            <NavigationProgress />
-          </Suspense>
-          <a className="skip-link" href="#main">
-            본문으로 건너뛰기
-          </a>
-          <Header />
-          <main id="main" tabIndex={-1}>
-            {children}
-          </main>
-          <Footer />
-        </Providers>
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
+        <a className="skip-link" href="#main">
+          본문으로 건너뛰기
+        </a>
+        <Header />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

@@ -52,6 +52,11 @@ export default async function ProjectPage({
           <div>
             <p className="eyebrow">
               {story.year} · {p.role}
+              {"status" in p && p.status === "in-progress" && (
+                <span className="portfolio-status portfolio-status-detail">
+                  진행 중
+                </span>
+              )}
             </p>
             <h1>{p.name}</h1>
             <p className="small muted">{p.korean}</p>
