@@ -442,6 +442,7 @@ details.fold[open] > summary { border-bottom: 1px solid var(--line); }
 .term-btn:hover { background: var(--accent-soft); color: var(--accent); }
 .glossary-popover {
   position: fixed; z-index: 400; max-width: 340px; width: calc(100vw - 32px);
+  overflow-y: auto; overscroll-behavior: contain;
   padding: 14px 16px; border-radius: var(--radius);
   background: var(--surface); border: 1px solid var(--accent);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);

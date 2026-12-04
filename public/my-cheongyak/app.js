@@ -1373,13 +1373,57 @@ function toggleTheme(event) {
 // Glossary Inline Highlighter & Popover
 // ============================================================
 let activePopover = null;
+let activePopoverAnchor = null;
+let popoverFrame = 0;
 
 function closePopover() {
-  if (activePopover) {
-    activePopover.remove();
-    activePopover = null;
-  }
+  if (popoverFrame) cancelAnimationFrame(popoverFrame);
+  popoverFrame = 0;
+  if (activePopover) activePopover.remove();
+  activePopover = null;
+  activePopoverAnchor = null;
 }
+
+function positionGlossaryPopover() {
+  const pop = activePopover;
+  const anchor = activePopoverAnchor;
+  if (!pop || !anchor) return;
+  if (!anchor.isConnected) { closePopover(); return; }
+  const rect = anchor.getBoundingClientRect();
+  const gap = 8;
+  const margin = 16;
+  const topLimit = Math.max(margin, document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0);
+  const bottomLimit = window.innerHeight - margin;
+  if (rect.bottom <= topLimit || rect.top >= bottomLimit || rect.right <= 0 || rect.left >= window.innerWidth) {
+    pop.style.visibility = "hidden";
+    return;
+  }
+  pop.style.visibility = "visible";
+  const below = Math.max(0, bottomLimit - rect.bottom - gap);
+  const above = Math.max(0, rect.top - gap - topLimit);
+  // Measure the natural height even if a previous placement constrained it.
+  const naturalHeight = pop.scrollHeight + pop.offsetHeight - pop.clientHeight;
+  const placeBelow = naturalHeight <= below || below >= above;
+  pop.style.maxHeight = Math.max(0, placeBelow ? below : above) + "px";
+  const popRect = pop.getBoundingClientRect();
+  const top = placeBelow ? rect.bottom + gap : rect.top - gap - popRect.height;
+  const left = Math.min(Math.max(margin, rect.left), Math.max(margin, window.innerWidth - popRect.width - margin));
+  pop.style.top = top + "px";
+  pop.style.left = left + "px";
+}
+
+function schedulePopoverPosition() {
+  if (!activePopover || popoverFrame) return;
+  popoverFrame = requestAnimationFrame(() => {
+    popoverFrame = 0;
+    positionGlossaryPopover();
+  });
+}
+
+window.addEventListener("scroll", schedulePopoverPosition, { capture: true, passive: true });
+window.addEventListener("resize", schedulePopoverPosition);
+window.visualViewport?.addEventListener("resize", schedulePopoverPosition);
+window.visualViewport?.addEventListener("scroll", schedulePopoverPosition);
 
 function openGlossaryPopover(termId, anchorEl) {
   closePopover();
@@ -1409,18 +1453,8 @@ function openGlossaryPopover(termId, anchorEl) {
   document.body.appendChild(pop);
   activePopover = pop;
 
-  const rect = anchorEl.getBoundingClientRect();
-  const popRect = pop.getBoundingClientRect();
-  let top = rect.bottom + 8;
-  if (top + popRect.height > window.innerHeight - 16) {
-    top = Math.max(16, rect.top - popRect.height - 8);
-  }
-  const left = Math.min(
-    Math.max(16, rect.left),
-    Math.max(16, window.innerWidth - popRect.width - 16),
-  );
-  pop.style.top = `${top}px`;
-  pop.style.left = `${left}px`;
+  activePopoverAnchor = anchorEl;
+  positionGlossaryPopover();
 
   pop.querySelector("[data-close-pop]").addEventListener("click", () => {
     closePopover();
