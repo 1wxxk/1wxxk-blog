@@ -2050,6 +2050,7 @@ function renderDocDetail(docId, tab, anchor) {
           </button>
         </div>
 
+        ${hasToc ? `<details class="doc-mobile-toc"><summary>목차</summary><nav aria-label="원본 목차">${renderDocTocLinks(doc, anchor)}</nav></details>` : ""}
         <div role="tabpanel" aria-labelledby="${isOriginal ? "tab-original" : "tab-beginner"}">
           ${isOriginal ? renderOriginalPanel(doc) : renderBeginnerPanel(doc, g, st)}
         </div>
@@ -2058,20 +2059,108 @@ function renderDocDetail(docId, tab, anchor) {
       ${
         hasToc
           ? `<aside class="doc-toc" aria-label="문서 목차">
-              <div class="toc-title">원본 목차</div>
-              <ul class="toc-list">
-                ${doc.toc
-                  .map(
-                    (t) =>
-                      `<li class="level-${t.level}"><a href="${buildDocHref(doc.id, "original", t.id)}" class="${anchor === t.id ? "active" : ""}">${esc(t.text)}</a></li>`,
-                  )
-                  .join("")}
-              </ul>
+              <p>ON THIS PAGE</p>
+              <nav class="doc-toc-list" aria-label="원본 목차">
+                ${renderDocTocLinks(doc, anchor)}
+              </nav>
             </aside>`
           : ""
       }
     </div>
   `;
+}
+
+function renderDocTocLinks(doc, anchor) {
+  return doc.toc.map((t, index) => `<a href="${buildDocHref(doc.id, "original", t.id)}" data-toc-target="${esc(t.id)}" class="${t.level >= 3 ? "subheading" : ""}"${(anchor ? anchor === t.id : index === 0) ? ' aria-current="location"' : ""}>${esc(t.text)}</a>`).join("");
+}
+
+let disconnectDocToc = null;
+function connectDocToc(route) {
+  const list = document.querySelector(".doc-toc-list");
+  const article = document.getElementById("original-prose");
+  if (!list || !article) return;
+  const links = Array.from(document.querySelectorAll("[data-toc-target]"));
+  const targets = Array.from(list.querySelectorAll("[data-toc-target]")).flatMap(link => {
+    const id = link.dataset.tocTarget;
+    const element = document.getElementById(id);
+    return element ? [{ id, element, link }] : [];
+  });
+  let frame = 0, timer = 0, active = null, selected = route.anchor, settledY = null;
+  function revealActive() {
+    const link = targets.find(t => t.id === active)?.link;
+    if (!link || !list.clientHeight) return;
+    const bounds = list.getBoundingClientRect(), item = link.getBoundingClientRect();
+    if (item.top < bounds.top) list.scrollTop += item.top - bounds.top;
+    else if (item.bottom > bounds.bottom) list.scrollTop += item.bottom - bounds.bottom;
+  }
+  function setActive(id) {
+    active = id;
+    links.forEach(link => {
+      if (link.dataset.tocTarget === id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+    revealActive();
+  }
+  function update() {
+    frame = 0;
+    if (selected && settledY !== null && settledY !== window.scrollY) selected = null;
+    if (selected) return;
+    const root = document.documentElement;
+    const padding = parseFloat(getComputedStyle(root).scrollPaddingTop);
+    const readingLine = (Number.isFinite(padding) ? padding : 100) + 28;
+    const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 2;
+    let next = targets[0]?.id ?? null;
+    if (atEnd) next = targets.at(-1)?.id ?? null;
+    else for (const target of targets) {
+      if (target.element.getBoundingClientRect().top > readingLine) break;
+      next = target.id;
+    }
+    if (next !== active) setActive(next);
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+  function settle() { clearTimeout(timer); timer = setTimeout(() => { if (selected) settledY = window.scrollY; }, 180); }
+  function onScroll() { if (selected && settledY === null) settle(); schedule(); }
+  function clearSelection(event) {
+    if (event.target instanceof Element && event.target.closest(".doc-toc, .doc-mobile-toc")) return;
+    selected = null; clearTimeout(timer); schedule();
+  }
+  function onKey(event) {
+    if (!["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"," "].includes(event.key)) return;
+    if (event.target instanceof Element && event.target.closest("input,textarea,select,button,summary,[contenteditable]")) return;
+    clearSelection(event);
+  }
+  function onClick(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.currentTarget;
+    const target = targets.find(t => t.id === link.dataset.tocTarget);
+    if (!target) return;
+    const href = link.getAttribute("href");
+    try { if (window.location.hash !== href) history.pushState(null, "", href); } catch (_) { return; }
+    event.preventDefault();
+    updateState(s => ({ ...s, lastLocation: href }));
+    selected = target.id; settledY = null; setActive(selected);
+    target.element.scrollIntoView({ behavior: "auto", block: "start" });
+    settle();
+  }
+  links.forEach(link => link.addEventListener("click", onClick));
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("wheel", clearSelection, { passive: true });
+  window.addEventListener("touchstart", clearSelection, { passive: true });
+  window.addEventListener("keydown", onKey);
+  window.addEventListener("resize", schedule);
+  const observer = new ResizeObserver(() => { schedule(); revealActive(); });
+  observer.observe(article); observer.observe(list);
+  if (selected && targets.some(t => t.id === selected)) { setActive(selected); settle(); }
+  else { selected = null; schedule(); }
+  return () => {
+    links.forEach(link => link.removeEventListener("click", onClick));
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("wheel", clearSelection);
+    window.removeEventListener("touchstart", clearSelection);
+    window.removeEventListener("keydown", onKey);
+    window.removeEventListener("resize", schedule);
+    observer.disconnect(); cancelAnimationFrame(frame); clearTimeout(timer);
+  };
 }
 
 function renderBeginnerPanel(doc, g, st) {
@@ -2451,6 +2540,8 @@ function renderGlossaryPage() {
 // Render & Event Binding
 // ============================================================
 function render() {
+  disconnectDocToc?.();
+  disconnectDocToc = null;
   closePopover();
   const route = parseRoute(window.location.hash);
 
@@ -2495,6 +2586,7 @@ function render() {
   });
 
   bindEvents(route);
+  disconnectDocToc = connectDocToc(route);
 
   // Scroll to deep-link anchor if present
   if (route.anchor) {
