@@ -1816,10 +1816,7 @@ function renderHome() {
           모든 설명은 실제 <code>origin/develop</code> 설계문서와 연결되어 있습니다.
         </p>
         <div class="home-meta-strip">
-          <span class="progress-pill">
-            <span>필수 문서 읽기 <strong>${readEssential}/${essentialDocs.length}</strong></span>
-            <span class="progress-bar-mini" aria-hidden="true"><span style="width:${pct}%"></span></span>
-          </span>
+
           <span>정본 문서 ${DATA.documents.length}건 · 첫 통합 API 7개</span>
           ${
             st.lastLocation && st.lastLocation !== "#/" && st.lastLocation.startsWith("#/")
@@ -1968,7 +1965,6 @@ function renderStart() {
                     <span class="mono muted" style="font-size:12px;">0${idx + 1}</span>
                     <span class="badge essential">필수</span>
                     <span class="badge">${esc(d.category)}</span>
-                    ${st.readDocs[d.id] ? `<span class="badge ok">읽음</span>` : ""}
                   </div>
                   <h3>${esc(d.title)}</h3>
                   <p>${esc(d.summary)}</p>
@@ -2040,7 +2036,6 @@ function renderCatalog() {
                       <span class="badge">${esc(d.status)}</span>
                       ${d.stale ? `<span class="badge danger">원본 변경됨</span>` : ""}
                       ${d.originalRestricted ? `<span class="badge warn">원본 공개 제한</span>` : ""}
-                      ${st.readDocs[d.id] ? `<span class="badge ok">읽기 완료</span>` : ""}
                     </div>
                     <h2 style="font-size:16px;margin:5px 0 4px;">${esc(d.title)}</h2>
                     <p>${esc(d.summary)}</p>
@@ -2076,7 +2071,6 @@ function renderSidebar(currentDocId) {
                 <a class="sidebar-link" href="${buildDocHref(d.id, "beginner")}"
                   ${d.id === currentDocId ? 'aria-current="page"' : ""}>
                   <span>${esc(d.shortTitle || d.title)}</span>
-                  ${st.readDocs[d.id] ? `<span class="read-dot" title="읽기 완료" aria-label="읽기 완료"></span>` : ""}
                 </a>`,
                 )
                 .join("")}
@@ -2188,7 +2182,7 @@ function renderDocDetail(docId, tab, anchor) {
   const activeToc = doc.originalRestricted ? (isOriginal ? [] : doc.guideSections || []) : doc.toc || [];
   const hasToc = activeToc.length > 0;
   const g = doc.guide;
-  const tocLinks = activeToc.map((t,index)=>'<a data-toc-target="'+esc(t.id)+'" href="'+buildDocHref(doc.id,isOriginal?"original":"beginner",t.id)+'" class="'+(t.level>=3?"subheading":"")+'"'+((anchor?anchor===t.id:index===0)?' aria-current="location"':"")+'>'+esc(isOriginal?t.text:easyHeading(doc,t))+'</a>').join("");
+  const tocLinks = activeToc.map((t,index)=>'<a data-toc-target="'+esc(t.id)+'" href="'+buildDocHref(doc.id,isOriginal?"original":"beginner",t.id)+'" class="'+(t.level>=3?"subheading":"")+'"'+((anchor?anchor===t.id:index===0)?' aria-current="location"':"")+'>'+esc(isOriginal||!doc.apiLearning?t.text:easyHeading(doc,t))+'</a>').join("");
 
   const relatedDocs = (doc.prerequisites || [])
     .map((id) => getDocById(id))
@@ -2216,11 +2210,9 @@ function renderDocDetail(docId, tab, anchor) {
             <span class="badge">${esc(doc.status)}</span>
             ${doc.stale ? `<span class="badge danger">원본 변경됨 — 설명 재검토 필요</span>` : `<span class="badge ok">${isOriginal?"원본 해시 일치":"기준 문서 확인 완료"}</span>`}
           </div>
-          <h1>${esc(isOriginal?doc.title:easyText(doc.title))}</h1>
-          <p class="doc-summary">${esc(isOriginal?doc.summary:easyText(doc.summary))}</p>
+          <h1>${esc(doc.title)}</h1>
+          <p class="doc-summary">${esc(doc.summary)}</p>
           <div class="doc-meta-grid">
-            <span class="doc-meta-item"><strong>읽는 대상</strong>${esc(doc.audience)}</span>
-            <span class="doc-meta-item"><strong>읽는 시점</strong>${esc(doc.readingWhen)}</span>
             ${isOriginal ? `<span class="doc-meta-item"><strong>원본 경로</strong><code>${esc(doc.path)}</code></span><span class="doc-meta-item"><strong>기준 버전</strong><code>${esc(doc.provenance.shortCommit)} · sha256:${esc(doc.provenance.sha256.slice(0, 8))}</code></span>` : ""}
           </div>
           ${
@@ -2237,7 +2229,7 @@ function renderDocDetail(docId, tab, anchor) {
           doc.conflicts && doc.conflicts.length
             ? `<div class="callout warn">
                 <div class="callout-title">${ICONS.alert} 아직 결정되지 않았거나 문서끼리 다른 내용</div>
-                ${doc.conflicts.map((c) => `<p>• ${esc(isOriginal?c:easyText(c))}</p>`).join("")}
+                ${doc.conflicts.map((c) => `<p>• ${esc(c)}</p>`).join("")}
               </div>`
             : ""
         }
@@ -2253,9 +2245,7 @@ function renderDocDetail(docId, tab, anchor) {
               ${ICONS.fileText} 원본 문서
             </button>
           </div>
-          <button type="button" class="btn sm ${isRead ? "primary" : ""}" id="toggle-read-btn" aria-pressed="${isRead}">
-            ${ICONS.check} <span>${isRead ? "읽기 완료됨" : "읽기 완료 표시"}</span>
-          </button>
+
         </div>
 
         ${hasToc ? `<details class="doc-mobile-toc"><summary>목차</summary><nav aria-label="문서 목차">${tocLinks}</nav></details>` : ""}
@@ -2455,11 +2445,11 @@ function plainNote(value) {
 function easyHeading(doc,t) {
   if(doc.apiLearning){
     const op=doc.apiLearning.ops?.[t.id];
-    if(op)return easyText(op.summary||identifierLabel(t.id.slice(3)));
+    if(op)return op.summary||t.text;
     if(t.id==="openapi-schemas")return "주고받는 정보의 항목과 규칙";
     if(t.id==="raw-openapi-yaml")return "개발할 때 참고하는 정확한 문서";
   }
-  return easyText(t.text);
+  return t.text;
 }
 function plainSchemaLabel(schema) {
   const [name,...rest]=String(schema||"").split(" · ");
@@ -2471,29 +2461,22 @@ function plainTable(headings,rows) {
 }
 const STATUS_SIMPLE={"200":"정상 처리","201":"새로 저장함","202":"요청 접수 완료","204":"처리 완료, 돌려줄 내용 없음","400":"입력값이나 요청 방식이 잘못됨","401":"로그인 증명이 없거나 잘못됨","403":"요청할 권한이 없음","404":"요청한 정보가 없음","409":"이미 저장되어 있거나 현재 상태와 맞지 않음","422":"입력 내용이 처리 조건을 만족하지 않음","429":"너무 많은 요청을 보냄","500":"서버 내부 오류","501":"아직 만들지 않은 기능","503":"서버가 현재 요청을 처리할 수 없음"};
 function renderPlainApi(op) {
-  const places={query:"웹 주소 뒤에 붙이는 검색 조건",path:"웹 주소에 들어가는 값",header:"요청에 붙이는 부가 정보",cookie:"브라우저에 보관한 값"};
-  const sec=(op.security||[]).map(x=>x==="인증 없이 허용"?"누구나 요청 가능":identifierLabel(x));
-  const input=op.parameters||[];
-  const bodies=(items)=>items.map(x=>exactButton(x.ref||x.schema,plainSchemaLabel(x.schema))+(x.description?" — "+esc(easyText(x.description)):"")).join("<br>");
-  const operationName=op.summary||"이 기능";
-  return '<div class="api-study">'+plainNote(op.body)+
-    (op.description?plainParagraphs(op.description):"")+
-    '<h4>1. 무엇을 보내면 되나요?</h4><p>'+esc(sec.length?sec.join(" 또는 "):"별도의 로그인 증명 없이 요청할 수 있습니다.")+'</p>'+
-    (input.length?plainTable(["보낼 값","어디에 넣나요?","반드시 필요한가요?","허용되는 값과 이유"],input.map(p=>[exactButton(p.name),esc(places[p.where]||easyText(p.where)),p.required?"필수":"선택",esc(plainSchemaLabel(p.schema))+(p.description?" — "+esc(easyText(p.description)):"")])):'<p>주소나 부가 정보에 별도로 넣어야 할 값이 없습니다.</p>')+
-    (op.request.length?'<p>보낼 내용 ('+(op.bodyRequired?"필수":"선택")+'): '+bodies(op.request)+'</p>':'<p>별도로 보낼 내용이 없습니다.</p>')+
-    '<h4>2. 서버는 어떤 결과를 주나요?</h4>'+
-    plainTable(["결과 번호","무슨 뜻인가요?","돌려주는 정보"],op.responses.map(r=>[esc(r.code),esc(STATUS_SIMPLE[r.code]||"서버가 정한 처리 결과")+(r.description?" — "+esc(easyText(r.description)):""),(bodies(r.body)||"별도 내용 없음")+(r.headers.length?"<br>"+r.headers.map(h=>exactButton(h.name)+(h.description?" — "+esc(easyText(h.description)):"")).join("<br>"):"")]))+
-    foldExact("실제로 요청할 주소와 방식 보기","<p>"+esc(op.method+" "+op.path)+"</p>")+
-    op.responses.flatMap(r=>r.body.filter(x=>x.example).map(x=>foldExact(r.code+" 결과의 실제 데이터 예시","<pre>"+esc(x.example)+"</pre>"))).join("")+
-    '</div>';
+  const places={query:"주소 뒤 검색 조건",path:"주소 경로",header:"요청 헤더",cookie:"브라우저 쿠키"};
+  const sec=(op.security||[]).map(v=>v==="인증 없이 허용"?"로그인 없이 이용":v);
+  const bodies=items=>items.map(x=>'<code>'+esc(x.schema)+'</code>'+(x.description?" — "+esc(x.description):"")+'<span class="muted"> ('+esc(x.media||"")+')</span>').join("<br>");
+  return '<div class="api-study"><p><code>'+esc(op.method+" "+op.path)+'</code></p>'+
+    (op.requirements?.length?'<p class="muted">관련 요구사항: '+esc(op.requirements.join(", "))+'</p>':"")+
+    (op.body?authoredParagraphs(op.body):"")+
+    (op.description?authoredParagraphs(op.description):"")+
+    '<h4>요청</h4><p><strong>접근 조건:</strong> '+esc(sec.length?sec.join(" 또는 "):"별도 인증 없음")+'</p>'+
+    (op.parameters.length?plainTable(["항목","위치","필수 여부","형식과 조건"],op.parameters.map(p=>['<code>'+esc(p.name)+'</code>',esc(places[p.where]||p.where),p.required?"필수":"선택",esc(p.schema)+(p.description?" — "+esc(p.description):"")])):'<p>별도로 지정할 요청 항목이 없습니다.</p>')+
+    (op.request.length?'<p><strong>요청 본문 ('+(op.bodyRequired?"필수":"선택")+'):</strong> '+bodies(op.request)+'</p>':'<p>별도 요청 본문이 없습니다.</p>')+
+    op.request.filter(x=>x.example).map(x=>foldExact("요청 데이터 예시","<pre>"+esc(x.example)+"</pre>")).join("")+
+    '<h4>응답</h4>'+plainTable(["상태 코드","처리 결과","응답 데이터와 헤더"],op.responses.map(r=>[esc(r.code),esc(r.description||STATUS_SIMPLE[r.code]||""),(bodies(r.body)||"본문 없음")+(r.headers.length?"<br>"+r.headers.map(h=>'<code>'+esc(h.name)+'</code>'+(h.schema?" · "+esc(h.schema):"")+(h.description?" — "+esc(h.description):"")).join("<br>"):"")]))+
+    op.responses.flatMap(r=>r.body.filter(x=>x.example).map(x=>foldExact(r.code+" 응답 데이터 예시","<pre>"+esc(x.example)+"</pre>"))).join("")+'</div>';
 }
-function renderPlainSchemas(schemas) {
-  return '<p>화면과 서버가 같은 정보를 이해하도록, 어떤 값을 보내고 어떤 값을 받을지 정해 둡니다. 필요한 값은 반드시 있어야 하고, 선택 값은 생략할 수 있습니다. 값이 비어 있는 것과 항목을 보내지 않은 것은 서로 다릅니다.</p>'+
-    schemas.map(s=>'<details class="fold"><summary>'+esc(identifierLabel(s.name))+(s.description?" · "+esc(easyText(s.description).slice(0,100)):"")+'</summary><div class="fold-body">'+(s.description?plainParagraphs(s.description):"")+
-      '<p>정보 형식: '+esc(plainSchemaLabel(s.schema))+'</p>'+
-      (s.combinations.length?'<p>함께 적용할 형식: '+s.combinations.map(v=>exactButton(v,plainSchemaLabel(v))).join(" / ")+'</p>':"")+
-      plainTable(["항목","필수 여부","허용 값과 이유"],s.properties.map(p=>[exactButton(p.field),p.required?"필수":"선택",esc(plainSchemaLabel(p.schema))+(p.description?" — "+esc(easyText(p.description)):"")]))+
-      foldExact("개발할 때 쓰는 정확한 정보 묶음 이름","<code>"+esc(s.name)+"</code>")+'</div></details>').join("");
+function renderPlainSchemas(schemas){
+  return schemas.map(s=>'<details class="fold"><summary><code>'+esc(s.name)+'</code></summary><div class="fold-body">'+(s.description?authoredParagraphs(s.description):"")+'<p><strong>형식:</strong> '+esc(s.schema)+'</p>'+(s.combinations.length?'<p>함께 적용할 형식: '+s.combinations.map(v=>'<code>'+esc(v)+'</code>').join(" / ")+'</p>':"")+plainTable(["항목","필수 여부","허용 값과 조건"],s.properties.map(p=>['<code>'+esc(p.field)+'</code>',p.required?"필수":"선택",esc(p.schema)+(p.description?" — "+esc(p.description):"")]))+'</div></details>').join("");
 }
 function convertSourceBlocks(doc, container) {
   // Keep every prose/list/table block; change the language, not the underlying rules.
@@ -2532,58 +2515,87 @@ function convertSourceBlocks(doc, container) {
     const href=a.getAttribute("href"); if(href)a.setAttribute("href",href.replace("?tab=original",""));
   });
 }
-function renderPlainDocument(doc) {
-  const notes=new Map((doc.guideSections||[]).map(s=>[s.id,s.body]));
-  const rewrites=DATA.plainRewrites?.[doc.id];
-  const toc=doc.originalRestricted?(doc.guideSections||[]):(doc.toc||[]);
-  if(doc.apiLearning){
-    const body=toc.map(t=>{
-      const op=doc.apiLearning.ops?.[t.id];
-      const heading=easyHeading(doc,t);
-      if(op)return '<section class="api-op" id="'+esc(t.id)+'"><h3>'+esc(heading)+'</h3>'+renderPlainApi(op)+'</section>';
-      if(t.id==="openapi-schemas")return '<h2 id="'+esc(t.id)+'">'+esc(heading)+'</h2>'+renderPlainSchemas(doc.apiLearning.schemas);
-      if(t.id==="raw-openapi-yaml")return '<h2 id="'+esc(t.id)+'">'+esc(heading)+'</h2><p>개발하면서 정확한 영문 이름이나 설정을 확인해야 할 때만 원본을 열어 보세요.</p><a class="text-link" href="'+buildDocHref(doc.id,"original",t.id)+'">정확한 개발용 문서 보기</a>';
-      return '<h2 id="'+esc(t.id)+'">'+esc(heading)+'</h2>';
-    }).join("");
-    return '<div class="prose annotated-prose plain-prose">'+body+'</div>';
+function readableGlossary(container) {
+  const terms=(DATA.glossary||[]).filter(g=>typeof g.term==="string"&&g.term.length>=2&&g.id).sort((a,b)=>b.term.length-a.term.length);
+  if(!terms.length)return;
+  const used=new Set();
+  const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
+  const nodes=[];let n;
+  while(n=walker.nextNode())if(!n.parentElement?.closest("a,button,code,pre,h1,h2,h3,h4,summary,script,style,svg"))nodes.push(n);
+  for(const node of nodes){
+    let value=node.nodeValue;
+    const frag=document.createDocumentFragment();
+    let changed=false;
+    while(value){
+      let match=null;
+      for(const g of terms){
+        if(used.has(g.id))continue;
+        const i=value.indexOf(g.term);
+        if(i>=0&&(!match||i<match.i))match={g,i};
+      }
+      if(!match){frag.append(document.createTextNode(value));break;}
+      frag.append(document.createTextNode(value.slice(0,match.i)));
+      const btn=document.createElement("button");
+      btn.type="button";btn.className="term-btn";btn.dataset.term=match.g.id;btn.textContent=match.g.term;
+      frag.append(btn);used.add(match.g.id);changed=true;
+      value=value.slice(match.i+match.g.term.length);
+    }
+    if(changed)node.replaceWith(frag);
   }
-  if(rewrites&&!doc.originalRestricted){
-    return '<div class="prose annotated-prose plain-prose">'+authoredParagraphs(rewrites.intro)+toc.map(t=>'<h'+t.level+' id="'+esc(t.id)+'">'+esc(easyHeading(doc,t))+'</h'+t.level+'>'+(rewrites[t.id]?authoredParagraphs(rewrites[t.id]):plainParagraphs(notes.get(t.id)||""))).join("")+'</div>';
-  }
-  if(doc.originalRestricted){
-    return '<div class="prose annotated-prose plain-prose">'+toc.map(t=>'<h'+t.level+' id="'+esc(t.id)+'">'+esc(easyHeading(doc,t))+'</h'+t.level+'>'+plainParagraphs(notes.get(t.id))).join("")+'</div>';
-  }
-  const tpl=document.createElement("template");tpl.innerHTML=doc.originalHtml||"";
-  // Convert all source blocks before adding the introductory explanation of each section.
-  convertSourceBlocks(doc,tpl.content);
-  tpl.content.querySelectorAll("h2[id],h3[id]").forEach(h=>{
-    const t=toc.find(x=>x.id===h.id);
-    if(t)h.textContent=easyHeading(doc,t);
-    if(notes.has(h.id))h.insertAdjacentHTML("afterend",plainNote(notes.get(h.id)));
+}
+function renderReadableMarkdown(doc) {
+  const tpl=document.createElement("template");
+  tpl.innerHTML=doc.easyHtml||doc.originalHtml||"";
+  tpl.content.querySelectorAll("h1").forEach(h=>h.remove());
+  tpl.content.querySelectorAll(".heading-anchor").forEach(a=>{
+    const href=a.getAttribute("href");
+    if(href)a.setAttribute("href",href.replace("?tab=original",""));
   });
-  return '<div class="prose annotated-prose plain-prose">'+tpl.innerHTML+'</div>';
+  tpl.content.querySelectorAll(".code-block").forEach(block=>{
+    if(block.closest(".easy-reference"))return;
+    const parent=block.parentElement;
+    const diagram=parent?.classList.contains("callout")&&parent.textContent.includes("Mermaid");
+    const item=diagram?parent:block;
+    const d=document.createElement("details");d.className="fold easy-reference";
+    const summary=document.createElement("summary");summary.textContent=diagram?"원본 다이어그램 정의":"원본 코드 보기";
+    item.replaceWith(d);d.append(summary,item);
+  });
+  const diagrams={architecture:"system","erd-schema":"supply","eligibility-rules":"eligibility"};
+  const diagram=diagrams[doc.id];
+  if(diagram){
+    const el=document.createElement("div");el.dataset.fixedDiagram=diagram;
+    tpl.content.prepend(el);
+  }
+  readableGlossary(tpl.content);
+  return '<div class="prose plain-prose readable-document">'+tpl.innerHTML+'</div>';
 }
-const EASY_FLOWS={
-  architecture:["사용자가 공고 화면에서 요청","서버가 요청을 받고 필요한 정보 확인","공고·자격·회원 기능이 담당 업무 처리","저장소에서 필요한 정보 읽기","결과를 화면에 전달"],
-  "erd-schema":["공고 하나","공고 안의 단지와 집 종류","일반·특별 신청 물량","집 종류별 공급 세대 수와 신청 일정"],
-  security:["답변 처음 저장","브라우저에 구별값 발급","다음 요청에서 같은 답변인지 확인","최초 저장 7일 뒤 사용 차단"],
-  "eligibility-rules":["공고와 신청 유형 선택","저장된 최신 답변 읽기","공식 공고와 검증된 규칙 확인","개별 조건 결과와 추가 확인할 이유 전달"],
-  "team-prep":["같은 개발 환경 준비","대표 상세 조회 기능 완성","네 작업을 나누어 구현하고 검사","실제로 연결해 중간 발표 준비"],
-  "mvp-spec":["청약홈 공고 수집","공고 목록·상세 보기","비회원 답변 저장","일반 신청 물량 조건과 접수 경로 확인"],
-  "openapi-first":["공고 목록 읽기","공고 상세 보기","비회원 답변 저장·읽기·수정·삭제","저장한 답변으로 자격 조건 확인"]
-};
-function renderPlainBeginnerPanel(doc,g,st){
-  const flow=EASY_FLOWS[doc.id];
-  return '<div class="reading-intro"><h2>이 문서에서 무엇을 배우나요?</h2>'+plainParagraphs(g?.why||doc.summary)+
-    (doc.originalRestricted?'<p class="muted">공개용 문서는 개인정보와 팀 내부 정보가 빠져 있습니다. 팀원은 팀용 파일에서 전체 내용을 확인할 수 있습니다.</p>':"")+
-    (doc.stale?'<p class="muted">기준 문서가 변경되어 설명을 다시 확인해야 합니다.</p>':"")+'</div>'+
-    (["architecture","erd-schema","eligibility-rules"].includes(doc.id)?'<div data-fixed-diagram="'+({architecture:"system","erd-schema":"supply","eligibility-rules":"eligibility"}[doc.id])+'"></div>':"")+
-    (flow?'<div class="easy-flow" aria-label="한눈에 보는 흐름">'+flow.map((step,i)=>'<div><span>'+String(i+1)+'</span>'+esc(step)+'</div>').join("")+'</div>':"")+
-    renderPlainDocument(doc)+
-    '<details class="fold reading-extras"><summary>추가 연습 문제와 개발 참고 자료</summary><div class="fold-body">'+renderLegacyGuide(doc,{...g,visualId:null},st)+'</div></details>';
+function renderReadableApi(doc){
+  const api=doc.apiLearning;
+  const head=api.info?.description?'<p>'+esc(api.info.description)+'</p>':'';
+  const servers=api.servers?.length?'<p><strong>기본 요청 주소:</strong> '+api.servers.map(v=>'<code>'+esc(v)+'</code>').join(', ')+'</p>':'';
+  const body=(doc.toc||[]).map(t=>{
+    const op=api.ops?.[t.id];
+    if(op)return '<section class="api-op" id="'+esc(t.id)+'"><h3>'+esc(op.summary||t.text)+'</h3>'+renderPlainApi(op)+'</section>';
+    if(t.id==="openapi-schemas")return '<h2 id="'+esc(t.id)+'">'+esc(easyHeading(doc,t))+'</h2>'+renderPlainSchemas(api.schemas);
+    if(t.id==="raw-openapi-yaml"){
+      const tpl=document.createElement("template");tpl.innerHTML=doc.originalHtml||"";
+      const raw=tpl.content.querySelector("#raw-openapi-yaml")?.nextElementSibling;
+      if(raw)raw.removeAttribute("open");
+      return '<h2 id="'+esc(t.id)+'">'+esc(easyHeading(doc,t))+'</h2>'+(raw?.outerHTML||'<a href="'+buildDocHref(doc.id,"original",t.id)+'">전체 API 계약 원본 보기</a>');
+    }
+    return '<h2 id="'+esc(t.id)+'">'+esc(t.text)+'</h2>';
+  }).join("");
+  return '<div class="prose plain-prose readable-document">'+head+servers+body+'</div>';
 }
-
-function renderBeginnerPanel(doc,g,st) {return renderPlainBeginnerPanel(doc,g,st);}
+function renderBeginnerPanel(doc,g,st){
+  const stale=doc.stale?'<p class="callout warn">원본이 변경되어 설명을 다시 확인해야 합니다.</p>':"";
+  if(doc.originalRestricted){
+    const diagram=doc.id==="architecture"?'<div data-fixed-diagram="system"></div>':"";
+    return stale+'<div class="prose plain-prose readable-document"><p class="callout">팀 내부 정보가 포함된 문서입니다. 공개본에서는 공개 가능한 설명만 제공하며 전체 문서는 팀용 파일에서 확인할 수 있습니다.</p>'+diagram+(doc.guideSections||[]).map(t=>'<h'+t.level+' id="'+esc(t.id)+'">'+esc(t.text)+'</h'+t.level+'><p>'+linkGlossaryTerms(t.body)+'</p>').join("")+'</div>';
+  }
+  if(doc.apiLearning)return stale+renderReadableApi(doc);
+  return stale+(!doc.easyHtml?'<p class="callout">개정본이 없어 원문을 표시합니다.</p>':"")+renderReadableMarkdown(doc);
+}
 
 function renderAnnotatedBeginnerV2(doc,g,st) {
   if(!g)return renderLegacyGuide(doc,g,st);

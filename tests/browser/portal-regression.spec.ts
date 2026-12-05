@@ -96,3 +96,25 @@ test("housing guide shares desktop and mobile TOC, preserves interactive state",
  await page.getByRole("tab",{name:"원본 문서",exact:true}).click();
  await expect(page.getByRole("tab",{name:"원본 문서",exact:true})).toHaveAttribute("aria-selected","true");
 });
+
+test("readable documents retain source structure without lesson overlays",async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ const errors:string[]=[];
+ page.on("pageerror",e=>errors.push(e.message));
+ await page.goto("/my-cheongyak/#/docs/security");
+ await expect(page.locator(".readable-document")).toBeVisible();
+ await expect(page.locator(".reading-intro,.reading-extras,#toggle-read-btn")).toHaveCount(0);
+ const anchors=await page.locator(".doc-toc-list a").evaluateAll(xs=>xs.map(x=>x.getAttribute("data-toc-target")));
+ expect(anchors.length).toBeGreaterThan(2);
+ expect(await page.evaluate(ids=>ids.every(id=>!!document.getElementById(id!)),anchors)).toBeTruthy();
+ const tables=await page.locator(".readable-document table").count();
+ await page.locator("#tab-original").click();
+ expect(await page.locator(".doc-toc-list a").evaluateAll(xs=>xs.map(x=>x.getAttribute("data-toc-target")))).toEqual(anchors);
+ expect(await page.locator('[role="tabpanel"] table').count()).toBe(tables);
+ await page.goto("/my-cheongyak/#/docs/openapi-first");
+ await expect(page.locator(".readable-document .api-op")).toHaveCount(7);
+ await expect(page.locator(".readable-document").getByRole("heading",{name:"요청",exact:true})).toHaveCount(7);
+ await page.goto("/my-cheongyak/#/docs/architecture");
+ await expect(page.locator(".readable-document .callout").first()).toContainText("공개");
+ expect(errors).toEqual([]);
+});
