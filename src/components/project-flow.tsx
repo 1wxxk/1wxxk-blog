@@ -1,11 +1,5 @@
 "use client";
 import { useState } from "react";
-import { ReactFlow, Background, Controls, Handle, Position, MarkerType, useNodesState, type Node, type Edge, type NodeProps, type ReactFlowInstance } from "@xyflow/react";
-import { useTheme } from "./tab-theme";
-import "@xyflow/react/dist/style.css";
-
-type LessonData = { label: string; sub: string; detail: string };
-type LessonNode = Node<LessonData, "lesson">;
 type Entry = [string, number, number, string, string, string];
 type Diagram = { nodes: Entry[]; links: [string,string][] };
 const diagrams: Record<string,Diagram> = {
@@ -49,30 +43,24 @@ const diagrams: Record<string,Diagram> = {
     ],links:[["chat","ui"],["ui","rust"],["rust","policy"],["settings","policy"],["policy","toast"]]
   }
 };
-function BoxNode({data,selected}:NodeProps<LessonNode>){
-  return <div className={"project-flow-node"+(selected?" selected":"")}>
-    <Handle type="target" position={Position.Top} isConnectable={false}/>
-    <strong>{data.label}</strong><small>{data.sub}</small>
-    <Handle type="source" position={Position.Bottom} isConnectable={false}/>
-  </div>;
-}
-const nodeTypes={lesson:BoxNode};
+const rows:Record<string,{ids?:string[];label?:string;chain?:boolean}[]> = {
+ "my-cheongyak":[{ids:["client"]},{label:"요청 전달"},{ids:["api"]},{label:"담당 기능으로 전달"},{ids:["housing","guest","eligibility"]},{label:"공고 수집·저장 및 조회"},{ids:["source","db"]}],
+ nemo:[{ids:["client"]},{label:"요청 전달"},{ids:["api"]},{label:"데이터 접근과 외부 연동"},{ids:["jpa","s3","qr"]},{label:"JPA에서 데이터 저장·조회"},{ids:["db"]}],
+ aimong:[{ids:["client"]},{label:"학습 요청"},{ids:["api"]},{label:"학습 기능 및 연동"},{ids:["mission","firebase"]}],
+ replynoti:[{ids:["chat","ui","rust"],chain:true},{label:"설정과 상태를 비교"},{ids:["settings","policy"]},{label:"알림 조건 충족 시"},{ids:["toast"]}]
+};
 export default function ProjectFlow({slug}:{slug:string}){
-  const graph=diagrams[slug]||diagrams.nemo;
-  const initial=():LessonNode[]=>graph.nodes.map(([id,x,y,label,sub,detail])=>({id,type:"lesson",position:{x,y},data:{label,sub,detail}}));
-  const [nodes,setNodes,onNodesChange]=useNodesState(initial());
-  const [active,setActive]=useState(graph.nodes[0][0]);
-  const [instance,setInstance]=useState<ReactFlowInstance<LessonNode,Edge>|null>(null);
-  const {resolvedTheme}=useTheme();
-  const edges:Edge[]=graph.links.map(([source,target],i)=>({id:String(i),source,target,type:"smoothstep",markerEnd:{type:MarkerType.ArrowClosed},style:{stroke:"var(--muted)",strokeWidth:1.6},...(slug==="aimong"&&target==="firebase"?{style:{stroke:"var(--muted)",strokeDasharray:"5 5"}}:{})}));
-  const detail=graph.nodes.find(x=>x[0]===active)||graph.nodes[0];
-  return <figure className="project-flow" aria-label="인터랙티브 시스템 개념도">
-    <div className="project-flow-tools"><span className="small muted">노드를 누르면 역할을 확인할 수 있습니다.</span><button className="button" type="button" onClick={()=>{setNodes(initial());setActive(graph.nodes[0][0]);requestAnimationFrame(()=>instance?.fitView({padding:0.12,duration:200}));}}>처음 위치로</button></div>
-    <div className="project-flow-canvas">
-      <ReactFlow<LessonNode,Edge> nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onNodeClick={(_,n)=>setActive(n.id)} onInit={setInstance} fitView fitViewOptions={{padding:0.12}} nodesConnectable={false} edgesReconnectable={false} deleteKeyCode={null} zoomOnScroll={false} zoomOnPinch preventScrolling={false} minZoom={0.22} maxZoom={1.6} forceColorMode={resolvedTheme||"light"}>
-        <Background gap={20} size={1} color="var(--line)"/><Controls showInteractive={false}/>
-      </ReactFlow>
-    </div>
-    <figcaption aria-live="polite"><strong>{detail[3]}</strong><p>{detail[5]}</p><span className="small muted">제공된 프로젝트 설계 기반 개념도 · 실제 배포 구조와는 다를 수 있습니다.</span></figcaption>
-  </figure>;
+ const graph=diagrams[slug]||diagrams.nemo;
+ const [active,setActive]=useState(graph.nodes[0][0]);
+ const detail=graph.nodes.find(n=>n[0]===active)||graph.nodes[0];
+ const groups=rows[slug]||rows.nemo;
+ return <figure className="project-flow" aria-label="클릭해서 읽는 시스템 개념도">
+  <div className="fixed-diagram-body">
+   {groups.map((g,i)=>g.label?<div className="fixed-diagram-arrow" key={i}><span aria-hidden="true">↓</span><small>{g.label}</small></div>:
+    <div className={"fixed-diagram-row"+(g.chain?" chain":"")} key={i} data-count={g.ids!.length} style={{gridTemplateColumns:g.chain?undefined:"repeat("+g.ids!.length+",minmax(0,1fr))"}}>
+     {g.ids!.map((id,j)=>{const n=graph.nodes.find(n=>n[0]===id)!;return <div className="fixed-diagram-cell" key={id}>{g.chain&&j>0&&<span className="fixed-chain-arrow" aria-hidden="true">→</span>}<button type="button" className="fixed-diagram-node" data-fixed-node={id} aria-pressed={active===id} onClick={()=>setActive(id)}><strong>{n[3]}</strong><small>{n[4]}</small></button></div>})}
+    </div>)}
+  </div>
+  <figcaption aria-live="polite"><strong>{detail[3]}</strong><p>{detail[5]}</p><span className="small muted">상자를 누르면 자세한 설명이 나옵니다. · 설계 기반 개념도</span></figcaption>
+ </figure>;
 }
