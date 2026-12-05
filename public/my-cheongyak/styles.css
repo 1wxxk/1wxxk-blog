@@ -1114,3 +1114,10 @@ html[data-theme-transition="light"]::view-transition-new(root) {
 }
 
 .doc-mobile-toc a[aria-current="location"]{color:var(--accent);font-weight:650}
+/* Guide shares the document TOC, without the document-list sidebar. */
+.cg-reading-shell{max-width:1270px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) var(--toc-w);gap:32px;align-items:start}
+.cg-reading-shell .cg{width:100%;min-width:0;padding-inline:0}
+.cg-reading-shell .doc-toc{margin-top:40px}
+.cg-reading-shell .doc-mobile-toc{margin-top:24px}
+@media(max-width:1120px){.cg-reading-shell{display:block}.cg-reading-shell .cg{max-width:990px}}
+@media(max-width:650px){.cg-reading-shell{padding-inline:16px}}

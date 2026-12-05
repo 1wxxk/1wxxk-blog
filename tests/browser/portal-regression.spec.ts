@@ -63,3 +63,36 @@ test("portal TOC follows reading and works on mobile",async({page})=>{
  await page.locator("#toggle-sidebar-btn").click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
 });
+
+test("housing guide shares desktop and mobile TOC, preserves interactive state",async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto("/my-cheongyak/#/cheongyak");
+ const toc=page.locator(".doc-toc-list");
+ await expect(toc).toBeVisible();
+ await expect(toc.locator("a")).toHaveCount(10);
+ const target=toc.locator('[data-toc-target="cg-types"]');
+ await target.click();
+ await expect(target).toHaveAttribute("aria-current","location");
+ const rent=page.locator(".fixed-d3-tree [data-fixed-node=rent]");
+ await rent.click();
+ await expect(rent).toHaveAttribute("aria-pressed","true");
+ await toc.locator('[data-toc-target="cg-money"]').click();
+ await expect(toc.locator('[data-toc-target="cg-money"]')).toHaveAttribute("aria-current","location");
+ await expect(rent).toHaveAttribute("aria-pressed","true");
+ await page.waitForTimeout(250);
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+ await expect(toc.locator("a").first()).toHaveAttribute("aria-current","location");
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/my-cheongyak/#/cheongyak#cg-rules");
+ await expect(page.locator(".doc-mobile-toc")).toBeVisible();
+ await expect(page.locator(".doc-mobile-toc a")).toHaveCount(10);
+ await page.locator(".doc-mobile-toc summary").click();
+ const mobile=page.locator('.doc-mobile-toc [data-toc-target="cg-notice"]');
+ await mobile.click();
+ await expect(mobile).toHaveAttribute("aria-current","location");
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ await page.goto("/my-cheongyak/#/docs/security");
+ await expect(page.getByRole("tab",{name:"쉽게 읽기",exact:true})).toHaveAttribute("aria-selected","true");
+ await page.getByRole("tab",{name:"원본 문서",exact:true}).click();
+ await expect(page.getByRole("tab",{name:"원본 문서",exact:true})).toHaveAttribute("aria-selected","true");
+});

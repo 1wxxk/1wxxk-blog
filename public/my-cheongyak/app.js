@@ -1036,7 +1036,7 @@ function renderDocGraph(container) {
               <span class="muted" style="margin-left:8px;">${esc(selected.role)}</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <a class="btn sm primary" href="${buildDocHref(selected.id, "beginner")}">초보자 모드 열기</a>
+              <a class="btn sm primary" href="${buildDocHref(selected.id, "beginner")}">쉽게 읽기 열기</a>
               ${selected.section ? `<a class="btn sm" href="${buildDocHref(selected.id, "original", selected.section)}">원본 핵심 섹션 ${ICONS.arrowRight}</a>` : ""}
             </div>
           </div>
@@ -1844,7 +1844,7 @@ function renderHome() {
         <a class="entry-card" href="#/docs">
           <div class="entry-num"><span>02 · 통합 뷰어</span><span>${DATA.documents.length}건 수록</span></div>
           <h2>설계문서 찾아보기</h2>
-          <p>필수·업무별·심화·참고로 정리된 모든 설계문서를 초보자 모드와 원본 문서 모드로 번갈아 읽고 검색합니다.</p>
+          <p>필수·업무별·심화·참고로 정리된 모든 설계문서를 '쉽게 읽기'와 '원본 문서'에서 확인하고 검색합니다.</p>
           <span class="entry-cta">문서 목록 보기 ${ICONS.arrowRight}</span>
         </a>
 
@@ -1956,7 +1956,7 @@ function renderStart() {
             <span class="step-tag">STEP 4 · 전원 필수 문서 읽기 순서</span>
           </div>
           <p style="margin-top:4px;font-size:14px;" class="muted">
-            처음부터 끝까지 다 외울 필요는 없습니다. 아래 필수 문서를 초보자 모드로 먼저 훑고, 내 담당 기능으로 넘어가세요.
+            처음부터 끝까지 다 외울 필요는 없습니다. 아래 필수 문서를 '쉽게 읽기'로 먼저 훑고, 내 담당 기능으로 넘어가세요.
           </p>
           <div class="doc-table-list" style="margin-top:14px;">
             ${essential
@@ -2090,7 +2090,7 @@ function renderSidebar(currentDocId) {
 let disconnectDocToc = null;
 function connectDocToc(route) {
   const list = document.querySelector(".doc-toc-list");
-  const article = document.getElementById("original-prose") || document.querySelector('.doc-main .plain-prose');
+  const article = document.getElementById("original-prose") || document.querySelector('.doc-main .plain-prose') || document.querySelector('.cg');
   if (!list || !article) return;
   const links = Array.from(document.querySelectorAll("[data-toc-target]"));
   const targets = Array.from(list.querySelectorAll("[data-toc-target]")).flatMap(link => {
@@ -2246,11 +2246,11 @@ function renderDocDetail(docId, tab, anchor) {
           <div class="tablist" role="tablist" aria-label="문서 열람 모드">
             <button type="button" class="tab-btn" role="tab" id="tab-beginner"
               aria-selected="${!isOriginal}" data-switch-tab="beginner">
-              ${ICONS.book} 초보자 모드
+              ${ICONS.book} 쉽게 읽기
             </button>
             <button type="button" class="tab-btn" role="tab" id="tab-original"
               aria-selected="${isOriginal}" data-switch-tab="original">
-              ${ICONS.fileText} 원본 문서 모드
+              ${ICONS.fileText} 원본 문서
             </button>
           </div>
           <button type="button" class="btn sm ${isRead ? "primary" : ""}" id="toggle-read-btn" aria-pressed="${isRead}">
@@ -2600,7 +2600,7 @@ function renderAnnotatedBeginnerV2(doc,g,st) {
 
 function renderLegacyGuide(doc, g, st) {
   if (!g) {
-    return `<div class="callout"><p>이 문서의 초보자 가이드는 단계 3에서 확장됩니다. <a class="text-link" href="${buildDocHref(doc.id, "original")}">원본 문서 모드로 바로 보기 ${ICONS.arrowRight}</a></p></div>`;
+    return `<div class="callout"><p>이 문서의 초보자 가이드는 단계 3에서 확장됩니다. <a class="text-link" href="${buildDocHref(doc.id, "original")}">원본 문서로 바로 보기 ${ICONS.arrowRight}</a></p></div>`;
   }
 
   return `
@@ -2608,7 +2608,7 @@ function renderLegacyGuide(doc, g, st) {
       doc.stale
         ? `<div class="callout danger">
             <div class="callout-title">${ICONS.alert} 원본 문서가 변경되었습니다</div>
-            <p>이 초보자 설명은 이전 원본 해시(<code>${esc((g.pinnedSourceSha256 || "").slice(0, 8))}</code>) 기준으로 작성되었습니다. 최신 원본과 차이가 있을 수 있으니 <strong>원본 문서 모드</strong>를 반드시 대조하세요.</p>
+            <p>이 초보자 설명은 이전 원본 해시(<code>${esc((g.pinnedSourceSha256 || "").slice(0, 8))}</code>) 기준으로 작성되었습니다. 최신 원본과 차이가 있을 수 있으니 <strong>원본 문서</strong>를 반드시 대조하세요.</p>
           </div>`
         : ""
     }
@@ -2760,7 +2760,7 @@ function renderOriginalPanel(doc) {
         </p>
         <p style="margin-top:8px;">
           • 팀원은 <strong>팀용 오프라인 단일 HTML</strong>에서 전체 원문을 열람할 수 있습니다.<br/>
-          • 공개본에서는 <strong>초보자 모드</strong>의 정제된 설명과 시각화를 이용하세요.
+          • 공개본에서는 <strong>쉽게 읽기</strong>에 있는 정제된 설명과 시각화를 이용하세요.
         </p>
       </div>
     `;
@@ -3011,6 +3011,20 @@ function bindCheongyakGuide(){
   if(inputs.every(Boolean)){inputs.forEach(x=>x.addEventListener("input",funds));funds();}
 }
 
+function renderCheongyakGuide() {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = DATA.cheongyakGuideHtml || "";
+  const nav = tpl.content.querySelector(".cg-nav");
+  if (!nav) return tpl.innerHTML;
+  const links = Array.from(nav.querySelectorAll("a")).map((link,index) => {
+    const href = link.getAttribute("href");
+    const id = parseRoute(href).anchor;
+    return '<a href="'+esc(href)+'" data-toc-target="'+esc(id)+'"'+(index===0?' aria-current="location"':'')+'>'+esc(link.textContent)+'</a>';
+  }).join("");
+  nav.outerHTML = '<details class="doc-mobile-toc"><summary>목차</summary><nav aria-label="입문서 목차">'+links+'</nav></details>';
+  return '<div class="cg-reading-shell">'+tpl.innerHTML+'<aside class="doc-toc" aria-label="입문서 목차"><p>ON THIS PAGE</p><nav class="doc-toc-list" aria-label="입문서 목차">'+links+'</nav></aside></div>';
+}
+
 function render() {
   disconnectDocToc?.(); disconnectDocToc=null;
   closePopover();
@@ -3025,7 +3039,7 @@ function render() {
   if (route.parts.length === 0) {
     mainHtml = renderHome();
   } else if (route.parts[0] === "cheongyak") {
-    mainHtml = DATA.cheongyakGuideHtml || "";
+    mainHtml = renderCheongyakGuide();
   } else if (route.parts[0] === "start") {
     mainHtml = renderStart();
   } else if (route.parts[0] === "docs" && route.parts.length === 1) {
@@ -3068,7 +3082,8 @@ function render() {
     requestAnimationFrame(() => {
       const target = document.getElementById(route.anchor);
       if (target) {
-        target.scrollIntoView({ behavior: "auto", block: "start" });
+        if (route.parts[0] === "cheongyak") window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-96,behavior:"instant"});
+        else target.scrollIntoView({ behavior: "auto", block: "start" });
         target.classList.add("heading-flash");
         setTimeout(() => target.classList.remove("heading-flash"), 2000);
       }
