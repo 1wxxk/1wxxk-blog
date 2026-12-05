@@ -1372,7 +1372,7 @@ function fixedMount(container,kind){
  const detail=document.createElement("div");detail.className="fixed-diagram-detail";detail.setAttribute("aria-live","polite");
  const title=document.createElement("strong"),paragraph=document.createElement("p");detail.append(title,paragraph);
  const buttons=new Map();
- function select(id){const n=graph.nodes.find(x=>x[0]===id);if(!n)return;for(const [key,btn] of buttons)btn.setAttribute("aria-pressed",String(key===id));title.textContent=n[3];paragraph.textContent=n[5];}
+ function select(id){const n=graph.nodes.find(x=>x[0]===id);if(!n)return;const related=new Set(graph.edges.filter(e=>e[0]===id||e[1]===id).flatMap(e=>e.slice(0,2)).filter(x=>x!==id));for(const [key,btn] of buttons){btn.setAttribute("aria-pressed",String(key===id));btn.classList.toggle("is-related",related.has(key));}body.querySelectorAll("path[data-from]").forEach(p=>p.classList.toggle("is-active",p.dataset.from===id||p.dataset.to===id));title.textContent=n[3];paragraph.textContent=n[5];}
  function button(id){const n=graph.nodes.find(x=>x[0]===id);const btn=document.createElement("button");btn.type="button";btn.className="fixed-diagram-node";btn.dataset.fixedNode=id;btn.setAttribute("aria-pressed","false");const t=document.createElement("strong");t.textContent=n[3];const sub=document.createElement("small");sub.textContent=n[4];btn.append(t,sub);btn.addEventListener("click",()=>select(id));buttons.set(id,btn);return btn;}
  function row(ids,chain=false){const div=document.createElement("div");div.className="fixed-diagram-row"+(chain?" chain":"");div.dataset.count=ids.length;div.style.setProperty("--count",ids.length);ids.forEach((id,i)=>{if(i&&chain){const a=document.createElement("span");a.className="fixed-chain-arrow";a.setAttribute("aria-hidden","true");a.textContent="→";div.append(a);}div.append(button(id));});return div;}
  function arrow(label){const div=document.createElement("div");div.className="fixed-diagram-arrow";const line=document.createElement("span");line.setAttribute("aria-hidden","true");line.textContent="↓";const text=document.createElement("small");text.textContent=label;div.append(line,text);return div;}
@@ -1392,16 +1392,150 @@ const d3TreePlan = (function(){
    window.d3.tree().nodeSize([1,1]).separation(()=>1)(root);
    const nodes=root.descendants(),lo=Math.min(...nodes.map(n=>n.x)),hi=Math.max(...nodes.map(n=>n.x));
    const x=n=>1000*(1/6+(n.x-lo)/(hi-lo)*2/3);
-   return {nodes:nodes.map(n=>({id:n.data.id,x:x(n),y:n.depth*104})),links:root.links().map(l=>({x1:x(l.source),y1:l.source.depth*104+76,x2:x(l.target),y2:l.target.depth*104}))};
+   return {nodes:nodes.map(n=>({id:n.data.id,x:x(n),y:n.depth*104})),links:root.links().map(l=>({from:l.source.data.id,to:l.target.data.id,x1:x(l.source),y1:l.source.depth*104+76,x2:x(l.target),y2:l.target.depth*104}))};
  };
 })();
 function mountD3Housing(body,button){
  const plan=d3TreePlan(),canvas=document.createElement("div");canvas.className="fixed-d3-tree";
  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 1000 284");svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("aria-hidden","true");
- for(const l of plan.links){const p=document.createElementNS(ns,"path");const y=(l.y1+l.y2)/2;p.setAttribute("d","M"+l.x1+" "+l.y1+" V"+y+" H"+l.x2+" V"+l.y2);p.setAttribute("vector-effect","non-scaling-stroke");svg.append(p);}
+ for(const l of plan.links){const p=document.createElementNS(ns,"path");const y=(l.y1+l.y2)/2;p.setAttribute("d","M"+l.x1+" "+l.y1+" V"+y+" H"+l.x2+" V"+l.y2);p.setAttribute("vector-effect","non-scaling-stroke");p.dataset.from=l.from;p.dataset.to=l.to;svg.append(p);}
  canvas.append(svg);
  for(const n of plan.nodes){const btn=button(n.id);btn.style.left=(n.x/10)+"%";btn.style.top=n.y+"px";canvas.append(btn);}
  body.append(canvas);
+}
+
+
+// --- diagram-interactions.js ---
+function diagramElement(tag,className,text){
+ const el=document.createElement(tag);
+ if(className)el.className=className;
+ if(text!==undefined)el.textContent=text;
+ return el;
+}
+const DIAGRAM_DOC_LINKS={
+ "31c05d45719aca6e":{P:"service-plan",R:"mvp-spec",Rule:"eligibility-rules",API:"openapi-first",ERD:"erd-schema",SEC:"security",ARC:"architecture"},
+ "b790d3178e49e33d":{API:"openapi-first",Member:"security",Housing:"erd-schema",Eligibility:"eligibility-rules",Finance:"mvp-spec",Geo:"data-api-research",Match:"mvp-spec",Interest:"service-plan",Notify:"service-plan",Collector:"data-api-research",Repo:"erd-schema",DB:"erd-schema",Public:"data-api-research",Maps:"data-api-research"}
+};
+function mountDiagramInteraction(host,info,scroll,initial=null,onSelect=()=>{}){
+ const panel=diagramElement("div","diagram-inspector");
+ const toolbar=diagramElement("div","diagram-inspector-toolbar");
+ const select=diagramElement("select","diagram-select");
+ select.setAttribute("aria-label","다이어그램 구성 요소 선택");
+ const reset=diagramElement("option","","전체 보기");reset.value="";select.append(reset);
+ for(const node of info.nodes){const o=diagramElement("option","",node.label);o.value=node.id;select.append(o);}
+ toolbar.append(select);
+ const previous=diagramElement("button","btn sm","이전"),next=diagramElement("button","btn sm","다음");
+ previous.type=next.type="button";
+ const sequence=info.nodes.filter(n=>n.kind==="message");
+ if(sequence.length){previous.setAttribute("aria-label","이전 동작");next.setAttribute("aria-label","다음 동작");toolbar.append(previous,next);}
+ const detail=diagramElement("div","diagram-inspector-detail");
+ detail.setAttribute("aria-live","polite");panel.append(toolbar,detail);
+ scroll.before(panel);
+ const layers=[];
+ const ns="http://www.w3.org/2000/svg";
+ for(const mode of ["light","dark"]){
+  const img=scroll.querySelector("img.diagram-"+mode);
+  if(!img)continue;
+  const variant=info.variants[mode],stage=diagramElement("div","diagram-stage diagram-stage-"+mode);
+  stage.style.setProperty("--diagram-width",img.getAttribute("width")+"px");
+  img.replaceWith(stage);stage.append(img);
+  const overlay=document.createElementNS(ns,"svg");
+  overlay.setAttribute("viewBox","0 0 1000 1000");overlay.setAttribute("preserveAspectRatio","none");overlay.setAttribute("aria-hidden","true");overlay.classList.add("diagram-edge-overlay");stage.append(overlay);
+  const paths=variant.edges.map(edge=>{
+   const line=document.createElementNS(ns,"polyline");line.setAttribute("points",edge.points.map(p=>p.join(",")).join(" "));line.setAttribute("vector-effect","non-scaling-stroke");overlay.append(line);return {edge,line};
+  });
+  const buttons=[];
+  for(const rect of variant.rects){
+   const n=info.nodes.find(x=>x.id===rect.id);if(!n)continue;
+   const button=diagramElement("button","diagram-hit");
+   button.type="button";button.dataset.diagramNode=rect.id;button.title=n.label;button.setAttribute("aria-label",n.label+" 설명");
+   const [x,y,w,h]=rect.box;Object.assign(button.style,{left:x/10+"%",top:y/10+"%",width:w/10+"%",height:h/10+"%"});
+   button.addEventListener("click",()=>show(rect.id));stage.append(button);buttons.push(button);
+  }
+  layers.push({paths,buttons});
+ }
+ let current=null;
+ function show(id){
+  const node=info.nodes.find(x=>x.id===id);current=node?.id||null;
+  select.value=current||"";
+  const related=new Set(),connections=info.variants.light.edges.filter(e=>e.from===current||e.to===current||e.step===current);
+  if(current)for(const edge of connections){if(edge.from!==current)related.add(edge.from);if(edge.to!==current)related.add(edge.to);}
+  for(const layer of layers){
+   for(const {edge,line} of layer.paths)line.classList.toggle("is-active",!!current&&(edge.from===current||edge.to===current||edge.step===current));
+   for(const btn of layer.buttons){const chosen=btn.dataset.diagramNode===current;btn.setAttribute("aria-pressed",String(chosen));btn.classList.toggle("is-related",!chosen&&related.has(btn.dataset.diagramNode));}
+  }
+  detail.replaceChildren();
+  if(!node){detail.append(diagramElement("p","muted","그림 속 요소를 선택하면 역할과 연결 관계를 확인할 수 있습니다."));}
+  else{
+   detail.append(diagramElement("strong","diagram-detail-title",node.label),diagramElement("p","",node.description));
+   const peers=info.nodes.filter(n=>related.has(n.id));
+   if(peers.length){const row=diagramElement("div","diagram-peer-list");row.append(diagramElement("span","muted","연결 요소:"));for(const peer of peers){const b=diagramElement("button","diagram-peer",peer.label);b.type="button";b.addEventListener("click",()=>show(peer.id));row.append(b);}detail.append(row);}
+   const doc=DIAGRAM_DOC_LINKS[host.dataset.diagramId]?.[current];
+   if(doc&&DATA.documents.some(d=>d.id===doc)){const a=diagramElement("a","diagram-doc-link","관련 문서: "+DATA.documents.find(d=>d.id===doc).shortTitle);a.href="#/docs/"+doc;a.addEventListener("click",()=>{if(host instanceof HTMLDialogElement)host.close();});detail.append(a);}
+  }
+  const idx=sequence.findIndex(n=>n.id===current);
+  previous.disabled=idx<=0;next.disabled=idx===sequence.length-1;
+  onSelect(current);
+ }
+ select.addEventListener("change",()=>show(select.value));
+ previous.addEventListener("click",()=>{const idx=sequence.findIndex(n=>n.id===current);if(idx>0)show(sequence[idx-1].id);});
+ next.addEventListener("click",()=>{const idx=sequence.findIndex(n=>n.id===current);if(idx<sequence.length-1)show(sequence[idx+1].id);});
+ show(initial);
+ return {select:show,current:()=>current};
+}
+function bindSourceDiagrams(root){
+ root.querySelectorAll(".source-diagram").forEach(figure=>{
+  const caption=figure.querySelector("figcaption"),scroll=figure.querySelector(".diagram-scroll"),info=DATA.diagramInteractions?.[figure.dataset.diagramId];
+  if(!caption||!scroll||!info)return;
+  const source=scroll.cloneNode(true);
+  const controls=mountDiagramInteraction(figure,info,scroll);
+  const actions=diagramElement("span","diagram-caption-actions");
+  const btn=diagramElement("button","btn sm ghost diagram-enlarge","크게 보기");btn.type="button";actions.append(btn);caption.append(actions);
+  if(figure.dataset.diagramId==="b790d3178e49e33d"&&figure.closest(".readable-document")){
+   const toggle=diagramElement("button","btn sm ghost","상세 구조 접기");toggle.type="button";toggle.setAttribute("aria-expanded","true");
+   actions.prepend(toggle);
+   toggle.addEventListener("click",()=>{
+    const expanded=toggle.getAttribute("aria-expanded")==="true";
+    toggle.setAttribute("aria-expanded",String(!expanded));toggle.textContent=expanded?"상세 구조 펼치기":"상세 구조 접기";
+    scroll.hidden=expanded;figure.querySelector(".diagram-inspector").hidden=expanded;btn.hidden=expanded;
+   });
+  }
+  btn.addEventListener("click",()=>{
+   const dlg=diagramElement("dialog","diagram-dialog");dlg.dataset.diagramId=figure.dataset.diagramId;dlg.setAttribute("aria-label",info.title);
+   const header=diagramElement("div","diagram-dialog-header"),close=diagramElement("button","btn sm","닫기");close.type="button";header.append(diagramElement("strong","",info.title),close);
+   const body=source.cloneNode(true);dlg.append(header,body);document.body.append(dlg);
+   mountDiagramInteraction(dlg,info,body,controls.current(),id=>controls.select(id));
+   close.addEventListener("click",()=>dlg.close());
+   dlg.addEventListener("close",()=>{dlg.remove();btn.focus({preventScroll:true});},{once:true});
+   dlg.showModal();close.focus();
+  });
+ });
+}
+const API_FIRST_STEPS={
+ "op-listAnnouncements":[["요청","지역·페이지 등 검색 조건을 보냅니다."],["입력 확인","허용 지역과 페이지 범위, 정렬 조건을 검사합니다."],["저장소 조회","공고 목록 조건으로 검색하고 최신순과 ID 기준을 적용합니다."],["응답","200으로 목록을 반환합니다. 잘못된 조건은 400입니다."]],
+ "op-getAnnouncement":[["요청","주소 경로의 announcementId로 공고 하나를 요청합니다."],["입력 확인","양수 ID 범위와 형식을 확인합니다. 잘못된 ID는 400입니다."],["저장소 조회","같은 공고의 단지·주택형·공급·일정을 한 버전의 정보로 가져옵니다."],["응답","200으로 상세 정보를 반환하거나, 존재하지 않으면 404입니다."]],
+ "op-createGuestDraft":[["요청","최초 답변을 JSON으로 전송합니다. 로그인 JWT는 필요하지 않습니다."],["입력·출처 확인","허용된 질문, 날짜 등 형식과 Origin을 확인합니다."],["임시 저장","안전한 토큰을 발급하고 해시와 답변, 최초 저장 기준 만료 시각을 저장합니다."],["응답","201과 쿠키를 발급합니다. 중복 저장 등 오류 조건은 계약을 따릅니다."]],
+ "op-getGuestDraft":[["요청","같은 브라우저에서 쿠키를 보내 답변을 복원합니다."],["쿠키 확인","유효한 토큰의 해시와 만료 시각을 확인합니다."],["조회","해당 임시 답변만 가져오며 보관 기간은 늘리지 않습니다."],["응답","유효하면 200, 없거나 만료됐다면 404입니다."]],
+ "op-replaceGuestDraft":[["요청","쿠키와 전체 교체할 답변을 보냅니다."],["검사","Origin, 입력 계약, 쿠키와 만료 시각을 검사합니다."],["갱신","허용된 답변을 전체 교체합니다. 누락과 null을 구분하며 만료 시각을 유지합니다."],["응답","200 또는 검증·만료 등 계약에 정의된 오류를 반환합니다."]],
+ "op-deleteGuestDraft":[["요청","임시 답변 삭제 요청을 전송합니다."],["출처 확인","변경 요청이 허용된 Origin에서 왔는지 확인합니다."],["삭제","유효한 쿠키에 대응하는 행을 삭제하고 쿠키 만료를 지시합니다."],["응답","쿠키 누락·만료 상황도 204입니다. Origin 거절이나 요청 제한은 별도 오류입니다."]],
+ "op-analyzeGuestEligibility":[["요청","공고·공급 ID, 선택 주택형 정보와 비회원 쿠키를 전송합니다."],["임시 답변 확인","먼저 쿠키의 소유와 만료를 확인하고 최신 답변을 읽습니다."],["공고·규칙 확인","공고·공급·주택형 관계와 버전, 법령 및 공고별 근거를 대조합니다."],["응답","검증된 조건 결과·이유·접수 후보를 반환합니다. 첫 통합 종합 상태는 NEEDS_REVIEW입니다."]]
+};
+function renderApiFlow(doc,t,op){
+ if(doc.id!=="openapi-first"||!API_FIRST_STEPS[t.id])return "";
+ const steps=API_FIRST_STEPS[t.id];
+ return '<section class="api-flow" aria-label="요청 처리 흐름" data-api-flow="'+esc(t.id)+'"><h4>요청 처리 흐름</h4><div class="api-flow-steps">'+steps.map((step,i)=>'<button type="button" class="api-flow-step" data-step="'+i+'" aria-pressed="'+(i===0)+'"><span>'+String(i+1)+'</span>'+esc(step[0])+'</button>').join("")+'</div><p class="api-flow-detail" aria-live="polite">'+esc(steps[0][1])+'</p><div class="api-flow-actions"><button type="button" class="btn sm" data-prev disabled>이전</button><button type="button" class="btn sm" data-next>다음</button></div></section>';
+}
+function bindApiFlows(root){
+ root.querySelectorAll("[data-api-flow]").forEach(el=>{
+  const steps=API_FIRST_STEPS[el.dataset.apiFlow];if(!steps)return;
+  const buttons=[...el.querySelectorAll("[data-step]")],prev=el.querySelector("[data-prev]"),next=el.querySelector("[data-next]");
+  let active=0;
+  function show(i){active=Math.max(0,Math.min(steps.length-1,i));buttons.forEach((btn,j)=>btn.setAttribute("aria-pressed",String(j===active)));el.querySelector(".api-flow-detail").textContent=steps[active][1];prev.disabled=active===0;next.disabled=active===steps.length-1;}
+  buttons.forEach((btn,i)=>btn.addEventListener("click",()=>show(i)));prev.addEventListener("click",()=>show(active-1));next.addEventListener("click",()=>show(active+1));show(0);
+ });
+}
+function renderErdDataExample(){
+ return '<section class="erd-data-example"><h4>공고·단지·주택형이 연결되는 예</h4><p class="muted">가상 데이터 · 실제 저장 항목의 일부만 표시</p><div class="erd-example-grid"><div><strong>ANNOUNCEMENT · 공고</strong><dl><dt>id</dt><dd>101</dd><dt>title</dt><dd>한빛아파트 (가상)</dd></dl></div><div><strong>NOTICE_COMPLEX · 단지</strong><dl><dt>id</dt><dd>201</dd><dt>announcement_id</dt><dd class="erd-ref">101</dd></dl></div><div><strong>HOUSING_MODEL · 주택형</strong><dl><dt>id</dt><dd>301 / 302</dd><dt>announcement_id</dt><dd class="erd-ref">101</dd><dt>notice_complex_id</dt><dd>201</dd><dt>exclusive_area_m2</dt><dd>59 / 84</dd></dl></div><div><strong>ANNOUNCEMENT_SUPPLY · 공급</strong><dl><dt>id</dt><dd>401</dd><dt>announcement_id</dt><dd class="erd-ref">101</dd><dt>type</dt><dd>GENERAL</dd></dl></div><div><strong>HOUSING_MODEL_SUPPLY · 물량</strong><dl><dt>announcement_id</dt><dd class="erd-ref">101</dd><dt>housing_model_id</dt><dd>301</dd><dt>supply_id</dt><dd>401</dd><dt>household_count</dt><dd>30</dd><dt>status</dt><dd>CONFIRMED</dd></dl></div></div><p>공고 ID 101로 단지·주택형·공급을 확인합니다. 연결 테이블은 주택형 301과 공급 401의 물량 30을 기록합니다. 같은 공고에 속하는 조합인지도 복합 FK로 검사합니다.</p></section>';
 }
 
 
@@ -2543,35 +2677,6 @@ function readableGlossary(container) {
     if(changed)node.replaceWith(frag);
   }
 }
-function bindSourceDiagrams(root) {
-  root.querySelectorAll(".source-diagram").forEach(figure=>{
-    const caption=figure.querySelector("figcaption");
-    if(!caption)return;
-    const btn=document.createElement("button");
-    btn.type="button";btn.className="btn sm ghost diagram-enlarge";
-    btn.textContent="크게 보기";
-    caption.append(btn);
-    btn.addEventListener("click",()=>{
-      const dlg=document.createElement("dialog");
-      dlg.className="diagram-dialog";
-      dlg.setAttribute("aria-label",figure.querySelector("img")?.alt||"다이어그램");
-      const header=document.createElement("div");
-      header.className="diagram-dialog-header";
-      const title=document.createElement("strong");
-      title.textContent=figure.querySelector("img")?.alt||"다이어그램";
-      const close=document.createElement("button");
-      close.type="button";close.className="btn sm";close.textContent="닫기";
-      header.append(title,close);
-      const body=figure.querySelector(".diagram-scroll").cloneNode(true);
-      dlg.append(header,body);
-      document.body.append(dlg);
-      close.addEventListener("click",()=>dlg.close());
-      dlg.addEventListener("close",()=>{dlg.remove();btn.focus({preventScroll:true});},{once:true});
-      dlg.showModal();
-      close.focus();
-    });
-  });
-}
 function renderReadableMarkdown(doc) {
   const tpl=document.createElement("template");
   tpl.innerHTML=doc.easyHtml||doc.originalHtml||"";
@@ -2593,6 +2698,7 @@ function renderReadableMarkdown(doc) {
     const el=document.createElement("div");el.dataset.fixedDiagram=diagram;
     tpl.content.prepend(el);
   }
+  if(doc.id==='erd-schema'){const first=tpl.content.querySelector('.source-diagram');if(first)first.insertAdjacentHTML('afterend',renderErdDataExample());}
   readableGlossary(tpl.content);
   return '<div class="prose plain-prose readable-document">'+tpl.innerHTML+'</div>';
 }
@@ -2602,7 +2708,7 @@ function renderReadableApi(doc){
   const servers=api.servers?.length?'<p><strong>기본 요청 주소:</strong> '+api.servers.map(v=>'<code>'+esc(v)+'</code>').join(', ')+'</p>':'';
   const body=(doc.toc||[]).map(t=>{
     const op=api.ops?.[t.id];
-    if(op)return '<section class="api-op" id="'+esc(t.id)+'"><h3>'+esc(op.summary||t.text)+'</h3>'+renderPlainApi(op)+'</section>';
+    if(op)return '<section class="api-op" id="'+esc(t.id)+'"><h3>'+esc(op.summary||t.text)+'</h3>'+renderApiFlow(doc,t,op)+renderPlainApi(op)+'</section>';
     if(t.id==="openapi-schemas")return '<h2 id="'+esc(t.id)+'">'+esc(easyHeading(doc,t))+'</h2>'+renderPlainSchemas(api.schemas);
     if(t.id==="raw-openapi-yaml"){
       const tpl=document.createElement("template");tpl.innerHTML=doc.originalHtml||"";
@@ -3116,6 +3222,7 @@ function render() {
   if(route.parts[0]==="cheongyak") bindCheongyakGuide();
   app.querySelectorAll("[data-fixed-diagram]").forEach(el=>fixedMount(el,el.dataset.fixedDiagram));
   bindSourceDiagrams(app);
+  bindApiFlows(app);
 
   // Scroll to deep-link anchor if present
   if (route.anchor) {

@@ -152,3 +152,45 @@ test("all document diagrams render in both modes and enlarge without dragging",a
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  expect(errors).toEqual([]);
 });
+
+
+test("diagram explanations, real connections and API flows remain interactive",async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto("/my-cheongyak/#/docs/architecture");
+ const fig=page.locator('.source-diagram[data-diagram-id="b790d3178e49e33d"]');
+ await expect(fig.locator(".diagram-select option")).toHaveCount(16);
+ await fig.locator(".diagram-select").selectOption("Housing");
+ await expect(fig.locator(".diagram-inspector-detail")).toContainText("공고, 단지, 주택형");
+ await expect(fig.locator('.diagram-hit[data-diagram-node="Housing"]:visible')).toHaveAttribute("aria-pressed","true");
+ expect(await fig.locator(".diagram-stage:visible polyline.is-active").count()).toBeGreaterThan(0);
+ const selected=fig.locator('.diagram-hit[data-diagram-node="Housing"]:visible');
+ const bounds=await selected.boundingBox();
+ await fig.locator(".diagram-select").selectOption("DB");
+ expect(await selected.boundingBox()).toEqual(bounds);
+ await fig.getByRole("button",{name:"상세 구조 접기"}).click();
+ await expect(fig.locator(".diagram-scroll")).toBeHidden();
+ await fig.getByRole("button",{name:"상세 구조 펼치기"}).click();
+ await expect(fig.locator(".diagram-scroll")).toBeVisible();
+ await fig.getByRole("button",{name:"크게 보기"}).click();
+ await page.locator(".diagram-dialog .diagram-select").selectOption("Eligibility");
+ await page.keyboard.press("Escape");
+ await expect(fig.locator(".diagram-select")).toHaveValue("Eligibility");
+ await page.locator("#tab-original").click();
+ await expect(fig.locator(".diagram-select option")).toHaveCount(16);
+ const seq=page.locator('.source-diagram[data-diagram-id="a94292d529a5f7d8"]');
+ await seq.getByRole("button",{name:"다음 동작"}).click();
+ await expect(seq.locator(".diagram-select")).toHaveValue("i0");
+ await page.goto("/my-cheongyak/#/docs/openapi-first");
+ await expect(page.locator("[data-api-flow]")).toHaveCount(7);
+ const api=page.locator('[data-api-flow="op-getAnnouncement"]');
+ await api.locator("[data-next]").click();
+ await expect(api.locator('[aria-pressed="true"]')).toHaveAttribute("data-step","1");
+ await page.goto("/my-cheongyak/#/docs/erd-schema");
+ await expect(page.locator(".erd-data-example")).toContainText("notice_complex_id");
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/my-cheongyak/#/docs/security");
+ const security=page.locator(".source-diagram").first();
+ await security.locator(".diagram-select").selectOption("F");
+ await expect(security.locator(".diagram-inspector-detail")).toContainText("최초 저장 기준 7일");
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+});
