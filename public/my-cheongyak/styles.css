@@ -1121,3 +1121,27 @@ html[data-theme-transition="light"]::view-transition-new(root) {
 .cg-reading-shell .doc-mobile-toc{margin-top:24px}
 @media(max-width:1120px){.cg-reading-shell{display:block}.cg-reading-shell .cg{max-width:990px}}
 @media(max-width:650px){.cg-reading-shell{padding-inline:16px}}
+/* Fixed, pre-rendered diagrams. Scroll within the figure only if its text needs room. */
+.source-diagram{margin:20px 0 28px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:14px}
+.source-diagram figcaption{font-size:13px;font-weight:650;color:var(--ink);margin-bottom:10px}
+.source-diagram .diagram-scroll{overflow-x:auto;overscroll-behavior-x:contain;min-width:0;max-width:100%;padding:8px 0}
+.source-diagram img{display:block;height:auto;max-width:none;margin:0 auto;border:0;background:transparent}
+.source-diagram .diagram-dark{display:none}
+html.dark .source-diagram .diagram-light{display:none}
+html.dark .source-diagram .diagram-dark{display:block}
+.source-diagram .diagram-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:650px){.source-diagram{padding:10px}}
+
+/* The diagram preview fits the column. Open a fixed full-size view only on demand. */
+.source-diagram figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.source-diagram img{max-width:100%!important}
+.source-diagram .diagram-scroll{padding:8px 0;overflow:visible}
+.diagram-enlarge{white-space:nowrap;font-weight:500}
+.diagram-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(96vw,1600px);max-width:96vw;max-height:94dvh;overflow:hidden;padding:0;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--surface)}
+.diagram-dialog::backdrop{background:rgba(0,0,0,.65)}
+.diagram-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.diagram-dialog .diagram-scroll{overflow:auto;max-height:calc(94dvh - 65px);padding:16px;box-sizing:border-box}
+.diagram-dialog img{display:block;height:auto;max-width:none;margin:0 auto}
+.diagram-dialog .diagram-dark{display:none}
+html.dark .diagram-dialog .diagram-light{display:none}
+html.dark .diagram-dialog .diagram-dark{display:block}

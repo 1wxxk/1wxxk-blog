@@ -2543,6 +2543,35 @@ function readableGlossary(container) {
     if(changed)node.replaceWith(frag);
   }
 }
+function bindSourceDiagrams(root) {
+  root.querySelectorAll(".source-diagram").forEach(figure=>{
+    const caption=figure.querySelector("figcaption");
+    if(!caption)return;
+    const btn=document.createElement("button");
+    btn.type="button";btn.className="btn sm ghost diagram-enlarge";
+    btn.textContent="크게 보기";
+    caption.append(btn);
+    btn.addEventListener("click",()=>{
+      const dlg=document.createElement("dialog");
+      dlg.className="diagram-dialog";
+      dlg.setAttribute("aria-label",figure.querySelector("img")?.alt||"다이어그램");
+      const header=document.createElement("div");
+      header.className="diagram-dialog-header";
+      const title=document.createElement("strong");
+      title.textContent=figure.querySelector("img")?.alt||"다이어그램";
+      const close=document.createElement("button");
+      close.type="button";close.className="btn sm";close.textContent="닫기";
+      header.append(title,close);
+      const body=figure.querySelector(".diagram-scroll").cloneNode(true);
+      dlg.append(header,body);
+      document.body.append(dlg);
+      close.addEventListener("click",()=>dlg.close());
+      dlg.addEventListener("close",()=>{dlg.remove();btn.focus({preventScroll:true});},{once:true});
+      dlg.showModal();
+      close.focus();
+    });
+  });
+}
 function renderReadableMarkdown(doc) {
   const tpl=document.createElement("template");
   tpl.innerHTML=doc.easyHtml||doc.originalHtml||"";
@@ -2553,11 +2582,9 @@ function renderReadableMarkdown(doc) {
   });
   tpl.content.querySelectorAll(".code-block").forEach(block=>{
     if(block.closest(".easy-reference"))return;
-    const parent=block.parentElement;
-    const diagram=parent?.classList.contains("callout")&&parent.textContent.includes("Mermaid");
-    const item=diagram?parent:block;
+    const item=block;
     const d=document.createElement("details");d.className="fold easy-reference";
-    const summary=document.createElement("summary");summary.textContent=diagram?"원본 다이어그램 정의":"원본 코드 보기";
+    const summary=document.createElement("summary");summary.textContent="원본 코드 보기";
     item.replaceWith(d);d.append(summary,item);
   });
   const diagrams={architecture:"system","erd-schema":"supply","eligibility-rules":"eligibility"};
@@ -3088,6 +3115,7 @@ function render() {
   disconnectDocToc=connectDocToc(route);
   if(route.parts[0]==="cheongyak") bindCheongyakGuide();
   app.querySelectorAll("[data-fixed-diagram]").forEach(el=>fixedMount(el,el.dataset.fixedDiagram));
+  bindSourceDiagrams(app);
 
   // Scroll to deep-link anchor if present
   if (route.anchor) {

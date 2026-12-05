@@ -128,3 +128,27 @@ test("readable documents retain source structure without lesson overlays",async(
  }
  expect(errors).toEqual([]);
 });
+
+test("all document diagrams render in both modes and enlarge without dragging",async({page})=>{
+ const expected:Record<string,number>={"architecture":8,"erd-schema":3,"eligibility-rules":5,"security":3,"mvp-spec":2,"service-plan":2,"team-prep":3,"data-api-research":3,"deliverables-readme":1};
+ const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
+ for(const mode of ["beginner","original"]){
+  for(const [id,count] of Object.entries(expected)){
+   await page.goto("/my-cheongyak/#/docs/"+id+(mode==="original"?"?tab=original":""));
+   await expect(page.locator(".source-diagram")).toHaveCount(count);
+   await expect(page.locator(".code-block").filter({hasText:"원본 Mermaid 소스"})).toHaveCount(0);
+   expect(await page.locator(".source-diagram img").evaluateAll(xs=>xs.every(el=>(el as HTMLImageElement).complete&&(el as HTMLImageElement).naturalWidth>0))).toBeTruthy();
+  }
+ }
+ await page.goto("/my-cheongyak/#/docs/architecture");
+ await page.setViewportSize({width:390,height:844});
+ const first=page.locator(".source-diagram").first();
+ await expect(first).toBeVisible();
+ expect(await first.evaluate(el=>el.querySelector("img")!.getBoundingClientRect().width<=el.clientWidth)).toBeTruthy();
+ await first.getByRole("button",{name:"크게 보기"}).click();
+ await expect(page.locator(".diagram-dialog")).toBeVisible();
+ await page.keyboard.press("Escape");
+ await expect(page.locator(".diagram-dialog")).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ expect(errors).toEqual([]);
+});
