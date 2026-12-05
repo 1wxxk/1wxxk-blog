@@ -115,6 +115,16 @@ test("readable documents retain source structure without lesson overlays",async(
  await expect(page.locator(".readable-document .api-op")).toHaveCount(7);
  await expect(page.locator(".readable-document").getByRole("heading",{name:"요청",exact:true})).toHaveCount(7);
  await page.goto("/my-cheongyak/#/docs/architecture");
- await expect(page.locator(".readable-document .callout").first()).toContainText("공개");
+ await expect(page.locator(".readable-document")).toBeVisible();
+ for(const id of ["service-plan","architecture","team-guide","team-prep","data-api-research"]){
+  await page.goto("/my-cheongyak/#/docs/"+id);
+  await expect(page.locator(".readable-document")).toBeVisible();
+  const anchors=await page.locator(".doc-toc-list a").evaluateAll(xs=>xs.map(x=>x.getAttribute("data-toc-target")));
+  expect(anchors.length).toBeGreaterThan(0);
+  await page.locator("#tab-original").click();
+  await expect(page.locator("#tab-original")).toHaveAttribute("aria-selected","true");
+  await expect(page.locator('[role="tabpanel"]')).not.toContainText("공개 빌드에서 제외된 항목");
+  expect(await page.locator(".doc-toc-list a").evaluateAll(xs=>xs.map(x=>x.getAttribute("data-toc-target")))).toEqual(anchors);
+ }
  expect(errors).toEqual([]);
 });
