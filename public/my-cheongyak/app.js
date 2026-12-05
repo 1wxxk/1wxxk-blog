@@ -1835,7 +1835,7 @@ function renderHome() {
       </section>
       <section aria-label="핵심 진입 경로" class="entry-grid">
         <a class="entry-card" href="#/start">
-          <div class="entry-num"><span>01 · 온보딩</span><span>약 15~20분(추정)</span></div>
+          <div class="entry-num"><span>01 · 온보딩</span></div>
           <h2>처음부터 이해하기</h2>
           <p>서비스가 푸는 문제부터 서버 요청 흐름, 설계문서 관계도, 전원 필수 문서 순서까지 차근차근 따라갑니다.</p>
           <span class="entry-cta">시작 가이드 열기 ${ICONS.arrowRight}</span>
@@ -1954,7 +1954,6 @@ function renderStart() {
         <section class="step-card">
           <div class="step-card-head">
             <span class="step-tag">STEP 4 · 전원 필수 문서 읽기 순서</span>
-            <span class="badge">예상 시간은 추정치</span>
           </div>
           <p style="margin-top:4px;font-size:14px;" class="muted">
             처음부터 끝까지 다 외울 필요는 없습니다. 아래 필수 문서를 초보자 모드로 먼저 훑고, 내 담당 기능으로 넘어가세요.
@@ -1974,7 +1973,6 @@ function renderStart() {
                   <h3>${esc(d.title)}</h3>
                   <p>${esc(d.summary)}</p>
                 </div>
-                <div class="muted" style="font-size:12.5px;white-space:nowrap;">약 ${d.estimatedMinutes}분(추정)</div>
               </a>`,
               )
               .join("")}
@@ -2047,7 +2045,7 @@ function renderCatalog() {
                     <h2 style="font-size:16px;margin:5px 0 4px;">${esc(d.title)}</h2>
                     <p>${esc(d.summary)}</p>
                     <div class="mono muted" style="font-size:11.5px;margin-top:6px;">
-                      ${esc(d.path)} · 대상: ${esc(d.audience)} · 약 ${d.estimatedMinutes}분(추정)
+                      ${esc(d.path)} · 대상: ${esc(d.audience)}
                     </div>
                   </div>
                   <span class="muted">${ICONS.arrowRight}</span>
@@ -2222,7 +2220,6 @@ function renderDocDetail(docId, tab, anchor) {
           <div class="doc-meta-grid">
             <span class="doc-meta-item"><strong>읽는 대상</strong>${esc(doc.audience)}</span>
             <span class="doc-meta-item"><strong>읽는 시점</strong>${esc(doc.readingWhen)}</span>
-            <span class="doc-meta-item"><strong>예상 시간</strong>약 ${doc.estimatedMinutes}분 (추정)</span>
             ${isOriginal ? `<span class="doc-meta-item"><strong>원본 경로</strong><code>${esc(doc.path)}</code></span><span class="doc-meta-item"><strong>기준 버전</strong><code>${esc(doc.provenance.shortCommit)} · sha256:${esc(doc.provenance.sha256.slice(0, 8))}</code></span>` : ""}
           </div>
           ${

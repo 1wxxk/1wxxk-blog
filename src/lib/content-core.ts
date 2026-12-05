@@ -15,7 +15,6 @@ export interface PostMeta {
   date: string;
   category: Category;
   tags: string[];
-  readingMinutes: number;
   sample: boolean;
   project?: string;
   lab?: string;
@@ -63,7 +62,6 @@ export function parsePost(slug: string, raw: string): Post | null {
     date: data.date,
     category: data.category,
     tags: Array.from(new Set(data.tags as string[])),
-    readingMinutes: Math.max(1, Math.ceil(content.length / 650)),
     sample: data.sample === true,
     project: data.project,
     lab: data.lab,

@@ -23,7 +23,6 @@ sample: true
 test("repository MDX metadata is parsed and invalid dates/categories fail usefully", () => {
   const p = parsePost("test-post", sample);
   assert.equal(p?.title, "테스트 글");
-  assert.ok((p?.readingMinutes || 0) >= 1);
   assert.throws(() => parsePost("../secret", sample));
   assert.throws(() =>
     parsePost("test", sample.replace("2026-11-02", "2026-02-30")),
@@ -72,7 +71,6 @@ const posts: PostMeta[] = [
     date: "2026-11-02",
     category: "Database",
     tags: ["JPA"],
-    readingMinutes: 2,
     sample: true,
   },
   {
@@ -82,7 +80,6 @@ const posts: PostMeta[] = [
     date: "2026-10-01",
     category: "Spring Boot",
     tags: ["Java"],
-    readingMinutes: 2,
     sample: true,
   },
 ];

@@ -91,7 +91,7 @@ READ COMMITTED와 REPEATABLE READ의 결과가 같지는 않습니다.
 </Callout>
 ```
 
-필수 필드: `title`, `description`, 따옴표로 감싼 `date`, `category`, `tags` 배열. 날짜나 카테고리가 틀리면 파일명을 포함한 오류로 빌드를 중단합니다. `draft: true`는 목록·상세·피드·사이트맵에서 제외됩니다. 같은 날짜는 파일명 순서로 안정적으로 정렬됩니다. 읽는 시간은 약 650자/분의 추정값입니다.
+필수 필드: `title`, `description`, 따옴표로 감싼 `date`, `category`, `tags` 배열. 날짜나 카테고리가 틀리면 파일명을 포함한 오류로 빌드를 중단합니다. `draft: true`는 목록·상세·피드·사이트맵에서 제외됩니다. 같은 날짜는 파일명 순서로 안정적으로 정렬됩니다.
 
 카테고리: Java, Spring Boot, Database, Architecture, Performance, Infrastructure, AI Engineering, Troubleshooting.
 
