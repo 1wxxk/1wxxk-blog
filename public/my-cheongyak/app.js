@@ -1372,7 +1372,7 @@ function fixedMount(container,kind){
  const detail=document.createElement("div");detail.className="fixed-diagram-detail";detail.setAttribute("aria-live","polite");
  const title=document.createElement("strong"),paragraph=document.createElement("p");detail.append(title,paragraph);
  const buttons=new Map();
- function select(id){const n=graph.nodes.find(x=>x[0]===id);if(!n)return;const related=new Set(graph.edges.filter(e=>e[0]===id||e[1]===id).flatMap(e=>e.slice(0,2)).filter(x=>x!==id));for(const [key,btn] of buttons){btn.setAttribute("aria-pressed",String(key===id));btn.classList.toggle("is-related",related.has(key));}body.querySelectorAll("path[data-from]").forEach(p=>p.classList.toggle("is-active",p.dataset.from===id||p.dataset.to===id));title.textContent=n[3];paragraph.textContent=n[5];}
+ function select(id){const n=graph.nodes.find(x=>x[0]===id);if(!n)return;const related=new Set(graph.edges.filter(e=>e[0]===id||e[1]===id).flatMap(e=>e.slice(0,2)).filter(x=>x!==id));for(const [key,btn] of buttons){btn.setAttribute("aria-pressed",String(key===id));btn.classList.toggle("is-related",related.has(key));}body.querySelectorAll("path[data-from]").forEach(p=>p.classList.toggle("is-active",p.dataset.from===id||p.dataset.to===id));title.textContent=n[3];paragraph.textContent=n[5];if(container.closest(".readable-document"))readableGlossary(detail);}
  function button(id){const n=graph.nodes.find(x=>x[0]===id);const btn=document.createElement("button");btn.type="button";btn.className="fixed-diagram-node";btn.dataset.fixedNode=id;btn.setAttribute("aria-pressed","false");const t=document.createElement("strong");t.textContent=n[3];const sub=document.createElement("small");sub.textContent=n[4];btn.append(t,sub);btn.addEventListener("click",()=>select(id));buttons.set(id,btn);return btn;}
  function row(ids,chain=false){const div=document.createElement("div");div.className="fixed-diagram-row"+(chain?" chain":"");div.dataset.count=ids.length;div.style.setProperty("--count",ids.length);ids.forEach((id,i)=>{if(i&&chain){const a=document.createElement("span");a.className="fixed-chain-arrow";a.setAttribute("aria-hidden","true");a.textContent="→";div.append(a);}div.append(button(id));});return div;}
  function arrow(label){const div=document.createElement("div");div.className="fixed-diagram-arrow";const line=document.createElement("span");line.setAttribute("aria-hidden","true");line.textContent="↓";const text=document.createElement("small");text.textContent=label;div.append(line,text);return div;}
@@ -1473,6 +1473,7 @@ function mountDiagramInteraction(host,info,scroll,initial=null,onSelect=()=>{}){
    const doc=DIAGRAM_DOC_LINKS[host.dataset.diagramId]?.[current];
    if(doc&&DATA.documents.some(d=>d.id===doc)){const a=diagramElement("a","diagram-doc-link","관련 문서: "+DATA.documents.find(d=>d.id===doc).shortTitle);a.href="#/docs/"+doc;a.addEventListener("click",()=>{if(host instanceof HTMLDialogElement)host.close();});detail.append(a);}
   }
+  if(host.closest(".readable-document")||host.dataset.readableTerms==="true")readableGlossary(detail);
   const idx=sequence.findIndex(n=>n.id===current);
   previous.disabled=idx<=0;next.disabled=idx===sequence.length-1;
   onSelect(current);
@@ -1501,7 +1502,7 @@ function bindSourceDiagrams(root){
    });
   }
   btn.addEventListener("click",()=>{
-   const dlg=diagramElement("dialog","diagram-dialog");dlg.dataset.diagramId=figure.dataset.diagramId;dlg.setAttribute("aria-label",info.title);
+   const dlg=diagramElement("dialog","diagram-dialog");dlg.dataset.diagramId=figure.dataset.diagramId;dlg.dataset.readableTerms=String(!!figure.closest(".readable-document"));dlg.setAttribute("aria-label",info.title);
    const header=diagramElement("div","diagram-dialog-header"),close=diagramElement("button","btn sm","닫기");close.type="button";header.append(diagramElement("strong","",info.title),close);
    const body=source.cloneNode(true);dlg.append(header,body);document.body.append(dlg);
    mountDiagramInteraction(dlg,info,body,controls.current(),id=>controls.select(id));
@@ -1530,7 +1531,7 @@ function bindApiFlows(root){
   const steps=API_FIRST_STEPS[el.dataset.apiFlow];if(!steps)return;
   const buttons=[...el.querySelectorAll("[data-step]")],prev=el.querySelector("[data-prev]"),next=el.querySelector("[data-next]");
   let active=0;
-  function show(i){active=Math.max(0,Math.min(steps.length-1,i));buttons.forEach((btn,j)=>btn.setAttribute("aria-pressed",String(j===active)));el.querySelector(".api-flow-detail").textContent=steps[active][1];prev.disabled=active===0;next.disabled=active===steps.length-1;}
+  function show(i){active=Math.max(0,Math.min(steps.length-1,i));buttons.forEach((btn,j)=>btn.setAttribute("aria-pressed",String(j===active)));el.querySelector(".api-flow-detail").textContent=steps[active][1];if(el.closest(".readable-document"))readableGlossary(el.querySelector(".api-flow-detail"));prev.disabled=active===0;next.disabled=active===steps.length-1;}
   buttons.forEach((btn,i)=>btn.addEventListener("click",()=>show(i)));prev.addEventListener("click",()=>show(active-1));next.addEventListener("click",()=>show(active+1));show(0);
  });
 }
@@ -1681,12 +1682,13 @@ function openGlossaryPopover(termId, anchorEl) {
         : ""
     }
   `;
-  document.body.appendChild(pop);
+  (anchorEl.closest("dialog[open]")||document.body).appendChild(pop);
   activePopover = pop;
 
   activePopoverAnchor = anchorEl;
   positionGlossaryPopover();
 
+  pop.querySelector("[data-close-pop]").focus({preventScroll:true});
   pop.querySelector("[data-close-pop]").addEventListener("click", () => {
     closePopover();
     anchorEl.focus();
@@ -2610,7 +2612,7 @@ function renderPlainApi(op) {
     op.responses.flatMap(r=>r.body.filter(x=>x.example).map(x=>foldExact(r.code+" 응답 데이터 예시","<pre>"+esc(x.example)+"</pre>"))).join("")+'</div>';
 }
 function renderPlainSchemas(schemas){
-  return schemas.map(s=>'<details class="fold"><summary><code>'+esc(s.name)+'</code></summary><div class="fold-body">'+(s.description?authoredParagraphs(s.description):"")+'<p><strong>형식:</strong> '+esc(s.schema)+'</p>'+(s.combinations.length?'<p>함께 적용할 형식: '+s.combinations.map(v=>'<code>'+esc(v)+'</code>').join(" / ")+'</p>':"")+plainTable(["항목","필수 여부","허용 값과 조건"],s.properties.map(p=>['<code>'+esc(p.field)+'</code>',p.required?"필수":"선택",esc(p.schema)+(p.description?" — "+esc(p.description):"")]))+'</div></details>').join("");
+  return schemas.map(s=>'<details class="fold"><summary><code>'+esc(s.name)+'</code></summary><div class="fold-body"><p class="schema-name"><code>'+esc(s.name)+'</code></p>'+(s.description?authoredParagraphs(s.description):"")+'<p><strong>형식:</strong> '+esc(s.schema)+'</p>'+(s.combinations.length?'<p>함께 적용할 형식: '+s.combinations.map(v=>'<code>'+esc(v)+'</code>').join(" / ")+'</p>':"")+plainTable(["항목","필수 여부","허용 값과 조건"],s.properties.map(p=>['<code>'+esc(p.field)+'</code>',p.required?"필수":"선택",esc(p.schema)+(p.description?" — "+esc(p.description):"")]))+'</div></details>').join("");
 }
 function convertSourceBlocks(doc, container) {
   // Keep every prose/list/table block; change the language, not the underlying rules.
@@ -2649,33 +2651,57 @@ function convertSourceBlocks(doc, container) {
     const href=a.getAttribute("href"); if(href)a.setAttribute("href",href.replace("?tab=original",""));
   });
 }
-function readableGlossary(container) {
-  const terms=(DATA.glossary||[]).filter(g=>typeof g.term==="string"&&g.term.length>=2&&g.id).sort((a,b)=>b.term.length-a.term.length);
-  if(!terms.length)return;
-  const used=new Set();
-  const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
-  const nodes=[];let n;
-  while(n=walker.nextNode())if(!n.parentElement?.closest("a,button,code,pre,h1,h2,h3,h4,summary,script,style,svg"))nodes.push(n);
-  for(const node of nodes){
-    let value=node.nodeValue;
-    const frag=document.createDocumentFragment();
-    let changed=false;
-    while(value){
-      let match=null;
-      for(const g of terms){
-        if(used.has(g.id))continue;
-        const i=value.indexOf(g.term);
-        if(i>=0&&(!match||i<match.i))match={g,i};
-      }
-      if(!match){frag.append(document.createTextNode(value));break;}
-      frag.append(document.createTextNode(value.slice(0,match.i)));
-      const btn=document.createElement("button");
-      btn.type="button";btn.className="term-btn";btn.dataset.term=match.g.id;btn.textContent=match.g.term;
-      frag.append(btn);used.add(match.g.id);changed=true;
-      value=value.slice(match.i+match.g.term.length);
-    }
-    if(changed)node.replaceWith(frag);
+let readableTermIndex=null;
+function getReadableTermIndex(){
+ if(readableTermIndex)return readableTermIndex;
+ const entries=new Map();
+ for(const g of DATA.glossary||[]){
+  for(const term of g.aliases||[g.term]){
+   if(term&&term.length>0)entries.set(term,{g,context:g.contextAliases?.includes(term)||false});
   }
+ }
+ const quote=value=>value.replace(/[.*+?^$\u007b\u007d()|[\]\\]/g,"\\$&");
+ const words=[...entries.keys()].sort((a,b)=>b.length-a.length);
+ return readableTermIndex={entries,pattern:new RegExp(words.map(quote).join("|"),"gu")};
+}
+function readableGlossary(container){
+ const {entries,pattern}=getReadableTermIndex();
+ const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT),nodes=[];let n;
+ while(n=walker.nextNode()){
+  const el=n.parentElement;
+  if(!el||el.closest("a,button,pre,script,style,svg,summary,select,option,textarea,.heading-anchor,.diagram-hit,.term-btn,.code-block,.easy-exact,.glossary-popover"))continue;
+  nodes.push(n);
+ }
+ for(const node of nodes){
+  const text=node.nodeValue;
+  if(!text?.trim())continue;
+  const el=node.parentElement,code=!!el.closest("code,dt"),api=!!el.closest(".api-study,.api-op");
+  const cell=el.closest("td");
+  const schema=!!cell&&cell.cellIndex===0&&!!el.closest(".readable-document table");
+  const statusCell=api&&cell?.cellIndex===0&&cell.closest("table")?.querySelector("th")?.textContent==="상태 코드";
+  const candidates=[];pattern.lastIndex=0;
+  for(const match of text.matchAll(pattern)){
+   const term=match[0],i=match.index,end=i+term.length,entry=entries.get(term);
+   const before=text[i-1]||"",after=text[end]||"";
+   if(/^[A-Za-z0-9_]/.test(term)&&/[A-Za-z0-9_]/.test(before))continue;
+   if(/[A-Za-z0-9_]$/.test(term)&&/[A-Za-z0-9_]/.test(after))continue;
+   if(/^[가-힣]/.test(term)&&/[가-힣]/.test(before))continue;
+   if(/[가-힣]$/.test(term)&&/[가-힣]/.test(after)&&! /^(?:은|는|이|가|을|를|의|에|로|와|과|도|만|부터|까지|에서|에게|보다|처럼|마다|으로|이나|나|뿐|란|이라|한다|하다|하며|하고|하여|하면|하는|한|된|되는|되면|되어|되고|합니다|됩니다|인|일|일때)/.test(text.slice(end)))continue;
+   if(/^\d+$/.test(term)){
+    if(!statusCell&&!code&&!/HTTP|응답|반환|오류|상태 코드|처리|코드/.test(text))continue;
+    if(/[.,\d]/.test(before)||/[.,\d]/.test(after))continue;
+   }else if(entry.context&&!code&&!schema&&!(api&&/^[A-Za-z0-9_]+$/.test(term)))continue;
+   candidates.push({i,end,term,g:entry.g});
+  }
+  if(!candidates.length)continue;
+  const frag=document.createDocumentFragment();let start=0;
+  for(const m of candidates){
+   frag.append(document.createTextNode(text.slice(start,m.i)));
+   const btn=document.createElement("button");btn.type="button";btn.className="term-btn readable-term";btn.dataset.term=m.g.id;btn.setAttribute("aria-haspopup","dialog");btn.setAttribute("aria-label",m.term+" 용어 설명");btn.textContent=m.term;
+   frag.append(btn);start=m.end;
+  }
+  frag.append(document.createTextNode(text.slice(start)));node.replaceWith(frag);
+ }
 }
 function renderReadableMarkdown(doc) {
   const tpl=document.createElement("template");
@@ -2699,7 +2725,7 @@ function renderReadableMarkdown(doc) {
     tpl.content.prepend(el);
   }
   if(doc.id==='erd-schema'){const first=tpl.content.querySelector('.source-diagram');if(first)first.insertAdjacentHTML('afterend',renderErdDataExample());}
-  readableGlossary(tpl.content);
+
   return '<div class="prose plain-prose readable-document">'+tpl.innerHTML+'</div>';
 }
 function renderReadableApi(doc){
@@ -3223,6 +3249,7 @@ function render() {
   app.querySelectorAll("[data-fixed-diagram]").forEach(el=>fixedMount(el,el.dataset.fixedDiagram));
   bindSourceDiagrams(app);
   bindApiFlows(app);
+  app.querySelectorAll('.readable-document').forEach(readableGlossary);
 
   // Scroll to deep-link anchor if present
   if (route.anchor) {
@@ -3400,14 +3427,6 @@ function bindEvents(route) {
     });
   });
 
-  // Glossary popovers
-  document.querySelectorAll("[data-term]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openGlossaryPopover(btn.dataset.term, btn);
-    });
-  });
-
   // Code copy buttons
   document.querySelectorAll("[data-easy-exact]").forEach(btn=>btn.addEventListener("click",()=>{
     const expanded=btn.getAttribute("aria-expanded")==="true";
@@ -3452,7 +3471,7 @@ function bindEvents(route) {
 // ============================================================
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    closePopover();
+    if(activePopover){const anchor=activePopoverAnchor;e.preventDefault();closePopover();anchor?.focus({preventScroll:true});return;}
     if (searchOpen) {
       searchOpen = false;
       render();
@@ -3470,7 +3489,13 @@ window.addEventListener("keydown", (e) => {
 });
 
 document.addEventListener("click", (e) => {
-  if (activePopover && !activePopover.contains(e.target) && !e.target.closest("[data-term]")) {
+  const term=e.target.closest?.("[data-term]");
+  if(term){
+    e.preventDefault();
+    if(activePopoverAnchor===term){closePopover();return;}
+    openGlossaryPopover(term.dataset.term,term);return;
+  }
+  if (activePopover && !activePopover.contains(e.target)) {
     closePopover();
   }
 });

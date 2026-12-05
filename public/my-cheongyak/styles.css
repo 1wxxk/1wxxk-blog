@@ -1195,3 +1195,10 @@ html.dark .diagram-stage-dark{display:block}
 .diagram-caption-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .source-diagram [hidden]{display:none!important}
 @media(max-width:650px){.diagram-caption-actions .btn{font-size:12px}.diagram-inspector{top:calc(var(--header-h) + 48px)}}
+/* Readable terms retain exact visible words and do not add visual weight. */
+.readable-term{font:inherit;display:inline;white-space:normal;vertical-align:baseline;padding:0;line-height:inherit;border:0;border-radius:0;border-bottom:1px dotted var(--accent);background:transparent;color:inherit;text-align:inherit;cursor:pointer;overflow-wrap:anywhere}
+.readable-term:hover,.readable-term:focus-visible{background:var(--accent-soft);color:var(--accent)}
+.readable-term:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code .readable-term,dt .readable-term{font:inherit}
+.schema-name{margin:0 0 8px!important;font-size:13px}
+.diagram-dialog .glossary-popover{z-index:500}

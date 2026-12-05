@@ -194,3 +194,46 @@ test("diagram explanations, real connections and API flows remain interactive",a
  await expect(security.locator(".diagram-inspector-detail")).toContainText("최초 저장 기준 7일");
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
 });
+
+
+test("readable glossary covers prose, API fields, dynamic explanations and preserves original mode",async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto("/my-cheongyak/#/docs/architecture");
+ const data=await page.evaluate(()=>{
+  const d=(window as any).__PORTAL_DATA__;
+  const names=new Set(d.glossary.flatMap((g:any)=>g.aliases||[g.term]));
+  const fields=new Set<string>();
+  for(const doc of d.documents.filter((x:any)=>x.apiLearning)){
+   for(const schema of doc.apiLearning.schemas){fields.add(schema.name);for(const p of schema.properties)fields.add(p.field);}
+   for(const o of Object.values(doc.apiLearning.ops) as any[])for(const p of o.parameters)fields.add(p.name);
+  }
+  return {count:d.glossary.length,missing:[...fields].filter(x=>!names.has(x))};
+ });
+ expect(data.count).toBeGreaterThan(1000);
+ expect(data.missing).toEqual([]);
+ const boot=page.locator(".readable-document").getByRole("button",{name:"Spring Boot 용어 설명",exact:true}).first();
+ await boot.click();
+ await expect(page.locator(".glossary-popover")).toContainText("자바");
+ await page.keyboard.press("Escape");
+ await expect(boot).toBeFocused();
+ const fig=page.locator('.source-diagram[data-diagram-id="b790d3178e49e33d"]');
+ await fig.locator(".diagram-select").selectOption("DB");
+ await fig.locator(".diagram-inspector-detail").getByRole("button",{name:"PostGIS 용어 설명",exact:true}).first().click();
+ await expect(page.locator(".glossary-popover")).toContainText("PostGIS");
+ await page.keyboard.press("Escape");
+ await page.goto("/my-cheongyak/#/docs/openapi-first");
+ await page.locator("#op-getAnnouncement").getByRole("button",{name:"announcementId 용어 설명",exact:true}).first().click();
+ await expect(page.locator(".glossary-popover")).toContainText("공고");
+ await page.keyboard.press("Escape");
+ await expect(page.locator("pre .readable-term")).toHaveCount(0);
+ await page.locator("#tab-original").click();
+ await expect(page.locator(".readable-document")).toHaveCount(0);
+ await expect(page.locator(".readable-term")).toHaveCount(0);
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/my-cheongyak/#/docs/security");
+ const cookie=page.locator(".readable-document").getByRole("button",{name:"쿠키 용어 설명",exact:true}).first();
+ await cookie.click();
+ const pop=page.locator(".glossary-popover");
+ await expect(pop).toBeVisible();
+ expect(await pop.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1})).toBeTruthy();
+});
