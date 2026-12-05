@@ -1830,7 +1830,7 @@ function renderHome() {
       </section>
 
       <section class="cg-home-entry" aria-label="청약 입문 안내">
-        <div><span class="cg-kicker">처음 읽는 팀원에게</span><h2>청약이 무엇인지부터 이해하기</h2><p>청약의 종류, 신청 과정, 공고 읽는 법과 마이청약의 개발 목표를 그림과 직접 해 보는 예시로 알아봅니다.</p></div>
+        <div><h2>청약이 무엇인지부터 이해하기</h2><p>청약의 종류, 신청 과정, 공고 읽는 법과 마이청약의 개발 목표.</p></div>
         <a class="btn primary" href="#/cheongyak">청약 입문서 열기</a>
       </section>
       <section aria-label="핵심 진입 경로" class="entry-grid">

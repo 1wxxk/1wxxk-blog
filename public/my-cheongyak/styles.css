@@ -812,8 +812,6 @@ thead th {
 .cg-kicker{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.055em}
 .cg-hero h1{font-size:clamp(32px,5vw,51px);line-height:1.18;letter-spacing:-.05em;margin:12px 0 18px;word-break:keep-all}
 .cg-lead{font-size:clamp(17px,2.2vw,20px);max-width:760px;color:var(--muted)}
-.cg-hero-meta{display:flex;flex-wrap:wrap;gap:9px 18px;margin-top:19px;font-size:12px;color:var(--muted)}
-.cg-hero-meta span:before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);border-radius:50%;margin-right:6px;vertical-align:2px}
 .cg-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:24px 0 38px}
 .cg-nav a{background:var(--surface);padding:10px 9px;text-decoration:none;font-size:13px;color:var(--ink);text-align:center;font-weight:600}
 .cg-nav a:hover,.cg-nav a:focus-visible{color:var(--accent);background:var(--accent-soft)}
