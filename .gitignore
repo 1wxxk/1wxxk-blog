@@ -6,3 +6,7 @@ out/
 *.tsbuildinfo
 .vercel/
 content/learn-drafts/
+
+playwright-report/
+test-results/
+.lighthouseci/

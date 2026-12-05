@@ -119,7 +119,7 @@ export default async function LessonPage({ params }: { params: Params }) {
           </summary>
           <SeriesNav series={series} slug={slug} />
         </details>
-        <header className="article-header">
+        <header className="article-header" data-pagefind-body={reviewed ? true : undefined} data-pagefind-meta="kind:학습">
           <p className="eyebrow">
             {series.topic} · LESSON {String(index + 1).padStart(2, "0")}
           </p>
@@ -141,7 +141,7 @@ export default async function LessonPage({ params }: { params: Params }) {
           </details>
         )}
         {rendered ? (
-          <div className="prose">{rendered.content}</div>
+          <div className="prose" data-pagefind-body>{rendered.content}</div>
         ) : (
           <div className="callout">
             <div>

@@ -12,7 +12,10 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "smoke": "node scripts/smoke.mjs",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "postbuild": "pagefind --site out",
+    "test:e2e": "playwright test",
+    "quality:lighthouse": "lhci autorun"
   },
   "engines": {
     "node": ">=20.9.0"
@@ -20,6 +23,7 @@
   "dependencies": {
     "@shikijs/rehype": "^4.6.0",
     "@tailwindcss/postcss": "^4.3.3",
+    "@xyflow/react": "13.0.3",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.66.0",
@@ -38,11 +42,15 @@
     "unified": "^11.0.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.3",
+    "pagefind": "1.6.0",
     "prettier": "^3.9.10",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"

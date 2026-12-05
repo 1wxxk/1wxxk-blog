@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "./tab-theme";
 import { useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { navigation, site } from "@/config/site";
 import { SiteFooter } from "./site-footer.mjs";
 
@@ -93,6 +93,7 @@ export function Header() {
           ))}
         </nav>
         <div className="header-actions">
+          <Link className="icon-button" href="/search" aria-label="전체 본문 검색"><Search size={18} aria-hidden="true" /></Link>
           <ThemeSwitch />
           <button
             className="icon-button menu-toggle"

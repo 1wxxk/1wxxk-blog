@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { projects } from "@/config/projects";
 import { projectStories } from "@/config/project-stories";
-import { ArchitectureDiagram } from "@/components/architecture-diagram";
+import { ArchitectureExplorer } from "@/components/architecture-explorer";
 import { Evidence } from "@/components/ui";
 
 export function generateStaticParams() {
@@ -36,7 +36,7 @@ export default async function ProjectPage({
   if (!p) notFound();
   const story = projectStories[p.slug];
   return (
-    <article className="wrap project-detail portfolio-detail">
+    <article className="wrap project-detail portfolio-detail" data-pagefind-body data-pagefind-meta="kind:프로젝트">
       <header className="page-intro portfolio-detail-header">
         <Link className="breadcrumb" href="/projects">
           <ArrowLeft size={13} /> Projects
@@ -144,7 +144,8 @@ export default async function ProjectPage({
       <section className="lab-section portfolio-story">
         <p className="eyebrow">ARCHITECTURE</p>
         <h2>아키텍처</h2>
-        <ArchitectureDiagram
+        <ArchitectureExplorer
+          slug={p.slug}
           chart={p.diagram}
           caption={p.diagramNote}
           description={

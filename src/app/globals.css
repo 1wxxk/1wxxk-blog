@@ -2692,3 +2692,28 @@ html[data-theme-transition="light"]::view-transition-new(root) {
 @media (max-width: 850px) { .portfolio-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 560px) { .portfolio-grid, .portfolio-features { grid-template-columns: 1fr; } .portfolio-intro-bottom { align-items: flex-start; flex-direction: column; gap: 10px; } .portfolio-icon { width: 96px; } .portfolio-card-heading h3 { font-size: 22px; } .portfolio-copy { padding: 20px; } .portfolio-detail-heading { gap: 14px; } }
 @media (prefers-reduced-motion: reduce) { .portfolio-card { transition: none; } .portfolio-card:hover { transform: none; } }
+
+/* On-demand architecture explorer and full-text search */
+.architecture-mode{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.architecture-mode .button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.project-flow{margin:12px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.project-flow-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px}
+.project-flow-tools .button{flex-shrink:0;font-size:12px}
+.project-flow-canvas{height:450px;width:100%;background:var(--bg);border-block:1px solid var(--line)}
+.project-flow-canvas .react-flow{--xy-background-color:var(--bg);--xy-controls-button-background-color-default:var(--surface);--xy-controls-button-color-default:var(--ink);--xy-controls-button-border-color-default:var(--line)}
+.project-flow-node{width:168px;min-height:73px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--ink);line-height:1.4}
+.project-flow-node.selected{border:2px solid var(--accent);background:var(--accent-soft);padding:11px 7px}
+.project-flow-node strong{font-size:14px;word-break:keep-all}
+.project-flow-node small{font-size:11px;color:var(--muted);margin-top:5px}
+.project-flow-node .react-flow__handle{width:6px;height:6px;pointer-events:none}
+.project-flow figcaption{padding:14px;text-align:left}
+.project-flow figcaption p{margin:5px 0 8px}
+.full-text-search{max-width:860px;margin-bottom:70px}
+.full-search-form{display:flex;align-items:center;gap:8px;margin:20px 0 10px}
+.full-search-form input{flex:1;min-width:0;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:12px;font:inherit}
+.full-search-form .button{flex-shrink:0}
+.full-search-hit{border-bottom:1px solid var(--line);padding:20px 0}
+.full-search-hit h2{font-size:20px;margin:4px 0 8px}
+.full-search-hit a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.full-search-hit p{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:650px){.project-flow-canvas{height:340px}.project-flow-tools{align-items:flex-start;flex-wrap:wrap}.full-search-form input{font-size:14px}}

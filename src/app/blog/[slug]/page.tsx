@@ -79,7 +79,7 @@ export default async function ArticlePage({
   return (
     <div className="wrap article-layout">
       <article>
-        <header className="article-header">
+        <header className="article-header" data-pagefind-body data-pagefind-meta="kind:블로그">
           <Link href="/blog" className="breadcrumb">
             <ArrowLeft size={13} />
             Writing으로
@@ -114,7 +114,7 @@ export default async function ArticlePage({
             {tocLinks}
           </details>
         )}
-        <div className="prose">{content}</div>
+        <div className="prose" data-pagefind-body>{content}</div>
         {post.lab && (
           <div className="callout">
             <div>
