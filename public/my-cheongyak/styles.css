@@ -9,17 +9,17 @@
 
 :root {
   --bg: #fafaf7;
-  --surface: #ffffff;
+  --surface: #fff;
   --soft: #f0f1ec;
   --ink: #222b28;
-  --muted: #5a635d;
+  --muted: #69716b;
   --line: #dedfd7;
   --accent: #196956;
   --accent-hover: #135444;
   --accent-soft: #e8efe7;
   --warn: #8a5300;
   --warn-soft: #fdf3df;
-  --red: #a63d2f;
+  --red: #ae4c3d;
   --red-soft: #faeee8;
   --blue: #1d5789;
   --blue-soft: #e8f1f8;
@@ -28,7 +28,7 @@
   --code-ink: #dcdfe4;
   --code-muted: #929ba7;
   --code-line: #323842;
-  --radius: 6px;
+  --radius: 5px;
   --radius-sm: 4px;
   --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Pretendard Code Hangul", "JetBrains Mono", "Pretendard", Consolas, "Courier New", monospace;
@@ -40,18 +40,18 @@
 
 html.dark {
   --bg: #1b1c1b;
-  --surface: #232524;
-  --soft: #2b2d2c;
-  --ink: #e5e9e2;
-  --muted: #a4afa7;
-  --line: #3b3e3c;
-  --accent: #8fc9ab;
+  --surface: #242524;
+  --soft: #2b2c2b;
+  --ink: #e4e8e1;
+  --muted: #a3ada5;
+  --line: #3e403f;
+  --accent: #9fcdb5;
   --accent-hover: #a7d9bf;
-  --accent-soft: #24382f;
+  --accent-soft: #293d33;
   --warn: #f0be6a;
   --warn-soft: #3a301e;
-  --red: #f2a494;
-  --red-soft: #402a26;
+  --red: #f2ad9b;
+  --red-soft: #42322d;
   --blue: #8ec1eb;
   --blue-soft: #1f3140;
   --code-bg: #181a1f;
@@ -458,24 +458,6 @@ details.fold[open] > summary { border-bottom: 1px solid var(--line); }
   background: var(--soft); font-size: 12.5px; color: var(--muted);
 }
 
-/* Right TOC */
-.doc-toc {
-  position: sticky; top: calc(var(--header-h) + 20px);
-  max-height: calc(100vh - var(--header-h) - 36px); overflow-y: auto;
-  padding-left: 14px; border-left: 1px solid var(--line);
-  font-size: 12.5px;
-}
-.toc-title {
-  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-  color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
-  margin-bottom: 8px;
-}
-.toc-list { list-style: none; margin: 0; padding: 0; }
-.toc-list li { margin: 4px 0; }
-.toc-list li.level-3 { padding-left: 12px; }
-.toc-list a { display: block; color: var(--muted); padding: 2px 0; line-height: 1.45; }
-.toc-list a:hover, .toc-list a.active { color: var(--accent); }
-
 /* Original Markdown Rendered Content */
 .prose { font-size: 15.5px; line-height: 1.78; }
 .prose h1 { font-size: 26px; margin: 0 0 18px; }
@@ -743,12 +725,13 @@ thead th {
 @media (max-width: 1120px) {
   .doc-shell { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
   .doc-toc { display: none; }
+  .doc-shell.sidebar-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
   .entry-grid { grid-template-columns: 1fr; }
   .quick-list { grid-template-columns: 1fr; }
   .sim-grid { grid-template-columns: 1fr; }
-  .doc-shell, .doc-shell.no-toc { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .doc-shell, .doc-shell.no-toc, .doc-shell.sidebar-collapsed, .doc-shell.sidebar-collapsed.no-toc { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .doc-sidebar {
     position: static; max-height: none; border-right: 0;
     border-bottom: 1px solid var(--line); padding: 14px 0; margin-bottom: 8px;
@@ -1054,13 +1037,9 @@ html.dark .cg-bar span{color:var(--bg)}
 }
 
 
-.doc-toc .toc-list{list-style:none;margin:0;padding:0}.doc-toc li{margin:0}.doc-toc li.level-3 a{padding-left:20px;font-size:11px}
 
-.blog-home-link{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:var(--muted);font-size:13px;flex:none}
-.blog-home-link:hover{color:var(--accent)}.theme-toggle .moon{display:none}html.dark .theme-toggle .sun{display:none}html.dark .theme-toggle .moon{display:block}
 .glossary-popover{overflow-y:auto}
 @media(max-width:1120px){.doc-toc{display:none}.doc-mobile-toc{display:block}}
-@media(max-width:650px){.blog-home-link span{display:none}}
 
 .fixed-d3-tree{position:relative;height:284px;max-width:620px;margin:auto}
 .fixed-d3-tree svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -1070,3 +1049,68 @@ html.dark .cg-bar span{color:var(--bg)}
 @media(max-width:375px){.fixed-d3-tree .fixed-diagram-node strong{font-size:13px}.fixed-d3-tree .fixed-diagram-node small{font-size:10px}}
 
 .fixed-diagram-node[aria-pressed=true] small{color:var(--ink)}
+
+/* Shared blog theme controls and navigation */
+.blog-home-link { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 8px; flex-shrink: 0; color: var(--muted); border-radius: var(--radius); font-weight: 650; }
+.blog-home-link:hover { background: var(--soft); color: var(--ink); }
+.theme-toggle { width: 38px; height: 38px; flex-shrink: 0; }
+.theme-toggle .sun { display: none; }
+.dark .theme-toggle .sun { display: block; }
+.dark .theme-toggle .moon { display: none; }
+@media (max-width: 860px) {
+  .header-inner { gap: 8px; }
+  .header-actions { margin-left: auto; padding-left: 6px; gap: 2px; }
+  .blog-home-link { padding: 0 5px; }
+  .blog-home-link span { display: none; }
+}
+@media (max-width: 480px) {
+  .header-inner { padding-inline: 10px; gap: 5px; }
+  .brand { gap: 5px; font-size: 13px; }
+  .header-actions { border-left: 0; padding-left: 0; }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transition="dark"]::view-transition-old(root) {
+  z-index: 1;
+  animation: theme-circle-close 500ms ease-in-out both;
+}
+
+html[data-theme-transition="light"]::view-transition-new(root) {
+  z-index: 1;
+  animation: theme-circle-open 500ms ease-in-out both;
+}
+
+@keyframes theme-circle-close {
+  from {
+    clip-path: circle(
+      var(--theme-transition-radius) at var(--theme-transition-x)
+        var(--theme-transition-y)
+    );
+  }
+  to {
+    clip-path: circle(
+      0px at var(--theme-transition-x) var(--theme-transition-y)
+    );
+  }
+}
+
+@keyframes theme-circle-open {
+  from {
+    clip-path: circle(
+      0px at var(--theme-transition-x) var(--theme-transition-y)
+    );
+  }
+  to {
+    clip-path: circle(
+      var(--theme-transition-radius) at var(--theme-transition-x)
+        var(--theme-transition-y)
+    );
+  }
+}
+
+.doc-mobile-toc a[aria-current="location"]{color:var(--accent);font-weight:650}

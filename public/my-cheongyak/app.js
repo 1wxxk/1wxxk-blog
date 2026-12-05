@@ -2120,7 +2120,7 @@ function connectDocToc(route) {
     if (selected) return;
     const root = document.documentElement;
     const padding = parseFloat(getComputedStyle(root).scrollPaddingTop);
-    const readingLine = (Number.isFinite(padding) ? padding : 100) + 28;
+    const readingLine = Math.max(Number.isFinite(padding) ? padding : 100, document.querySelector(".mode-tabs")?.getBoundingClientRect().bottom || 0) + 24;
     const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 2;
     let next = targets[0]?.id ?? null;
     if (atEnd) next = targets.at(-1)?.id ?? null;
@@ -2152,7 +2152,7 @@ function connectDocToc(route) {
     event.preventDefault();
     updateState(s => ({ ...s, lastLocation: href }));
     selected = target.id; settledY = null; setActive(selected);
-    target.element.scrollIntoView({ behavior: "auto", block: "start" });
+    document.querySelector(".doc-mobile-toc")?.removeAttribute("open"); const top = Math.max(84, document.querySelector(".mode-tabs")?.getBoundingClientRect().height + 64 || 84) + 12; window.scrollTo({ top: window.scrollY + target.element.getBoundingClientRect().top - top, behavior: "instant" });
     settle();
   }
   links.forEach(link => link.addEventListener("click", onClick));
@@ -2188,6 +2188,7 @@ function renderDocDetail(docId, tab, anchor) {
   const activeToc = doc.originalRestricted ? (isOriginal ? [] : doc.guideSections || []) : doc.toc || [];
   const hasToc = activeToc.length > 0;
   const g = doc.guide;
+  const tocLinks = activeToc.map((t,index)=>'<a data-toc-target="'+esc(t.id)+'" href="'+buildDocHref(doc.id,isOriginal?"original":"beginner",t.id)+'" class="'+(t.level>=3?"subheading":"")+'"'+((anchor?anchor===t.id:index===0)?' aria-current="location"':"")+'>'+esc(isOriginal?t.text:easyHeading(doc,t))+'</a>').join("");
 
   const relatedDocs = (doc.prerequisites || [])
     .map((id) => getDocById(id))
@@ -2257,6 +2258,7 @@ function renderDocDetail(docId, tab, anchor) {
           </button>
         </div>
 
+        ${hasToc ? `<details class="doc-mobile-toc"><summary>목차</summary><nav aria-label="문서 목차">${tocLinks}</nav></details>` : ""}
         <div role="tabpanel" aria-labelledby="${isOriginal ? "tab-original" : "tab-beginner"}">
           ${isOriginal ? renderOriginalPanel(doc) : renderBeginnerPanel(doc, g, st)}
         </div>
@@ -2265,15 +2267,8 @@ function renderDocDetail(docId, tab, anchor) {
       ${
         hasToc
           ? `<aside class="doc-toc" aria-label="문서 목차">
-              <div class="toc-title">${isOriginal ? "원본 목차" : "해설 목차"}</div>
-              <ul class="toc-list doc-toc-list">
-                ${activeToc
-                  .map(
-                    (t) =>
-                      `<li class="level-${t.level}"><a data-toc-target="${esc(t.id)}" href="${buildDocHref(doc.id, isOriginal ? "original" : "beginner", t.id)}" class="${anchor === t.id ? "active" : ""}">${esc(isOriginal?t.text:easyHeading(doc,t))}</a></li>`,
-                  )
-                  .join("")}
-              </ul>
+              <p>ON THIS PAGE</p>
+              <nav class="doc-toc-list" aria-label="문서 목차">${tocLinks}</nav>
             </aside>`
           : ""
       }
@@ -2580,7 +2575,6 @@ const EASY_FLOWS={
 function renderPlainBeginnerPanel(doc,g,st){
   const flow=EASY_FLOWS[doc.id];
   return '<div class="reading-intro"><h2>이 문서에서 무엇을 배우나요?</h2>'+plainParagraphs(g?.why||doc.summary)+
-    '<p>개발 용어를 몰라도 읽을 수 있도록 쉬운 말로 설명합니다. 실제 코드와 영문 이름은 필요한 곳에서만 눌러 확인할 수 있습니다.</p>'+
     (doc.originalRestricted?'<p class="muted">공개용 문서는 개인정보와 팀 내부 정보가 빠져 있습니다. 팀원은 팀용 파일에서 전체 내용을 확인할 수 있습니다.</p>':"")+
     (doc.stale?'<p class="muted">기준 문서가 변경되어 설명을 다시 확인해야 합니다.</p>':"")+'</div>'+
     (["architecture","erd-schema","eligibility-rules"].includes(doc.id)?'<div data-fixed-diagram="'+({architecture:"system","erd-schema":"supply","eligibility-rules":"eligibility"}[doc.id])+'"></div>':"")+
@@ -3203,7 +3197,7 @@ function bindEvents(route) {
       const headings=[...document.querySelectorAll(".doc-main .prose h2[id], .doc-main .prose h3[id], .doc-main .prose section.api-op[id]")];
       const threshold=(document.querySelector(".mode-tabs")?.getBoundingClientRect().bottom||100)+36;
       const last=headings.filter(h=>h.getBoundingClientRect().top<=threshold).at(-1);
-      const active=route.anchor||last?.id||null;
+      const active=document.querySelector(".doc-toc-list [aria-current=location]")?.dataset.tocTarget||last?.id||route.anchor||null;
       const targetDoc=getDocById(docId);
       const valid=targetDoc?.originalRestricted?(targetTab==="beginner"&&targetDoc.guideSections?.some(x=>x.id===active)):targetDoc?.toc?.some(x=>x.id===active);
       navigate(buildDocHref(docId,targetTab,valid?active:null));
