@@ -10,6 +10,11 @@ test("context benchmark charts render accurate labels in both themes and widths"
   await expect(diagram.locator("svg")).toBeVisible({ timeout: 15000 });
   await expect(diagram.locator("details, pre")).toHaveCount(0);
   await expect(diagram).not.toContainText("flowchart TD");
+  const group = page.locator(".metric-group");
+  await expect(group).toHaveCount(1);
+  await expect(group.locator(".before-after")).toContainText("54.4k");
+  await expect(group.locator(".before-after")).toContainText("24.4k");
+  await expect(group.locator(".metric-card")).toContainText("55.1%");
   const visuals = page.locator("[data-context-visual]");
   await expect(visuals).toHaveCount(4);
   await expect(page.locator('[data-context-visual="ablation"]')).toContainText("36.2k");
@@ -21,6 +26,16 @@ test("context benchmark charts render accurate labels in both themes and widths"
     await page.setViewportSize({ width, height: 900 });
     for (const dark of [false, true]) {
       await page.evaluate(value => document.documentElement.classList.toggle("dark", value), dark);
+      await expect(group).toBeVisible();
+      expect(await group.evaluate(el => {
+        const outer = getComputedStyle(el);
+        const children = Array.from(el.children).map(child => getComputedStyle(child));
+        return [outer.borderTopWidth, outer.borderRightWidth, outer.borderBottomWidth, outer.borderLeftWidth,
+          children[0].borderTopWidth, children[0].borderLeftWidth, children[1].borderTopWidth,
+          children[1].borderRightWidth, children[1].borderBottomWidth].join(",");
+      })).toBe("1px,1px,1px,1px,0px,0px,1px,0px,0px");
+      expect(await group.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy();
+      await group.screenshot({ path: testInfo.outputPath("metric-group-" + width + "-" + (dark ? "dark" : "light") + ".png") });
       for (const visual of await visuals.all()) {
         await expect(visual).toBeVisible();
         expect(await visual.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy();

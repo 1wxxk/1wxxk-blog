@@ -1356,6 +1356,38 @@ a.breadcrumb:hover {
   font-size: 28px;
   color: var(--accent);
 }
+/* A related set of metrics shares one border, not the home metrics grid dividers. */
+.metric-group {
+  margin-block: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.metric-group > .before-after,
+.metric-group > .metric-card {
+  border: 0;
+  padding: 20px 24px;
+}
+.metric-group > .before-after {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.metric-group > .before-after > div {
+  margin-top: 0;
+  flex-wrap: wrap;
+  white-space: normal;
+}
+.metric-group > .before-after + .metric-card {
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 480px) {
+  .metric-group > .before-after,
+  .metric-group > .metric-card {
+    padding: 16px;
+  }
+}
 .related-articles {
   margin-top: 48px;
   border-top: 1px solid var(--line);

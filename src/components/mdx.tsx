@@ -39,7 +39,12 @@ export async function RelatedArticles({ slugs }: { slugs: string[] }) {
     </section>
   );
 }
+function MetricGroup({ children }: { children: ReactNode }) {
+  return <div className="metric-group">{children}</div>;
+}
+
 export const mdxComponents = {
+  MetricGroup,
   LearnDiagram,
   LearnExercise,
   Callout,
