@@ -1,0 +1,58 @@
+.figure {
+  margin: 1.75rem 0;
+  padding: clamp(12px, 2.5vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.figure figcaption { margin: 14px 0 0; color: var(--muted); font-size: 13px; text-align: left; }
+.columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.panel { min-width: 0; padding: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
+.eyebrow { color: var(--muted); font-size: 13px; font-weight: 650; margin-bottom: 14px; }
+.node, .highlight { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 8px; text-align: center; font-weight: 600; background: var(--surface); overflow-wrap: anywhere; }
+.highlight { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.arrow { display: block; margin: 7px auto; color: var(--muted); }
+.session { padding: 10px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); }
+.session + .session { margin-top: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.chip, .offChip { display: inline-block; padding: 2px 7px; border-radius: var(--radius); background: var(--accent-soft); color: var(--accent); font-size: 12px; border: 1px solid transparent; }
+.offChip { background: var(--soft); color: var(--ink); border-color: var(--line); }
+.barRow + .barRow { margin-top: 16px; }
+.barLabel { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 5px; font-size: 13px; }
+.barLabel strong, .metrics strong { font-variant-numeric: tabular-nums; }
+.track { height: 13px; background: var(--soft); border-radius: 3px; overflow: hidden; }
+.baseline, .bar { height: 100%; background: var(--muted); border-radius: 3px; }
+.bar { background: var(--accent); }
+.axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-top: 9px; }
+.metrics { margin-top: 12px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.metrics > div { display: flex; flex-direction: column; padding: 10px 14px; border-top: 1px solid var(--line); }
+.metrics span { color: var(--muted); font-size: 13px; }
+.metrics strong { font-size: clamp(24px,4vw,32px); line-height: 1.3; }
+.demo { border: 0; padding: 0; margin: 0; min-width: 0; }
+.demo legend { font-weight: 650; padding: 0; margin-bottom: 12px; }
+.controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; position: relative; }
+.controls > input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.controls > label { display: grid; place-items: center; padding: 10px 5px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); font-weight: 600; cursor: pointer; }
+.controls > input:checked + label { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.controls > input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 3px; }
+.toolList { grid-column: 1 / -1; margin-top: 6px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.toolRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; }
+.toolRow + .toolRow { border-top: 1px solid var(--line); }
+.toolRow > div { min-width: 0; overflow-wrap: anywhere; }
+.group { display: block; color: var(--muted); font-size: 12px; }
+.activeState, .inactiveState { flex-shrink: 0; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.activeState { display: inline-flex; color: var(--accent); }
+.inactiveState { display: none; color: var(--muted); }
+.controls:has(input[value="backend"]:checked) .toolRow[data-group="제품"] .activeState,
+.controls:has(input[value="product"]:checked) .toolRow[data-group="백엔드"] .activeState { display: none; }
+.controls:has(input[value="backend"]:checked) .toolRow[data-group="제품"] .inactiveState,
+.controls:has(input[value="product"]:checked) .toolRow[data-group="백엔드"] .inactiveState { display: inline-flex; }
+@media (max-width: 620px) {
+  .columns { grid-template-columns: 1fr; }
+  .panel { padding: 12px; }
+  .metrics { gap: 6px; }
+  .metrics > div { padding: 10px 4px; }
+}

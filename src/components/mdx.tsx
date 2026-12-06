@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Callout, Comparison, MetricCard, BeforeAfter } from "./ui";
 import { CodeBlock, CodeTabs, MdxPre } from "./code";
 import { ArchitectureDiagram } from "./architecture-diagram";
+import { ProfileArchitecture, ProfileBenchmark, ProfilePlayground } from "./agent-profile-visuals";
 import { NPlusOneVisualizer } from "@/features/lab/n-plus-one";
 import { ConcurrencyVisualizer } from "@/features/lab/concurrency";
 import { StepVisualizer, MvcVisualizer } from "@/features/lab/mvc";
@@ -44,6 +45,9 @@ export const mdxComponents = {
   CodeBlock,
   CodeTabs,
   ArchitectureDiagram,
+  ProfileArchitecture,
+  ProfileBenchmark,
+  ProfilePlayground,
   Comparison,
   MetricCard,
   InteractiveDemo,
