@@ -40,7 +40,7 @@ export function ArchitectureDiagram({
     };
   }, [chart, id, resolvedTheme]);
   return (
-    <figure className="architecture">
+    <figure className="architecture" tabIndex={0} aria-label={caption}>
       <div role="img" aria-label={description || caption}>
         {result.html ? (
           <div
