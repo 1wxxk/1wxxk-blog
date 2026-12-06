@@ -15,12 +15,21 @@ test("article fragment history restores the correct page in both directions",asy
       await anchor.click();
       await expect(page).toHaveURL(/#/);
       const anchored=page.url();
+      const anchorId=decodeURIComponent(new URL(anchored).hash.slice(1));
+      const headingInView=()=>page.evaluate(id=>{
+        const target=document.getElementById(id);
+        if(!target)return false;
+        const r=target.getBoundingClientRect();
+        return r.top>=-8 && r.top<innerHeight/2;
+      },anchorId);
+      await expect.poll(headingInView).toBe(true);
       await expect.poll(()=>page.evaluate(()=>history.state!==null)).toBe(true);
       await page.getByRole("link",{name:"전체 본문 검색"}).click();
       await expect(page.locator("h1")).toHaveText("필요한 지식 찾기");
       await page.goBack();
       await expect(page).toHaveURL(anchored);
       await expect(page.locator("h1")).toHaveText(heading);
+      await expect.poll(headingInView).toBe(true);
       await page.goForward();
       await expect(page).toHaveURL(/\/search$/);
       await expect(page.locator("h1")).toHaveText("필요한 지식 찾기");

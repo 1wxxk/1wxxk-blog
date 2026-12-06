@@ -17,6 +17,9 @@ test("portal history restores routes and anchors",async({page})=>{
   await page.goBack();await expect(page).toHaveURL(first);
   await expect(page.locator("main h1").first()).toHaveText(heading);
   await expect(toc.locator('[data-toc-target="cg-types"]')).toHaveAttribute("aria-current","location");
+  await expect.poll(()=>page.locator("#cg-types").evaluate(el=>{
+   const r=el.getBoundingClientRect();return r.top>=-8&&r.top<innerHeight/2;
+  })).toBe(true);
   await page.goForward();await expect(page).toHaveURL(second);
   await expect(toc.locator('[data-toc-target="cg-money"]')).toHaveAttribute("aria-current","location");
   await page.getByRole("link",{name:"1wxxk 블로그 홈"}).click();

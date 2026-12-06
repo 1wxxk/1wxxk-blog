@@ -682,7 +682,7 @@ input[type="range"] {
   background: var(--soft);
   padding: 4px 7px;
   border-radius: 3px;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--muted) 90%, var(--ink));
 }
 .project-row:hover h3 {
   color: var(--accent);

@@ -19,6 +19,8 @@ export function tocScrollDelta(list, link) {
 /** @param {HTMLElement} list @param {HTMLElement | null} article */
 export function connectArticleToc(list, article) {
   const links = Array.from(list.querySelectorAll('a[href^="#"]'));
+  const mobileToc = article?.querySelector(".mobile-toc");
+  const path = window.location.pathname;
   const targets = links.flatMap((link) => {
     const id = link.getAttribute("href")?.slice(1);
     const element = id ? document.getElementById(id) : null;
@@ -30,6 +32,13 @@ export function connectArticleToc(list, article) {
   /** @type {{id: string, settledY: number | null} | null} */
   let anchorSelection = null;
   let settleTimer = 0;
+  let alignUntil = 0;
+
+  function currentHash() {
+    const fragment = window.location.hash.slice(1);
+    try { return decodeURIComponent(fragment); }
+    catch { return fragment; }
+  }
 
   function revealActive() {
     const link = targets.find((target) => target.id === active)?.link;
@@ -87,13 +96,31 @@ export function connectArticleToc(list, article) {
   function settleAnchor() {
     window.clearTimeout(settleTimer);
     settleTimer = window.setTimeout(() => {
-      if (anchorSelection) anchorSelection.settledY = window.scrollY;
+      if (!anchorSelection) return;
+      // Layout changes (e.g. lazy diagrams) can move a newly requested anchor
+      // after Next has calculated its scroll destination. Correct only while
+      // settling this explicit fragment, not during ordinary reading.
+      const target = targets.find(({ id }) => id === anchorSelection?.id);
+      if (target && window.location.pathname === path &&
+          currentHash() === target.id && performance.now() < alignUntil) {
+        const rect = target.element.getBoundingClientRect();
+        const root = document.documentElement;
+        const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+        const margin = parseFloat(getComputedStyle(target.element).scrollMarginTop) || 0;
+        const atEnd = window.scrollY + innerHeight >= root.scrollHeight - 2;
+        if (Math.abs(rect.top - padding - margin) > 32 &&
+            !(atEnd && rect.top >= padding && rect.top < innerHeight)) {
+          target.element.scrollIntoView({ behavior: "instant", block: "start" });
+        }
+      }
+      anchorSelection.settledY = window.scrollY;
     }, 180);
   }
 
   /** @param {string} id */
   function selectAnchor(id) {
     anchorSelection = { id, settledY: null };
+    alignUntil = performance.now() + 3000;
     setActive(id);
     settleAnchor();
   }
@@ -110,18 +137,17 @@ export function connectArticleToc(list, article) {
     )
       return;
     const target = targets.find(
-      ({ link }) => event.target instanceof Node && link.contains(event.target),
+      ({ link, id }) => event.target instanceof Element &&
+        (link.contains(event.target) ||
+          (mobileToc?.contains(event.target) &&
+            event.target.closest("a")?.getAttribute("href") === "#" + id)),
     );
     if (target) selectAnchor(target.id);
   }
 
   function updateFromHash() {
-    let hash = window.location.hash.slice(1);
-    try {
-      hash = decodeURIComponent(hash);
-    } catch {
-      /* Keep the original fragment. */
-    }
+    if (window.location.pathname !== path) return;
+    const hash = currentHash();
     const target = targets.find(({ id }) => id === hash);
     if (target && anchorSelection?.id !== target.id) selectAnchor(target.id);
     else if (!target) anchorSelection = null;
@@ -135,13 +161,15 @@ export function connectArticleToc(list, article) {
 
   function clearAnchor() {
     anchorSelection = null;
+    alignUntil = 0;
     window.clearTimeout(settleTimer);
     scheduleUpdate();
   }
 
   /** @param {Event} event */
   function interruptAnchor(event) {
-    if (event.target instanceof Node && list.contains(event.target)) return;
+    if (event.target instanceof Node &&
+        (list.contains(event.target) || mobileToc?.contains(event.target))) return;
     clearAnchor();
   }
 
@@ -181,23 +209,34 @@ export function connectArticleToc(list, article) {
   }
 
   list.addEventListener("click", onClick);
+  mobileToc?.addEventListener("click", onClick);
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("wheel", interruptAnchor, { passive: true });
   window.addEventListener("touchstart", interruptAnchor, { passive: true });
+  window.addEventListener("pointerdown", interruptAnchor, { passive: true });
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("resize", scheduleUpdate);
   window.addEventListener("hashchange", updateFromHash);
-  const articleObserver = new ResizeObserver(scheduleUpdate);
+  const articleObserver = new ResizeObserver(() => {
+    if (anchorSelection && performance.now() < alignUntil &&
+        currentHash() === anchorSelection.id) {
+      anchorSelection.settledY = null;
+      settleAnchor();
+    }
+    scheduleUpdate();
+  });
   if (article) articleObserver.observe(article);
   const listObserver = new ResizeObserver(revealActive);
   listObserver.observe(list);
-  scheduleUpdate();
+  updateFromHash();
 
   return () => {
     list.removeEventListener("click", onClick);
+    mobileToc?.removeEventListener("click", onClick);
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("wheel", interruptAnchor);
     window.removeEventListener("touchstart", interruptAnchor);
+    window.removeEventListener("pointerdown", interruptAnchor);
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("resize", scheduleUpdate);
     window.removeEventListener("hashchange", updateFromHash);
