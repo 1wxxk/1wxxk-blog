@@ -49,6 +49,14 @@ test("every exercise reports its height and shares the blog typography", async (
   for (const file of files) {
     const html = await readFile(file, "utf8");
     const name = path.relative(mediaRoot, file);
+    assert.ok(
+      html.includes("new MessageChannel()"),
+      name + ": isolated message port",
+    );
+    assert.ok(
+      html.includes("location.origin, [channel.port2]"),
+      name + ": explicit parent origin",
+    );
     assert.ok(html.includes("data-learn-autoheight"), `${name}: height script`);
     assert.ok(
       html.includes(`"${EXERCISE_HEIGHT_MESSAGE}"`),
@@ -59,8 +67,14 @@ test("every exercise reports its height and shares the blog typography", async (
       `${name}: answers ${EXERCISE_HEIGHT_REQUEST}`,
     );
     assert.ok(html.includes("/*learn-typography*/"), `${name}: typography`);
-    assert.ok(html.includes("data-learn-theme-palette"), name + ": adaptive palette");
-    assert.ok(html.includes("(prefers-color-scheme: light)"), name + ": follows embedded color scheme");
+    assert.ok(
+      html.includes("data-learn-theme-palette"),
+      name + ": adaptive palette",
+    );
+    assert.ok(
+      html.includes("(prefers-color-scheme: light)"),
+      name + ": follows embedded color scheme",
+    );
   }
 });
 

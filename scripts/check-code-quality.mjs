@@ -35,6 +35,7 @@ const lint = new ESLint({ overrideConfigFile: "eslint.quality.config.mjs" });
 const results = await lint.lintFiles([
   "src/**/*.{ts,tsx,js,mjs}",
   "public/my-cheongyak/app.js",
+  "public/my-cheongyak/http-status.js",
 ]);
 const findings = [];
 for (const file of results) {

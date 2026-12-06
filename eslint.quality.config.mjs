@@ -6,7 +6,11 @@ const parser = nextTs.find((entry) => entry.languageOptions?.parser)
 
 export default [
   {
-    files: ["src/**/*.{ts,tsx,js,mjs}", "public/my-cheongyak/app.js"],
+    files: [
+      "src/**/*.{ts,tsx,js,mjs}",
+      "public/my-cheongyak/app.js",
+      "public/my-cheongyak/http-status.js",
+    ],
     languageOptions: {
       parser,
       parserOptions: { ecmaVersion: "latest", sourceType: "module" },

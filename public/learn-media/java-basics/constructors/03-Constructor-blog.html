@@ -281,15 +281,7 @@
   }
 }
 </style>
-<script data-learn-theme-bridge>
-window.addEventListener("message", function (event) {
-  if (event.source !== window.parent || event.origin !== location.origin) return;
-  var data = event.data;
-  if (!data || data.type !== "learn-exercise-theme") return;
-  if (data.theme !== "light" && data.theme !== "dark") return;
-  document.documentElement.dataset.exerciseTheme = data.theme;
-});
-</script>
+
 </head>
 <body>
 
@@ -465,5 +457,40 @@ window.addEventListener("message", function (event) {
   setStage(0);
 </script>
 
-<script data-learn-autoheight>(function(){if(window.parent===window)return;var last=0;function size(){return Math.ceil(document.documentElement.getBoundingClientRect().height);}function send(){var h=size();if(h===last)return;last=h;parent.postMessage({type:"learn-exercise-height",height:h},"*");}if(window.ResizeObserver)new ResizeObserver(send).observe(document.documentElement);addEventListener("message",function(e){var d=e.data;if(d&&d.type==="learn-exercise-request-height"){last=0;send();}});addEventListener("load",send);send();})();</script></body>
+<script data-learn-autoheight>
+(function () {
+  if (window.parent === window) return;
+  var port, retry, last = 0;
+  function send() {
+    var h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+    if (!port || h === last) return;
+    last = h;
+    port.postMessage({type:"learn-exercise-height",height:h});
+  }
+  function connect() {
+    if (port) port.close();
+    var channel = new MessageChannel();
+    port = channel.port1;
+    port.onmessage = function (event) {
+      var data = event.data;
+      if (!data) return;
+      if (data.type === "learn-exercise-request-height") {
+        clearInterval(retry);
+        last = 0;
+        send();
+      }
+      if (data.type === "learn-exercise-theme" && (data.theme === "light" || data.theme === "dark")) {
+        document.documentElement.dataset.exerciseTheme = data.theme;
+      }
+    };
+    window.parent.postMessage({type:"learn-exercise-connect"}, location.origin, [channel.port2]);
+  }
+  if (window.ResizeObserver) new ResizeObserver(send).observe(document.documentElement);
+  window.addEventListener("load", send);
+  retry = setInterval(connect, 500);
+  connect();
+  window.addEventListener("pagehide", function () { clearInterval(retry); if (port) port.close(); });
+  window.addEventListener("pageshow", function (event) { if (event.persisted) { retry = setInterval(connect, 500); connect(); } });
+})();
+</script></body>
 </html>

@@ -21,7 +21,7 @@
     "quality:lighthouse": "lhci autorun",
     "test:coverage": "node scripts/test-coverage.mjs",
     "quality:maintainability": "node scripts/check-code-quality.mjs",
-    "quality:duplicates": "jscpd src public/my-cheongyak/app.js --format javascript,typescript,tsx,jsx --min-lines 8 --min-tokens 80 --threshold 0 --reporters console,json --output .quality-reports/duplication --fail-on-empty",
+    "quality:duplicates": "jscpd src public/my-cheongyak/app.js public/my-cheongyak/http-status.js --format javascript,typescript,tsx,jsx --min-lines 8 --min-tokens 80 --threshold 0 --reporters console,json --output .quality-reports/duplication --fail-on-empty",
     "format:check": "node scripts/check-format.mjs",
     "quality:code": "npm run test:coverage && npm run quality:maintainability && npm run quality:duplicates && npm run format:check"
   },

@@ -33,7 +33,9 @@ function BlogFilters({
   const [tag, setTag] = useState(initialTag);
   const [order, setOrder] = useState<"newest" | "oldest">("newest");
   const sortMenu = useRef<HTMLDetailsElement>(null);
-  const tags = Array.from(new Set(posts.flatMap((p) => p.tags))).sort();
+  const tags = Array.from(new Set(posts.flatMap((p) => p.tags))).sort((a, b) =>
+    a.localeCompare(b, "ko"),
+  );
   const results = filterPosts(posts, query, category, tag, order);
   function clear() {
     setQuery("");

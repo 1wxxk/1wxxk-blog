@@ -36,8 +36,11 @@ export function connectArticleToc(list, article) {
 
   function currentHash() {
     const fragment = window.location.hash.slice(1);
-    try { return decodeURIComponent(fragment); }
-    catch { return fragment; }
+    try {
+      return decodeURIComponent(fragment);
+    } catch {
+      return fragment;
+    }
   }
 
   function revealActive() {
@@ -60,7 +63,9 @@ export function connectArticleToc(list, article) {
     // Keep the destination selected while native smooth scrolling is in flight.
     if (anchorSelection) return;
     const root = document.documentElement;
-    const scrollPadding = parseFloat(getComputedStyle(root).scrollPaddingTop);
+    const scrollPadding = Number.parseFloat(
+      getComputedStyle(root).scrollPaddingTop,
+    );
     const readingLine =
       (Number.isFinite(scrollPadding) ? scrollPadding : 100) + 28;
     const atEnd =
@@ -101,16 +106,28 @@ export function connectArticleToc(list, article) {
       // after Next has calculated its scroll destination. Correct only while
       // settling this explicit fragment, not during ordinary reading.
       const target = targets.find(({ id }) => id === anchorSelection?.id);
-      if (target && window.location.pathname === path &&
-          currentHash() === target.id && performance.now() < alignUntil) {
+      if (
+        target &&
+        window.location.pathname === path &&
+        currentHash() === target.id &&
+        performance.now() < alignUntil
+      ) {
         const rect = target.element.getBoundingClientRect();
         const root = document.documentElement;
-        const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-        const margin = parseFloat(getComputedStyle(target.element).scrollMarginTop) || 0;
+        const padding =
+          Number.parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+        const margin =
+          Number.parseFloat(getComputedStyle(target.element).scrollMarginTop) ||
+          0;
         const atEnd = window.scrollY + innerHeight >= root.scrollHeight - 2;
-        if (Math.abs(rect.top - padding - margin) > 32 &&
-            !(atEnd && rect.top >= padding && rect.top < innerHeight)) {
-          target.element.scrollIntoView({ behavior: "instant", block: "start" });
+        if (
+          Math.abs(rect.top - padding - margin) > 32 &&
+          !(atEnd && rect.top >= padding && rect.top < innerHeight)
+        ) {
+          target.element.scrollIntoView({
+            behavior: "instant",
+            block: "start",
+          });
         }
       }
       anchorSelection.settledY = window.scrollY;
@@ -137,7 +154,8 @@ export function connectArticleToc(list, article) {
     )
       return;
     const target = targets.find(
-      ({ link, id }) => event.target instanceof Element &&
+      ({ link, id }) =>
+        event.target instanceof Element &&
         (link.contains(event.target) ||
           (mobileToc?.contains(event.target) &&
             event.target.closest("a")?.getAttribute("href") === "#" + id)),
@@ -168,8 +186,11 @@ export function connectArticleToc(list, article) {
 
   /** @param {Event} event */
   function interruptAnchor(event) {
-    if (event.target instanceof Node &&
-        (list.contains(event.target) || mobileToc?.contains(event.target))) return;
+    if (
+      event.target instanceof Node &&
+      (list.contains(event.target) || mobileToc?.contains(event.target))
+    )
+      return;
     clearAnchor();
   }
 
@@ -218,8 +239,11 @@ export function connectArticleToc(list, article) {
   window.addEventListener("resize", scheduleUpdate);
   window.addEventListener("hashchange", updateFromHash);
   const articleObserver = new ResizeObserver(() => {
-    if (anchorSelection && performance.now() < alignUntil &&
-        currentHash() === anchorSelection.id) {
+    if (
+      anchorSelection &&
+      performance.now() < alignUntil &&
+      currentHash() === anchorSelection.id
+    ) {
       anchorSelection.settledY = null;
       settleAnchor();
     }
