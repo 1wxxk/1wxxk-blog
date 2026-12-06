@@ -1259,3 +1259,69 @@ details[open] > summary {
     color: var(--accent);
   }
 }
+
+/* Theme the open dropdown too; keep native select semantics and fallback. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  @media (forced-colors: none) {
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"]),
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"])::picker(select) {
+      appearance: base-select;
+    }
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"]) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-inline-size: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"]):open {
+      border-color: var(--accent);
+    }
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"])::picker(select) {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 4px;
+      margin-block: 4px;
+      font: inherit;
+      box-shadow: 0 4px 12px #00000012;
+      max-inline-size: calc(100vw - 24px);
+    }
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"]) option {
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 3px;
+      padding: 8px 10px;
+      min-block-size: 36px;
+      white-space: normal;
+    }
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"]) option:checked {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"]) option:enabled:is(:hover, :focus-visible):not(:checked) {
+      background: var(--soft);
+      color: var(--ink);
+    }
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"]) option:disabled {
+      color: var(--muted);
+      opacity: 0.6;
+    }
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"])::picker-icon {
+      color: var(--muted);
+    }
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"]):open::picker-icon {
+      color: var(--accent);
+      rotate: 180deg;
+    }
+    select:not([multiple]):is(:not([size]), [size="1"], [size="0"]) option::checkmark {
+      color: var(--accent);
+      order: 1;
+      margin-inline-start: auto;
+    }
+  }
+}
