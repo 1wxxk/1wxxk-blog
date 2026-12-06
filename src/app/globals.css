@@ -1242,7 +1242,7 @@ a.breadcrumb:hover {
    the surface, so it stands out from the zebra stripes in both themes. */
 .prose thead th {
   background: color-mix(in srgb, var(--accent) 18%, var(--surface));
-  border-bottom-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-bottom-color: var(--line);
 }
 .prose tbody tr:nth-child(even) td {
   background: var(--bg);
