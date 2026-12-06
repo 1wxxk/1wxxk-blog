@@ -2735,3 +2735,22 @@ html[data-theme-transition="light"]::view-transition-new(root) {
 .project-flow figcaption .muted{color:var(--ink)}
 
 .fixed-diagram-node[aria-pressed=true] small{color:var(--ink)}
+
+/* Match home-path hover: keep the node surface and highlight only its title. */
+@media (hover: hover) {
+  .project-flow .fixed-diagram-node:not(:disabled):hover {
+    background: var(--surface);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+  .project-flow .fixed-diagram-node[aria-pressed="true"]:not(:disabled):hover {
+    background: var(--accent-soft);
+  }
+  .project-flow .fixed-diagram-node:not(:disabled):hover strong {
+    color: var(--bg);
+    background: var(--ink);
+    box-shadow: 3px 0 var(--ink), -3px 0 var(--ink);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+}
