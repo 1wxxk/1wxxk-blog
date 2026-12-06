@@ -1,4 +1,12 @@
 import {test,expect} from "@playwright/test";
+type PortalTestData = {
+  glossary: { aliases?: string[]; term: string }[];
+  documents: { id: string; apiLearning?: {
+    schemas: { name: string; properties: { field: string }[] }[];
+    ops: Record<string, { parameters: { name: string }[] }>;
+  } }[];
+};
+
 test("portal theme matches blog across navigation and tabs",async({page,context})=>{
  await page.emulateMedia({colorScheme:"light",reducedMotion:"no-preference"});
  await page.goto("/");
@@ -200,12 +208,13 @@ test("readable glossary covers prose, API fields, dynamic explanations and prese
  await page.setViewportSize({width:1440,height:900});
  await page.goto("/my-cheongyak/#/docs/architecture");
  const data=await page.evaluate(()=>{
-  const d=(window as any).__PORTAL_DATA__;
-  const names=new Set(d.glossary.flatMap((g:any)=>g.aliases||[g.term]));
+  const d=(window as unknown as { __PORTAL_DATA__: PortalTestData }).__PORTAL_DATA__;
+  const names=new Set(d.glossary.flatMap(g=>g.aliases||[g.term]));
   const fields=new Set<string>();
-  for(const doc of d.documents.filter((x:any)=>x.apiLearning)){
+  for(const doc of d.documents){
+    if(!doc.apiLearning)continue;
    for(const schema of doc.apiLearning.schemas){fields.add(schema.name);for(const p of schema.properties)fields.add(p.field);}
-   for(const o of Object.values(doc.apiLearning.ops) as any[])for(const p of o.parameters)fields.add(p.name);
+   for(const o of Object.values(doc.apiLearning.ops))for(const p of o.parameters)fields.add(p.name);
   }
   return {count:d.glossary.length,missing:[...fields].filter(x=>!names.has(x))};
  });
@@ -245,7 +254,7 @@ test("Korean glossary matches login as a whole word and does not treat quantitie
  await term.click();
  await expect(page.locator(".glossary-popover")).toContainText("본인임을 확인");
  await page.keyboard.press("Escape");
- const docs=await page.evaluate(()=>(window as any).__PORTAL_DATA__.documents.map((d:any)=>d.id) as string[]);
+ const docs=await page.evaluate(()=>(window as unknown as { __PORTAL_DATA__: PortalTestData }).__PORTAL_DATA__.documents.map(d=>d.id));
  for(const id of docs){
   await page.goto("/my-cheongyak/#/docs/"+id);
   await expect(page.locator(".readable-document")).toBeVisible();
