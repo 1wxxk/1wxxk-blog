@@ -1,7 +1,7 @@
 name: Passive web security
 on:
   schedule:
-    - cron: '23 18 * * 2'
+    - cron: "23 18 * * 2"
   workflow_dispatch:
 permissions: {}
 jobs:
@@ -16,7 +16,7 @@ jobs:
           docker run --rm --memory 2g --cpus 2 -v "${RUNNER_TEMP}/zap-report:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy@sha256:5ca82326d46caeb263d64ace43af453219ba1c86375017d079b315680e24e2d7 zap-baseline.py -t https://1wxxk.pages.dev/ -m 1 -T 5 -I -J baseline.json -r baseline.html
       - name: Keep passive scan report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: passive-security-report
           path: ${{ runner.temp }}/zap-report/
