@@ -1,6 +1,7 @@
 name: 기능 개선 제안
 description: 블로그 또는 실습 기능의 개선 아이디어를 제안합니다.
-title: "[Feature] "
+title: "[기능 개선] "
+labels: ["기능 개선"]
 body:
   - type: textarea
     id: problem
