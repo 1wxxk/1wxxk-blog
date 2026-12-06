@@ -237,3 +237,22 @@ test("readable glossary covers prose, API fields, dynamic explanations and prese
  await expect(pop).toBeVisible();
  expect(await pop.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1})).toBeTruthy();
 });
+
+
+test("Korean glossary matches login as a whole word and does not treat quantities as HTTP codes",async({page})=>{
+ await page.goto("/my-cheongyak/#/docs/service-plan");
+ const term=page.locator(".readable-document").getByRole("button",{name:"로그인 용어 설명",exact:true}).first();
+ await term.click();
+ await expect(page.locator(".glossary-popover")).toContainText("본인임을 확인");
+ await page.keyboard.press("Escape");
+ const docs=await page.evaluate(()=>(window as any).__PORTAL_DATA__.documents.map((d:any)=>d.id) as string[]);
+ for(const id of docs){
+  await page.goto("/my-cheongyak/#/docs/"+id);
+  await expect(page.locator(".readable-document")).toBeVisible();
+  const invalid=await page.locator(".readable-document .readable-term").evaluateAll(xs=>xs.filter(x=>{
+   const term=x.textContent||"",after=x.nextSibling?.textContent||"";
+   return (term==="로그"&&after.startsWith("인"))||(/^\d+$/.test(term)&&/^\s*(?:건|개|명|행|회|원|만원|세대|초|분|일|년|개월|%|㎡)/.test(after));
+  }).length);
+  expect(invalid,id).toBe(0);
+ }
+});

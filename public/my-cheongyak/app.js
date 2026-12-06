@@ -2664,6 +2664,30 @@ function getReadableTermIndex(){
  const words=[...entries.keys()].sort((a,b)=>b.length-a.length);
  return readableTermIndex={entries,pattern:new RegExp(words.map(quote).join("|"),"gu")};
 }
+// A suffix must consume the entire remaining Hangul run, not merely its prefix.
+const READABLE_KOREAN_SUFFIX=/^(?:은|는|이|가|을|를|의|에|로|와|과|도|만|부터|까지|에서|에게|보다|처럼|마다|으로|이나|나|뿐|란|에는|에도|에서는|에서도|에선|에게는|로는|으로는|만으로|로만|과는|와는|이므로|이며|이면|이라면|이라고|이라도|인지|인지는|한다|하다|하며|하고|하여|하면|하는|하지|합니다|했습니다|했다|할|해야|해서|해도|해|됨|된|되는|되면|되어|되고|됩니다|되지|됐다|될|되도록|되기|했는지|하는지|하므로|이라서|에만|에서만|부터는|까지는|만을|만이|만은|만의|만큼|의 경우)$/u;
+function isReadableBoundary(text,i,term){
+ const end=i+term.length,before=text[i-1]||"",after=text[end]||"";
+ if(/^[A-Za-z0-9_]/.test(term)&&/[A-Za-z0-9_]/.test(before))return false;
+ if(/[A-Za-z0-9_]$/.test(term)&&/[A-Za-z0-9_]/.test(after))return false;
+ if(/^[가-힣]/.test(term)&&/[가-힣]/.test(before))return false;
+ if(/[가-힣]$/.test(term)&&/[가-힣]/.test(after)){
+  const suffix=text.slice(end).match(/^[가-힣]+/u)?.[0]||"";
+  if(!READABLE_KOREAN_SUFFIX.test(suffix))return false;
+ }
+ return true;
+}
+function isReadableHttpStatus(text,i,term,statusCell){
+ const end=i+term.length,before=text.slice(0,i),after=text.slice(end);
+ if(statusCell&&text.trim()===term)return true;
+ if(/[\d.,-]$/.test(before)||/^[\d.,-]/.test(after))return false;
+ if(/^\s*(?:건|개|명|행|회|원|만원|세대|초|분|일|년|개월|미터|m\b|MB\b|GB\b|%|㎡)/u.test(after))return false;
+ if(/(?:HTTP(?:\s+상태(?:\s*코드)?)?|상태\s*코드|응답\s*코드|오류\s*코드|반환\s*코드)\s*[:=]?\s*(?:\d{3}\s*[/,·]\s*)*$/iu.test(before))return true;
+ if(/^\s*(?:[A-Z][A-Z0-9_]{3,}|OK\b|Not Implemented\b)/u.test(after))return true;
+ if(/^\s*(?:을|를|로|으로|가|이|는|은)?\s*(?:반환|응답|처리|차단|실패|성공|나오면)/u.test(after))return true;
+ if(/(?:반환|응답|오류|실패|성공|처리)\s*[:=]?\s*$/u.test(before))return true;
+ return false;
+}
 function readableGlossary(container){
  const {entries,pattern}=getReadableTermIndex();
  const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT),nodes=[];let n;
@@ -2682,15 +2706,10 @@ function readableGlossary(container){
   const candidates=[];pattern.lastIndex=0;
   for(const match of text.matchAll(pattern)){
    const term=match[0],i=match.index,end=i+term.length,entry=entries.get(term);
-   const before=text[i-1]||"",after=text[end]||"";
-   if(/^[A-Za-z0-9_]/.test(term)&&/[A-Za-z0-9_]/.test(before))continue;
-   if(/[A-Za-z0-9_]$/.test(term)&&/[A-Za-z0-9_]/.test(after))continue;
-   if(/^[가-힣]/.test(term)&&/[가-힣]/.test(before))continue;
-   if(/[가-힣]$/.test(term)&&/[가-힣]/.test(after)&&! /^(?:은|는|이|가|을|를|의|에|로|와|과|도|만|부터|까지|에서|에게|보다|처럼|마다|으로|이나|나|뿐|란|이라|한다|하다|하며|하고|하여|하면|하는|한|된|되는|되면|되어|되고|합니다|됩니다|인|일|일때)/.test(text.slice(end)))continue;
+   if(!isReadableBoundary(text,i,term))continue;
    if(/^\d+$/.test(term)){
-    if(!statusCell&&!code&&!/HTTP|응답|반환|오류|상태 코드|처리|코드/.test(text))continue;
-    if(/[.,\d]/.test(before)||/[.,\d]/.test(after))continue;
-   }else if(entry.context&&!code&&!schema&&!(api&&/^[A-Za-z0-9_]+$/.test(term)))continue;
+    if(!isReadableHttpStatus(text,i,term,statusCell))continue;
+   }else if(entry.context&&!code&&!schema)continue;
    candidates.push({i,end,term,g:entry.g});
   }
   if(!candidates.length)continue;
