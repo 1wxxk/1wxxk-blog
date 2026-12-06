@@ -10,14 +10,14 @@ draft: false
 
 지난 글에서는 [AI 코딩 에이전트의 스킬을 프로젝트별로 분리](/blog/ai-agent-profile-isolation)했습니다. 필요한 도구만 노출할 수 있었지만, 도구 수가 줄어든 만큼 입력 토큰이 감소하지는 않았습니다.
 
-이번에는 질문을 바꿨습니다. **에이전트가 실제로 읽는 컨텍스트에서 무엇을 줄여야 효과가 클까?**
-
-Claude Code의 제작자인 Boris Cherny는 2026년 7월 [Y Combinator Startup School 인터뷰](https://www.ycombinator.com/library/UN-boris-cherny-we-cut-80-of-claude-code-s-prompt)에서 모델이 발전함에 따라 시스템 프롬프트의 필요성을 다시 평가하고, 사용자의 지침·스킬·훅도 주기적으로 재검토하자는 취지의 조언을 했습니다.
-
-이 말을 보고 모든 지침을 삭제하기보다는, 기존 환경을 백업한 뒤 구성 요소를 하나씩 제외해 보기로 했습니다. 작업 안전성, 권한, 답변 방식은 유지하고 실제 효과를 측정하는 것이 목적이었습니다.
+그래서 Claude Code, Codex, Antigravity에서 구성 요소를 하나씩 제외하고, 실제 요청과 개발 과제를 실행해 봤습니다. **가장 큰 효과는 Claude Code의 Claude.ai 자동 연동을 제한했을 때 나타났습니다.** DevStack에서 초기 컨텍스트는 54.4k에서 24.4k로 줄었습니다. 반면 Codex와 Antigravity의 스킬 목록 감소가 같은 크기의 입력 절감으로 이어지지는 않았습니다.
 
 <BeforeAfter label="Claude Code · DevStack 초기 컨텍스트" before="54.4k" after="24.4k" />
 <MetricCard label="초기 컨텍스트 감소율" value="55.1%" note="2026-12-06 로컬 CLI /context 실측. 구독 한도 또는 비용 절감률은 아님." />
+
+결론적으로 Claude Code의 개발용 실행기는 유지하고, 프로젝트별 프로필은 세 에이전트 모두 선택적으로 사용하기로 했습니다. 이번 글에서는 어떤 설정을 줄였는지, 기대와 달랐던 결과는 무엇인지, 실제 작업에 문제가 없었는지를 살펴봅니다.
+
+실험의 계기는 Claude Code의 제작자인 Boris Cherny가 2026년 7월 [Y Combinator Startup School 인터뷰](https://www.ycombinator.com/library/UN-boris-cherny-we-cut-80-of-claude-code-s-prompt)에서 했던 조언이었습니다. 모델의 발전에 따라 프롬프트의 필요성을 다시 평가하고 사용자 지침·스킬·훅도 주기적으로 재검토하자는 취지였습니다. 모든 지침을 삭제하는 대신 기존 환경을 백업하고 작업 안전성, 권한, 답변 방식은 유지하면서 영향을 측정했습니다.
 
 ## 1. 무엇을 측정했을까?
 
@@ -107,7 +107,6 @@ claude --settings "$HOME/.claude/profiles/development.json"
 Codex에서는 플러그인을 비활성화했는데도 내부 스킬이 모델에 전달되는 목록에 남는 문제가 있었습니다. 공식 debug prompt-input으로 확인한 결과, 해당 SKILL.md 파일의 정확한 경로를 세션 필터에 전달했을 때 스킬이 제외됐습니다.
 
 프론트엔드 프로필의 제외 대상 전체를 명령행으로 넘기려 하자 Windows 명령줄 길이 제한을 초과했습니다. 그래서 세션용 임시 named profile을 생성하고 사용 후 정리하도록 기존 실행기를 보완했습니다.
-
 
 | 동일 Java 검토 과제 | 전체 프로필 | 프론트엔드 프로필 |
 | --- | ---: | ---: |

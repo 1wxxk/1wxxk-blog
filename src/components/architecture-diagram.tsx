@@ -48,19 +48,15 @@ export function ArchitectureDiagram({
             dangerouslySetInnerHTML={{ __html: result.html }}
           />
         ) : (
-          <pre className="architecture-fallback">
+          <div className="architecture-fallback" role="status">
             {result.error
-              ? "다이어그램을 표시하지 못했습니다. 아래 원본을 확인해 주세요.\n"
-              : "다이어그램을 불러오는 중입니다.\n"}
-            {chart}
-          </pre>
+              ? "다이어그램을 표시하지 못했습니다."
+              : "다이어그램을 불러오는 중입니다."}
+            {description && <p>{description}</p>}
+          </div>
         )}
       </div>
       <figcaption>{caption}</figcaption>
-      <details>
-        <summary>다이어그램 텍스트 원본</summary>
-        <pre className="architecture-fallback">{chart}</pre>
-      </details>
     </figure>
   );
 }

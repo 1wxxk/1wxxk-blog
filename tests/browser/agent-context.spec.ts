@@ -5,6 +5,11 @@ test("context benchmark charts render accurate labels in both themes and widths"
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/blog/ai-agent-context-optimization");
+  const diagram = page.locator("figure.architecture");
+  await expect(diagram).toHaveCount(1);
+  await expect(diagram.locator("svg")).toBeVisible({ timeout: 15000 });
+  await expect(diagram.locator("details, pre")).toHaveCount(0);
+  await expect(diagram).not.toContainText("flowchart TD");
   const visuals = page.locator("[data-context-visual]");
   await expect(visuals).toHaveCount(4);
   await expect(page.locator('[data-context-visual="ablation"]')).toContainText("36.2k");
@@ -26,4 +31,14 @@ test("context benchmark charts render accurate labels in both themes and widths"
     }
   }
   expect(errors).toEqual([]);
+});
+
+test("diagram loading and error fallback never display Mermaid source", async ({ page }) => {
+  await page.route("**/_next/static/chunks/**", route => route.abort());
+  await page.goto("/blog/ai-agent-context-optimization");
+  const diagram = page.locator("figure.architecture");
+  await expect(diagram).toBeVisible();
+  await expect(diagram).not.toContainText("flowchart TD");
+  await expect(diagram.locator("details, pre")).toHaveCount(0);
+  await expect(diagram).toContainText("새 세션에는 전역 지침과 도구 발견 정보가 포함되며");
 });

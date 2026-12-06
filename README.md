@@ -63,6 +63,8 @@ URL 미설정 시 기본값은 `http://localhost:3100`입니다. 이때 robots�
 
 ## 새 Writing 글 작성
 
+Writing의 문체, 근거, 시각화 선택 및 게시 검증은 [블로그 작성·시각화·게시 지침](docs/blog-writing-guidelines.md)을 따릅니다. 다이어그램 텍스트 원본은 독자에게 노출하지 않습니다.
+
 `content/posts/my-new-article.mdx`를 만듭니다. 파일명은 영문 소문자·숫자·하이픈만 사용합니다. 파일명이 URL이 됩니다.
 
 ```mdx
