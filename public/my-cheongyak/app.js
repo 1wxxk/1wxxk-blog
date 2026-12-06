@@ -1997,7 +1997,7 @@ function renderHome() {
         <div class="callout">
           <div class="callout-title">${ICONS.alert} 설계 문서 기준 포털 · 서비스 코드 미생성 상태</div>
           <p>
-            현재 원본 저장소(<code>origin/develop@${esc(DATA.sourceHeadShort)}</code>)에는 상세 설계문서·OpenAPI 계약·공공데이터 PoC·UI 프로토타입만 존재하며,
+            기존 설계 문서는 <code>origin/develop@${esc(DATA.sourceHeadShort)}</code> 기준이며, <a href="#/docs/ci-cd">CI/CD 운영 기준</a>은 이후 저장소 보호 설정까지 반영한 별도 최신 문서입니다.
             Spring Boot 서비스 코드와 DB 마이그레이션은 3단계 공통 기반 PR에서 생성 예정입니다.
             포털의 코드·SQL·시뮬레이션은 모두 <strong>설계 예정·가상 예시</strong>로 구분해 표기합니다.
           </p>
