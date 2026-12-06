@@ -1,0 +1,22 @@
+name: 기능 개선 제안
+description: 블로그 또는 실습 기능의 개선 아이디어를 제안합니다.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 해결하고 싶은 문제
+      description: 어떤 상황에서 불편했는지 설명해 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 제안하는 개선 방향
+      description: 기대하는 동작 또는 해결 방법을 작성해 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 대안 또는 참고 사례 (선택)

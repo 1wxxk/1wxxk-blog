@@ -1,0 +1,41 @@
+name: 오류 제보
+description: 블로그, 학습 자료, 실습 또는 포털의 기능 오류를 제보합니다.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: 보안 취약점이나 개인정보 노출은 공개 이슈가 아닌 비공개 보안 신고를 이용해 주세요.
+  - type: input
+    id: page
+    attributes:
+      label: 발생한 페이지
+      description: 문제가 발생한 URL 또는 메뉴를 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 발생한 문제와 기대 동작
+      description: 실제로 어떤 일이 발생했고 어떻게 동작해야 하는지 작성해 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법
+      placeholder: |
+        1. 페이지 접속
+        2. 버튼 클릭
+        3. 오류 확인
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 사용 환경 (선택)
+      placeholder: 예) Windows / Chrome / 다크 모드
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 스크린샷 또는 로그 (선택)
+      description: 토큰, 개인정보, 내부 자료를 제거한 뒤 첨부해 주세요.
