@@ -44,3 +44,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - SonarJS selected maintainability rules and Knip use quality-baseline.json to reject new findings. Do not update the baseline just to hide a regression. Review each new finding, remove resolved baseline entries when appropriate, and document justified exceptions.
 - jscpd detects duplicates of at least 8 lines and 80 tokens in src and portal app.js. Prettier checks changed code/config files, not all legacy files or generated content. Preserve existing MDX and portal assets.
 - SonarJS is not a SonarQube server or full quality gate. Full SonarQube integration requires a separately authorized project and CI credential.
+
+### SonarQube Cloud
+- Public blog repository: SonarQube Cloud project `1wxxk_1wxxk-blog`, organization `hwkimv`. Use the GitHub Actions secret `SONAR_TOKEN`; never print, commit or reuse it in other services.
+- Analyze main and trusted same-repository pull requests; enable PR analysis with repository variable `SONAR_PR_ENABLED=true` after the first successful main scan. Fork/Dependabot PRs continue to use existing secret-free required quality checks. Do not use pull_request_target to analyze untrusted code.
+- Keep the official scan action SHA pinned and verify upstream updates. Import real V8 LCOV; full Sonar coverage includes source files not covered by unit tests, unlike the local loaded-module measurement. Wait for the Quality Gate; never lower the gate or exclude source merely to pass it.
+- The Sonar workflow is separate from the existing required checks. Require its status for merging only after verifying a successful trusted PR run; Cloudflare deploys main independently. Do not claim a deployment gate without verifying it.
+
+## PR 및 이슈 템플릿
+- 모든 PR은 `.github/PULL_REQUEST_TEMPLATE.md`의 항목에 맞추고, 실제 변경 이유·영향 범위·검증 결과·미해결 문제를 기록한다. 해당 없는 검사는 N/A로 표시하고 실행하지 않은 검사를 체크하지 않는다.
+- 오류 제보, 콘텐츠 수정, 기능 제안은 해당 Issue Form을 사용한다. 취약점은 `SECURITY.md`에 따라 비공개 신고한다. 외부 기여자는 `CONTRIBUTING.md`를 참고한다.
