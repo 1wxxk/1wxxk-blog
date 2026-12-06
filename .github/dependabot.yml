@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    labels:
+      - "의존성"
+      - "자바스크립트"
     open-pull-requests-limit: 5
     groups:
       compatible-npm:
@@ -14,4 +17,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    labels:
+      - "의존성"
+      - "깃허브 액션"
     open-pull-requests-limit: 3
