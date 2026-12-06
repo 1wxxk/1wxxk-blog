@@ -8,7 +8,7 @@
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1 --port 3100",
     "lint": "eslint .",
-    "lint:source": "eslint src tests scripts/promote-java-lessons.mjs scripts/serve-export.mjs scripts/smoke.mjs",
+    "lint:source": "eslint src tests scripts/promote-java-lessons.mjs scripts/serve-export.mjs scripts/smoke.mjs scripts/check-code-quality.mjs scripts/check-format.mjs scripts/test-coverage.mjs eslint.quality.config.mjs",
     "format": "prettier --write src tests scripts *.ts *.mjs package.json tsconfig.json",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
@@ -18,7 +18,12 @@
     "quality:security:all": "npm audit --audit-level=high",
     "postbuild": "pagefind --site out",
     "test:e2e": "playwright test",
-    "quality:lighthouse": "lhci autorun"
+    "quality:lighthouse": "lhci autorun",
+    "test:coverage": "node scripts/test-coverage.mjs",
+    "quality:maintainability": "node scripts/check-code-quality.mjs",
+    "quality:duplicates": "jscpd src public/my-cheongyak/app.js --format javascript,typescript,tsx,jsx --min-lines 8 --min-tokens 80 --threshold 0 --reporters console,json --output .quality-reports/duplication --fail-on-empty",
+    "format:check": "node scripts/check-format.mjs",
+    "quality:code": "npm run test:coverage && npm run quality:maintainability && npm run quality:duplicates && npm run format:check"
   },
   "engines": {
     "node": ">=20.9.0"
@@ -52,6 +57,9 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.3",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "jscpd": "5.4.3",
+    "knip": "6.52.0",
     "pagefind": "1.6.0",
     "prettier": "^3.9.10",
     "tsx": "^4.23.15",
