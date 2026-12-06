@@ -30,3 +30,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - main 푸시 전 `npm run lint:source`, 타입 검사, 단위 테스트, 정적 빌드, 전체 Playwright 브라우저 회귀 검사를 실행한다. 소스 lint의 검사 범위는 직접 관리하는 src/tests 및 추적된 스크립트이며 외부 번들을 무리하게 수정하지 않는다.
 - 내부 링크·정적 리소스·목차 앵커·SEO 메타데이터·RSS·sitemap·robots·검색 인덱스·404·보안 정책을 실제 빌드에서 확인한다. 외부 링크 가용성과 운영 보안 헤더는 별도로 검증한다.
 - CI는 main 푸시와 PR에서 기능/접근성/성능/보안 검사를 실행한다. Lighthouse 경고와 npm audit 실패를 숨기지 않으며 자동 강제 업그레이드를 하지 않는다. 운영 배포가 CI에 의해 차단되는지는 별도 배포 설정을 확인한다.
+
+## CI/CD 보안
+- 운영 및 개발 의존성의 High/Critical 취약점은 CI 실패로 처리한다. Moderate도 검토하고 무리한 다운그레이드·강제 업그레이드는 하지 않는다.
+- Actions는 공식 릴리스의 전체 SHA, 외부 보안 도구는 고정 버전과 SHA-256 또는 이미지 digest로 검증한다. 체크아웃 자격 증명은 저장하지 않고 기본 토큰은 읽기 전용으로 유지한다.
+- Gitleaks, actionlint, zizmor, 제한된 Semgrep 공식 규칙을 CI에서 실행한다. HTML 삽입 후보는 데이터 흐름을 검토하며 단순 패턴을 취약점으로 확정하지 않는다. 비밀값을 로그에 남기지 않는다.
+- Dependabot 업데이트 PR은 검증 후 병합하고 주간 보안 검사와 ZAP 결과를 확인한다. ZAP은 소유한 공개 사이트의 시간 제한 passive baseline만 사용한다.
+- Cloudflare 자동 배포가 CI에 의해 실제로 차단되는지 별도 확인한다. 인증 정보 없이 기존 자동 배포를 비활성화하지 않는다. CSP 변경은 iframe, 검색, 다이어그램, 테마 전환과 운영 헤더를 검증한다.

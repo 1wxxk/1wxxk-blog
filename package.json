@@ -15,6 +15,7 @@
     "smoke": "node scripts/smoke.mjs",
     "check": "npm run lint:source && npm run typecheck && npm test && npm run build && npm run test:e2e",
     "quality:security": "npm audit --omit=dev --audit-level=high",
+    "quality:security:all": "npm audit --audit-level=high",
     "postbuild": "pagefind --site out",
     "test:e2e": "playwright test",
     "quality:lighthouse": "lhci autorun"

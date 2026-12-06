@@ -84,3 +84,21 @@ test("export contains security policy for sandboxed exercises", async () => {
     expect(exercise).toContain(directive);
   }
 });
+
+test("served security headers preserve allowed iframe boundaries", async ({ request }) => {
+  for (const route of ["/", "/my-cheongyak/"]) {
+    const res=await request.get(route);
+    const headers=res.headers();
+    expect(headers["content-security-policy"]).toContain("default-src 'self'");
+    expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+    expect(headers["content-security-policy"]).toContain("object-src 'none'");
+    expect(headers["permissions-policy"]).toBe("camera=(), microphone=(), geolocation=()");
+    expect(headers["x-frame-options"]).toBe("DENY");
+  }
+  const res=await request.get("/learn-media/java-basics/classes-and-data/07-quiz-blog.html");
+  const headers=res.headers();
+  expect(headers["content-security-policy"]).toContain("default-src 'none'");
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'self'");
+  expect(headers["content-security-policy"]).not.toContain("frame-ancestors 'none'");
+  expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
+});
