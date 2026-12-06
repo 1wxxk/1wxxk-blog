@@ -1,0 +1,64 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test("CI/CD guide exposes both source and visual reading modes", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/my-cheongyak/#/");
+  await page
+    .getByRole("link", { name: "CI/CD 운영 기준", exact: true })
+    .click();
+  await expect(page.locator(".readable-document")).toBeVisible();
+  await expect(page.locator(".ci-summary > div")).toHaveCount(3);
+  await expect(page.locator(".ci-flow")).toHaveCount(3);
+  await expect(page.locator(".doc-toc-list a")).toHaveCount(10);
+  const anchors = await page
+    .locator(".doc-toc-list a")
+    .evaluateAll((links) =>
+      links.map((link) => link.getAttribute("data-toc-target")!),
+    );
+  expect(
+    await page.evaluate(
+      (ids) => ids.every((id) => !!document.getElementById(id)),
+      anchors,
+    ),
+  ).toBeTruthy();
+  await page.locator("#tab-original").click();
+  await expect(page.locator(".doc-toc-list a")).toHaveCount(10);
+  expect(
+    await page.evaluate(
+      (ids) => ids.every((id) => !!document.getElementById(id)),
+      anchors,
+    ),
+  ).toBeTruthy();
+  await page.locator("#tab-beginner").click();
+  await expect(page.locator(".ci-summary")).toBeVisible();
+  await page.locator(".doc-toc-list a").nth(2).click();
+  await expect(page.locator(".doc-toc-list a").nth(2)).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  await page.goto("/my-cheongyak/#/docs/ci-cd");
+  await page.screenshot({ path: "test-results/ci-guide-light.png" });
+  await page.locator("#theme-toggle-btn").click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.screenshot({ path: "test-results/ci-guide-dark.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/my-cheongyak/#/docs/ci-cd");
+  await expect(page.locator(".doc-mobile-toc")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  ).toBeTruthy();
+  await page.screenshot({ path: "test-results/ci-guide-mobile.png" });
+  const results = await new AxeBuilder({ page })
+    .include(".doc-main")
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
+  expect(errors).toEqual([]);
+});
