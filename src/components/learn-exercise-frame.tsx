@@ -2,10 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "./tab-theme";
-import {
-  EXERCISE_HEIGHT_REQUEST,
-  parseExerciseHeight,
-} from "@/lib/exercise-height";
+import { createExerciseChannel } from "@/lib/exercise-channel";
 
 export function LearnExerciseFrame({
   src,
@@ -15,60 +12,29 @@ export function LearnExerciseFrame({
   title: string;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const port = useRef<MessagePort | null>(null);
+  const channel = useRef<ReturnType<typeof createExerciseChannel> | null>(null);
   const { resolvedTheme } = useTheme();
-  const theme = useRef(resolvedTheme);
   const [height, setHeight] = useState<number | null>(null);
 
   useEffect(() => {
-    theme.current = resolvedTheme;
-    if (resolvedTheme) {
-      port.current?.postMessage({
-        type: "learn-exercise-theme",
-        theme: resolvedTheme,
-      });
-    }
-  }, [resolvedTheme]);
-
-  useEffect(() => {
-    function onMessage(event: MessageEvent) {
-      // Sandboxed frames intentionally have an opaque origin. Only the
-      // exact iframe window may transfer a dedicated communication port.
-      if (
-        event.origin !== "null" ||
-        event.source !== frame.current?.contentWindow
-      )
-        return;
-      if (
-        event.data?.type !== "learn-exercise-connect" ||
-        event.ports.length !== 1
-      )
-        return;
-      port.current?.close();
-      const channel = event.ports[0];
-      port.current = channel;
-      channel.onmessage = (message) => {
-        const next = parseExerciseHeight(message.data);
-        if (next !== null) setHeight(next);
-      };
-      const currentTheme =
-        theme.current ??
-        (document.documentElement.classList.contains("dark")
-          ? "dark"
-          : "light");
-      channel.postMessage({
-        type: "learn-exercise-theme",
-        theme: currentTheme,
-      });
-      channel.postMessage({ type: EXERCISE_HEIGHT_REQUEST });
-    }
-    window.addEventListener("message", onMessage);
+    const connection = createExerciseChannel(
+      () => frame.current?.contentWindow,
+      () =>
+        document.documentElement.classList.contains("dark") ? "dark" : "light",
+      setHeight,
+    );
+    channel.current = connection;
+    window.addEventListener("message", connection.receive);
     return () => {
-      window.removeEventListener("message", onMessage);
-      port.current?.close();
-      port.current = null;
+      window.removeEventListener("message", connection.receive);
+      connection.close();
+      channel.current = null;
     };
   }, [src]);
+
+  useEffect(() => {
+    channel.current?.setTheme(resolvedTheme);
+  }, [src, resolvedTheme]);
 
   return (
     <iframe

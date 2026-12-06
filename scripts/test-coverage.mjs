@@ -10,6 +10,7 @@ const run = spawnSync(
     "--test",
     "--experimental-test-coverage",
     "--test-coverage-include=src/**",
+    "--test-coverage-include=public/my-cheongyak/http-status.js",
     "--test-coverage-lines=80",
     "--test-coverage-branches=91",
     "--test-coverage-functions=93",
