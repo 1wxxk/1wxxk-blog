@@ -1202,3 +1202,60 @@ html.dark .diagram-stage-dark{display:block}
 code .readable-term,dt .readable-term{font:inherit}
 .schema-name{margin:0 0 8px!important;font-size:13px}
 .diagram-dialog .glossary-popover{z-index:500}
+/* Match the blog's title-only hover without changing persistent selection. */
+@media (hover: hover) {
+  .fixed-diagram-node:not(:disabled):hover {
+    border-color: var(--accent);
+  }
+  .fixed-diagram-node:not(:disabled):hover strong {
+    color: var(--bg);
+    background: var(--ink);
+    box-shadow: 3px 0 var(--ink), -3px 0 var(--ink);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+}
+
+/* Keep portal controls aligned with blog tokens in both themes. */
+.chip {
+  border-radius: 4px;
+}
+.chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.tab-btn[aria-selected="true"],
+.btn.ghost[aria-expanded="true"],
+.icon-btn[aria-expanded="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+input[type="checkbox"], input[type="radio"], input[type="range"] {
+  accent-color: var(--accent);
+}
+details > summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+details[open] > summary {
+  color: var(--accent);
+}
+@media (hover: hover) {
+  details > summary:hover {
+    color: var(--accent);
+  }
+  .chip:not([aria-pressed="true"]):hover,
+  .tab-btn:not([aria-selected="true"]):hover {
+    background: var(--soft);
+    color: var(--ink);
+  }
+  .api-flow-step:not(:disabled):hover {
+    border-color: var(--accent);
+  }
+  .btn.ghost[aria-expanded="true"]:hover,
+  .icon-btn[aria-expanded="true"]:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+}

@@ -256,3 +256,86 @@ test("Korean glossary matches login as a whole word and does not treat quantitie
   expect(invalid,id).toBe(0);
  }
 });
+
+test("portal diagram hover preserves selected paths and highlights only titles", async ({ page }, testInfo) => {
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/my-cheongyak/#/cheongyak");
+  const tree = page.locator(".fixed-d3-tree").filter({has:page.locator("[data-fixed-node=rent]")});
+  const rent = tree.locator("[data-fixed-node=rent]");
+  await rent.click();
+  const node = tree.locator(".fixed-diagram-node[aria-pressed=false]:not(.is-related)").first();
+  const title = node.locator("strong");
+  const subtitle = node.locator("small");
+  for (const mode of ["light", "dark"] as const) {
+    await page.evaluate(mode => window.__tabTheme?.set(mode), mode);
+    await page.mouse.move(0,0);
+    await expect(rent).toHaveAttribute("aria-pressed","true");
+    const active = await tree.locator("path.is-active").count();
+    const base = await node.evaluate(el=>getComputedStyle(el).backgroundColor);
+    const border = await node.evaluate(el=>getComputedStyle(el).borderColor);
+    const sub = await subtitle.evaluate(el=>getComputedStyle(el).color);
+    const bounds = await node.boundingBox();
+    await node.hover();
+    expect(await node.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(base);
+    expect(await node.evaluate(el=>getComputedStyle(el).borderColor)).not.toBe(border);
+    expect(await title.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+    expect(await subtitle.evaluate(el=>getComputedStyle(el).color)).toBe(sub);
+    expect(await node.boundingBox()).toEqual(bounds);
+    await expect(rent).toHaveAttribute("aria-pressed","true");
+    await expect(node).toHaveAttribute("aria-pressed","false");
+    expect(await tree.locator("path.is-active").count()).toBe(active);
+    await tree.screenshot({path:testInfo.outputPath("portal-hover-"+mode+".png")});
+    await page.mouse.move(0,0);
+    expect(await title.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  }
+  await node.focus();
+  await page.keyboard.press("Enter");
+  await expect(rent).toHaveAttribute("aria-pressed","false");
+  await expect(tree.locator("[aria-pressed=true]")).toHaveCount(1);
+});
+
+test("portal toggles share blog theme tokens and preserve behavior", async ({ page }) => {
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/my-cheongyak/#/docs");
+  const chips = page.locator("[data-filter-imp]");
+  await expect(chips.first()).toBeVisible();
+  for (const mode of ["light","dark"] as const) {
+    await page.evaluate(mode => window.__tabTheme?.set(mode), mode);
+    const selected = chips.locator("xpath=self::*[@aria-pressed='true']");
+    await expect(selected).toHaveCount(1);
+    expect(await selected.evaluate(el => {
+      const cs=getComputedStyle(el);
+      const probe=document.createElement("span");
+      probe.style.color="var(--accent)";
+      probe.style.backgroundColor="var(--accent-soft)";
+      el.append(probe);
+      const ps=getComputedStyle(probe);
+      const ok=cs.color===ps.color && cs.backgroundColor===ps.backgroundColor && cs.borderTopColor===ps.color;
+      probe.remove();
+      return ok;
+    })).toBe(true);
+    await chips.locator("xpath=self::*[@aria-pressed='false']").first().click();
+    await expect(chips.locator("xpath=self::*[@aria-pressed='true']")).toHaveCount(1);
+  }
+  for (const mode of ["light","dark"] as const) {
+    await page.goto("/my-cheongyak/?theme-test="+mode+"#/docs/openapi-first");
+    await page.evaluate(mode => window.__tabTheme?.set(mode), mode);
+    await page.locator("#tab-beginner").click();
+    await expect(page.locator("#tab-beginner")).toHaveAttribute("aria-selected","true");
+    const summary=page.locator(".readable-document details.fold > summary").filter({hasText:"요청 데이터 예시"}).first();
+    await expect(summary).toBeVisible();
+    const fold=summary.locator("..");
+    if(await fold.getAttribute("open")===null) await summary.click();
+    await expect(fold).toHaveAttribute("open","");
+    expect(await summary.evaluate(el=>{
+      const p=document.createElement("span"); p.style.color="var(--accent)"; el.append(p);
+      const ok=getComputedStyle(el).color===getComputedStyle(p).color; p.remove(); return ok;
+    })).toBe(true);
+    await summary.focus();
+    await summary.press("Enter");
+    await expect(fold).not.toHaveAttribute("open","");
+    const other=page.locator(".tab-btn[aria-selected=false]").first();
+    await other.click();
+    await expect(page.locator(".tab-btn[aria-selected=true]")).toHaveCount(1);
+  }
+});
