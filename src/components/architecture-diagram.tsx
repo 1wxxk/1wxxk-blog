@@ -19,7 +19,7 @@ export function ArchitectureDiagram({
   });
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    void (async () => {
       try {
         const { default: mermaid } = await import("mermaid");
         mermaid.initialize({

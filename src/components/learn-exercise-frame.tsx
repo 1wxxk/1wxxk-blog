@@ -7,9 +7,6 @@ import {
   parseExerciseHeight,
 } from "@/lib/exercise-height";
 
-/** The exercise page posts its own height; the frame follows it so there is
- *  no empty space under short exercises (the frame stays sandboxed, so the
- *  parent cannot measure the content itself). */
 export function LearnExerciseFrame({
   src,
   title,
@@ -18,46 +15,66 @@ export function LearnExerciseFrame({
   title: string;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const port = useRef<MessagePort | null>(null);
   const { resolvedTheme } = useTheme();
+  const theme = useRef(resolvedTheme);
   const [height, setHeight] = useState<number | null>(null);
 
   useEffect(() => {
-    function onMessage(event: MessageEvent) {
-      if (event.source !== frame.current?.contentWindow) return;
-      const next = parseExerciseHeight(event.data);
-      if (next !== null) setHeight(next);
-    }
-    window.addEventListener("message", onMessage);
-    // A small exercise can finish loading before this listener exists, so ask
-    // for its height now; one that loads later announces itself on its own.
-    frame.current?.contentWindow?.postMessage(
-      { type: EXERCISE_HEIGHT_REQUEST },
-      "*",
-    );
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
-
-  useEffect(() => {
+    theme.current = resolvedTheme;
     if (resolvedTheme) {
-      frame.current?.contentWindow?.postMessage(
-        { type: "learn-exercise-theme", theme: resolvedTheme },
-        "*",
-      );
+      port.current?.postMessage({
+        type: "learn-exercise-theme",
+        theme: resolvedTheme,
+      });
     }
   }, [resolvedTheme]);
+
+  useEffect(() => {
+    function onMessage(event: MessageEvent) {
+      // Sandboxed frames intentionally have an opaque origin. Only the
+      // exact iframe window may transfer a dedicated communication port.
+      if (
+        event.origin !== "null" ||
+        event.source !== frame.current?.contentWindow
+      )
+        return;
+      if (
+        event.data?.type !== "learn-exercise-connect" ||
+        event.ports.length !== 1
+      )
+        return;
+      port.current?.close();
+      const channel = event.ports[0];
+      port.current = channel;
+      channel.onmessage = (message) => {
+        const next = parseExerciseHeight(message.data);
+        if (next !== null) setHeight(next);
+      };
+      const currentTheme =
+        theme.current ??
+        (document.documentElement.classList.contains("dark")
+          ? "dark"
+          : "light");
+      channel.postMessage({
+        type: "learn-exercise-theme",
+        theme: currentTheme,
+      });
+      channel.postMessage({ type: EXERCISE_HEIGHT_REQUEST });
+    }
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      port.current?.close();
+      port.current = null;
+    };
+  }, [src]);
 
   return (
     <iframe
       ref={frame}
       src={src}
       title={title}
-      onLoad={() => {
-        const theme = resolvedTheme ?? (document.documentElement.classList.contains("dark") ? "dark" : "light");
-        frame.current?.contentWindow?.postMessage(
-          { type: "learn-exercise-theme", theme },
-          "*",
-        );
-      }}
       loading="lazy"
       sandbox="allow-scripts"
       style={height === null ? undefined : { height }}
