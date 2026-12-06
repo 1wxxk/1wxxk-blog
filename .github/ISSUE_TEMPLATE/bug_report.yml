@@ -1,6 +1,7 @@
 name: 오류 제보
 description: 블로그, 학습 자료, 실습 또는 포털의 기능 오류를 제보합니다.
-title: "[Bug] "
+title: "[버그] "
+labels: ['버그']
 body:
   - type: markdown
     attributes:

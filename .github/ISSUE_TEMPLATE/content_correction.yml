@@ -1,6 +1,7 @@
 name: 글 내용 수정 제안
 description: 기술 설명, 실습 코드, 링크, 오탈자 등 콘텐츠 오류를 제보합니다.
-title: "[Content] "
+title: "[문서] "
+labels: ['문서']
 body:
   - type: input
     id: page
