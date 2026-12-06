@@ -59,6 +59,8 @@ test("every exercise reports its height and shares the blog typography", async (
       `${name}: answers ${EXERCISE_HEIGHT_REQUEST}`,
     );
     assert.ok(html.includes("/*learn-typography*/"), `${name}: typography`);
+    assert.ok(html.includes("data-learn-theme-palette"), name + ": adaptive palette");
+    assert.ok(html.includes("(prefers-color-scheme: light)"), name + ": follows embedded color scheme");
   }
 });
 
