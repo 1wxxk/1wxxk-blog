@@ -5,6 +5,7 @@ import { Callout, Comparison, MetricCard, BeforeAfter } from "./ui";
 import { CodeBlock, CodeTabs, MdxPre } from "./code";
 import { ArchitectureDiagram } from "./architecture-diagram";
 import { ProfileArchitecture, ProfileBenchmark, ProfilePlayground } from "./agent-profile-visuals";
+import { ContextAblationChart, ContextProgressChart, ContextSkillChart, ContextInputChart } from "./agent-context-visuals";
 import { NPlusOneVisualizer } from "@/features/lab/n-plus-one";
 import { ConcurrencyVisualizer } from "@/features/lab/concurrency";
 import { StepVisualizer, MvcVisualizer } from "@/features/lab/mvc";
@@ -48,6 +49,10 @@ export const mdxComponents = {
   ProfileArchitecture,
   ProfileBenchmark,
   ProfilePlayground,
+  ContextAblationChart,
+  ContextProgressChart,
+  ContextSkillChart,
+  ContextInputChart,
   Comparison,
   MetricCard,
   InteractiveDemo,

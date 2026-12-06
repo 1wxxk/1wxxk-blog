@@ -47,15 +47,7 @@ Claude Code의 제작자인 Boris Cherny는 2026년 7월 [Y Combinator Startup S
 
 처음에는 CLAUDE.md가 너무 긴 것이 원인이라고 생각했습니다. 하지만 같은 홈 디렉터리에서 /context를 비교한 결과, 더 큰 영향을 주는 것은 Claude.ai 자동 연동이었습니다.
 
-| 제외 조건 | 초기 컨텍스트 | 기본 대비 감소 |
-| --- | ---: | ---: |
-| 기본 | 58.4k | 기준 |
-| Claude.ai MCP 자동 연동 제외 | 36.2k | 38.0% |
-| 전체 MCP 제외 | 34.8k | 40.4% |
-| Claude.ai MCP 및 스킬·플러그인 동기화 제한 | 31.3k | 46.4% |
-| Safe Mode | 18.3k | 68.7% |
-
-<BeforeAfter label="Claude.ai MCP 자동 연동만 제외" before="58.4k" after="36.2k" />
+<ContextAblationChart />
 
 MCP를 모두 제거했을 때와 Claude.ai MCP만 제외했을 때의 차이는 1.4k였습니다. 개발에 필요한 로컬 MCP까지 제거할 이유는 크지 않았습니다.
 
@@ -104,12 +96,7 @@ claude --settings "$HOME/.claude/profiles/development.json"
 
 답변 원칙은 요약하지 않고 기존 원문으로 복원했습니다. 원문 복원으로 Claude Code 초기 컨텍스트가 약 500토큰 증가했지만, 원하는 설명 방식과 학습 경험을 유지하는 것이 더 중요하다고 판단했습니다.
 
-| DevStack에서 측정한 단계 | 초기 컨텍스트 |
-| --- | ---: |
-| 최초 구성 | 54.4k |
-| 개발용 MCP·동기화 제한 | 28.6k |
-| 지침 경량화 | 23.9k |
-| 답변 원문 복원 후 | 24.4k |
+<ContextProgressChart />
 
 최초 구성 대비 약 55.1% 감소했습니다. 이후 전역 운영 지침을 조금 수정했지만, 해당 수정 후의 /context를 다시 측정하지 않았으므로 위 결과를 최종 현재값으로 단정하지 않습니다.
 
@@ -121,7 +108,6 @@ Codex에서는 플러그인을 비활성화했는데도 내부 스킬이 모델�
 
 프론트엔드 프로필의 제외 대상 전체를 명령행으로 넘기려 하자 Windows 명령줄 길이 제한을 초과했습니다. 그래서 세션용 임시 named profile을 생성하고 사용 후 정리하도록 기존 실행기를 보완했습니다.
 
-<BeforeAfter label="Codex · 모델에 노출된 스킬 목록" before="265개" after="70개" />
 
 | 동일 Java 검토 과제 | 전체 프로필 | 프론트엔드 프로필 |
 | --- | ---: | ---: |
@@ -139,7 +125,7 @@ MCP 역시 설정 파일이 존재하는 것과 실제 적용되는 것을 구�
 
 공식 /skills 명령에서 전체 292개, 프론트엔드 104개가 노출되는 것을 확인했습니다. 약 64.4% 감소한 수치입니다.
 
-<BeforeAfter label="Antigravity · 세션 스킬 노출" before="292개" after="104개" />
+<ContextSkillChart />
 
 하지만 프로젝트별 MCP 제외 설정을 적용한 상태에서도 관리자 화면에 제외 대상이 나타났습니다. 외부 서비스 대신 직접 작성한 고정 응답 로컬 MCP를 사용해 추가 실험했을 때도, 활성·비활성 조건 모두 서버 시작과 초기화, tools/list가 발생했습니다. 실제 tools/call 완료는 양쪽 모두 없었습니다.
 
@@ -186,11 +172,7 @@ Antigravity는 명시적인 /ui-ux-pro-max 호출을 별도로 실행했을 때 
 
 일반 UX 검토 과제에서 프로필 미사용과 적용 조건을 각각 한 번씩 실행했습니다.
 
-| 에이전트 | 미사용 입력 | 적용 입력 | 변화 |
-| --- | ---: | ---: | ---: |
-| Claude Code | 490,760 | 76,674 | -84.4% |
-| Codex | 36,346 | 33,460 | -7.9% |
-| Antigravity | 35,439 | 39,253 | +10.8% |
+<ContextInputChart />
 
 <Callout title="같은 종류의 토큰 지표가 아닙니다" type="warning">
 Claude Code는 일반 입력과 캐시 생성·읽기의 합계, Codex는 캐시 입력을 포함한 CLI input_tokens, Antigravity는 CLI 보고값을 사용했습니다. Claude Code는 프로젝트 프로필뿐 아니라 Claude.ai 자동 연동 제한도 같이 적용했습니다. 캐시 상태도 다르고 각 조건 1회 측정이므로 에이전트 간 절대 비교나 비용 절감률, 프로필 단독 효과를 계산할 수 없습니다.

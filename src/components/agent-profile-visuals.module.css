@@ -56,3 +56,14 @@
   .metrics { gap: 6px; }
   .metrics > div { padding: 10px 4px; }
 }
+
+/* Context optimization benchmark: reuse the profile chart palette and surfaces. */
+.contextPair { padding: 12px 0; }
+.contextPair + .contextPair { border-top: 1px solid var(--line); }
+.contextPairHeading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.contextPairHeading strong { font-variant-numeric: tabular-nums; }
+.contextDetail { color: var(--muted); font-size: 12px; margin: 3px 0 10px; overflow-wrap: anywhere; }
+.contextBarRow + .contextBarRow { margin-top: 8px; }
+.contextDecrease { color: var(--accent); }
+.contextIncrease { color: var(--ink); }
+.contextIncreaseBar { height: 100%; border-radius: 3px; background: repeating-linear-gradient(135deg, var(--muted) 0 4px, var(--line) 4px 8px); }
