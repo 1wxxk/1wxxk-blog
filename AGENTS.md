@@ -44,3 +44,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - SonarJS selected maintainability rules and Knip use quality-baseline.json to reject new findings. Do not update the baseline just to hide a regression. Review each new finding, remove resolved baseline entries when appropriate, and document justified exceptions.
 - jscpd detects duplicates of at least 8 lines and 80 tokens in src and portal app.js. Prettier checks changed code/config files, not all legacy files or generated content. Preserve existing MDX and portal assets.
 - SonarJS is not a SonarQube server or full quality gate. Full SonarQube integration requires a separately authorized project and CI credential.
+
+### SonarQube Cloud
+- Public blog repository: SonarQube Cloud project `1wxxk_1wxxk-blog`, organization `hwkimv`. Use the GitHub Actions secret `SONAR_TOKEN`; never print, commit or reuse it in other services.
+- Analyze main and trusted same-repository pull requests; enable PR analysis with repository variable `SONAR_PR_ENABLED=true` after the first successful main scan. Fork/Dependabot PRs continue to use existing secret-free required quality checks. Do not use pull_request_target to analyze untrusted code.
+- Keep the official scan action SHA pinned and verify upstream updates. Import real V8 LCOV; full Sonar coverage includes source files not covered by unit tests, unlike the local loaded-module measurement. Wait for the Quality Gate; never lower the gate or exclude source merely to pass it.
+- The Sonar workflow is separate from the existing required checks. Require its status for merging only after verifying a successful trusted PR run; Cloudflare deploys main independently. Do not claim a deployment gate without verifying it.
