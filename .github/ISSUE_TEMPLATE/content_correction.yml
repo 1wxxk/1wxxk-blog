@@ -1,0 +1,27 @@
+name: 글 내용 수정 제안
+description: 기술 설명, 실습 코드, 링크, 오탈자 등 콘텐츠 오류를 제보합니다.
+title: "[Content] "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: 글 URL 및 해당 부분
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 현재 내용과 문제점
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 수정 제안
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: 근거 또는 참고 자료 (선택)
+      description: 공식 문서, 재현 코드, 사용 버전 등을 알려 주세요.
