@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@6.52.0/schema.json",
+  "entry": [
+    "scripts/promote-java-lessons.mjs",
+    "lighthouserc.cjs",
+    "public/my-cheongyak/app.js",
+    "public/my-cheongyak/data.js",
+    "eslint.quality.config.mjs"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,mjs,js}",
+    "tests/**/*.{ts,tsx,mjs,js}",
+    "scripts/{promote-java-lessons,serve-export,smoke,check-code-quality,check-format,test-coverage}.mjs",
+    "*.{ts,mjs,cjs}",
+    "public/my-cheongyak/{app,data}.js"
+  ],
+  "ignoreDependencies": ["tailwindcss"]
+}

@@ -19,14 +19,21 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
       - run: npm ci
       - run: npm run lint:source
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:coverage
+      - run: npm run quality:maintainability
+      - run: npm run quality:duplicates
+      - name: Check changed file formatting
+        env:
+          QUALITY_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: npm run format:check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
@@ -39,6 +46,7 @@ jobs:
           path: |
             test-results/
             .lighthouseci/reports/
+            .quality-reports/
           if-no-files-found: ignore
           include-hidden-files: true
           retention-days: 7
@@ -51,7 +59,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
       - run: npm ci --ignore-scripts
       - name: Audit runtime dependencies

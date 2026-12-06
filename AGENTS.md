@@ -37,3 +37,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Gitleaks, actionlint, zizmor, 제한된 Semgrep 공식 규칙을 CI에서 실행한다. HTML 삽입 후보는 데이터 흐름을 검토하며 단순 패턴을 취약점으로 확정하지 않는다. 비밀값을 로그에 남기지 않는다.
 - Dependabot 업데이트 PR은 검증 후 병합하고 주간 보안 검사와 ZAP 결과를 확인한다. ZAP은 소유한 공개 사이트의 시간 제한 passive baseline만 사용한다.
 - Cloudflare 자동 배포가 CI에 의해 실제로 차단되는지 별도 확인한다. 인증 정보 없이 기존 자동 배포를 비활성화하지 않는다. CSP 변경은 iframe, 검색, 다이어그램, 테마 전환과 운영 헤더를 검증한다.
+
+## Code quality
+- Run npm run quality:code in addition to the existing check and security checks before opening a PR. CI's required verify job runs these checks.
+- Node V8 coverage thresholds are line 80%, branch 91%, function 93% for src modules actually loaded by unit tests, not whole-project coverage. Playwright separately covers browser behavior.
+- SonarJS selected maintainability rules and Knip use quality-baseline.json to reject new findings. Do not update the baseline just to hide a regression. Review each new finding, remove resolved baseline entries when appropriate, and document justified exceptions.
+- jscpd detects duplicates of at least 8 lines and 80 tokens in src and portal app.js. Prettier checks changed code/config files, not all legacy files or generated content. Preserve existing MDX and portal assets.
+- SonarJS is not a SonarQube server or full quality gate. Full SonarQube integration requires a separately authorized project and CI credential.

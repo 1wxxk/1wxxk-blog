@@ -10,3 +10,4 @@ content/learn-drafts/
 playwright-report/
 test-results/
 .lighthouseci/
+.quality-reports/

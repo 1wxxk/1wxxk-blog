@@ -1,0 +1,26 @@
+{
+  "sonarjs": {
+    "public/my-cheongyak/app.js|sonarjs/cognitive-complexity|Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.": 1,
+    "public/my-cheongyak/app.js|sonarjs/cognitive-complexity|Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.": 2,
+    "public/my-cheongyak/app.js|sonarjs/cognitive-complexity|Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.": 1,
+    "public/my-cheongyak/app.js|sonarjs/cognitive-complexity|Refactor this function to reduce its Cognitive Complexity from 23 to the 15 allowed.": 1,
+    "public/my-cheongyak/app.js|sonarjs/cognitive-complexity|Refactor this function to reduce its Cognitive Complexity from 25 to the 15 allowed.": 1,
+    "public/my-cheongyak/app.js|sonarjs/cognitive-complexity|Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.": 1,
+    "public/my-cheongyak/app.js|sonarjs/cognitive-complexity|Refactor this function to reduce its Cognitive Complexity from 27 to the 15 allowed.": 2,
+    "public/my-cheongyak/app.js|sonarjs/cognitive-complexity|Refactor this function to reduce its Cognitive Complexity from 33 to the 15 allowed.": 1,
+    "public/my-cheongyak/app.js|sonarjs/cognitive-complexity|Refactor this function to reduce its Cognitive Complexity from 52 to the 15 allowed.": 1,
+    "public/my-cheongyak/app.js|sonarjs/no-identical-functions|Update this function so that its implementation is not identical to the one on line 170.": 1,
+    "public/my-cheongyak/app.js|sonarjs/no-inverted-boolean-check|Use the opposite operator (<=) instead.": 2,
+    "src/app/rss.xml/route.ts|sonarjs/no-nested-template-literals|Refactor this code to not use nested template literals.": 4,
+    "src/components/learn-diagrams/parts.tsx|sonarjs/no-nested-template-literals|Refactor this code to not use nested template literals.": 1,
+    "src/features/lab/simulations.ts|sonarjs/cognitive-complexity|Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.": 1,
+    "src/lib/content-core.ts|sonarjs/cognitive-complexity|Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.": 1
+  },
+  "knip": {
+    "src/components/mdx.tsx|exports|InteractiveDemo": 1,
+    "src/components/mdx.tsx|exports|RelatedArticles": 1,
+    "src/components/ui.tsx|exports|Badge": 1,
+    "src/features/lab/mvc.tsx|exports|mvcSteps": 1,
+    "src/features/lab/query-preview.tsx|files|src/features/lab/query-preview.tsx": 1
+  }
+}
