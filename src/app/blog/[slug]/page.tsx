@@ -68,13 +68,13 @@ export default async function ArticlePage({
     older = all[index + 1],
     related = await relatedPosts(post);
   const tocLinks = post.toc.map((h) => (
-    <a
+    <Link
       key={h.id}
       className={h.level === 3 ? "subheading" : ""}
       href={`#${h.id}`}
     >
       {h.text}
-    </a>
+    </Link>
   ));
   return (
     <div className="wrap article-layout">

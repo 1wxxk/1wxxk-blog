@@ -130,13 +130,13 @@ export default async function LessonPage({ params }: { params: Params }) {
           <details className="mobile-toc learn-mobile-toc">
             <summary>이 글의 목차</summary>
             {reviewed.toc.map((h) => (
-              <a
+              <Link
                 key={h.id}
                 className={h.level === 3 ? "subheading" : ""}
                 href={`#${h.id}`}
               >
                 {h.text}
-              </a>
+              </Link>
             ))}
           </details>
         )}

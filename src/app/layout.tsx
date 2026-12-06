@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { NavigationProgress } from "@/components/navigation-progress";
@@ -44,9 +45,9 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>
-        <a className="skip-link" href="#main">
+        <Link className="skip-link" href="#main">
           본문으로 건너뛰기
-        </a>
+        </Link>
         <Header />
         <main id="main" tabIndex={-1}>
           {children}

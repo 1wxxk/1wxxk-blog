@@ -80,7 +80,7 @@ export const mdxComponents = {
     children,
     ...props
   }: React.ComponentPropsWithoutRef<"a">) =>
-    href.startsWith("/") ? (
+    (href.startsWith("/") || href.startsWith("#")) ? (
       <Link href={href} {...props}>
         {children}
       </Link>

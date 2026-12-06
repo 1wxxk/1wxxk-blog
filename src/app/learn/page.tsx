@@ -25,9 +25,9 @@ export default async function LearnPage() {
       </PageIntro>
       <nav className="learn-topics" aria-label="학습 주제">
         {catalog.map((series) => (
-          <a className="filter-chip" key={series.slug} href={`#${series.slug}`}>
+          <Link className="filter-chip" key={series.slug} href={`#${series.slug}`}>
             {series.topic}
-          </a>
+          </Link>
         ))}
       </nav>
       <div className="learn-series-list">
