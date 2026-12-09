@@ -1,0 +1,71 @@
+{
+  "buildMode": "public",
+  "syncedAt": "2026-12-08T23:44:50.140Z",
+  "backendRepo": "kt-techup-back1/my-cheongyak",
+  "backendRef": "origin/develop",
+  "backendCommit": "4c6848992a7fafb2620d063808731dafbfec6e5c",
+  "backendCommitShort": "4c68489",
+  "backendCommitDate": "2026-12-09",
+  "backendCommitSubject": "chore: local 서버 시작 시 표본 데이터 자동 적재 (#91)",
+  "counts": {
+    "documents": 26,
+    "productionClasses": 55,
+    "productionTodos": 26,
+    "testTodos": 30,
+    "tables": 8,
+    "implementedApis": 1,
+    "firstIntegrationApis": 7,
+    "totalMvpApis": 42,
+    "glossaryTerms": 1370
+  },
+  "staleness": [
+    {
+      "id": "track:announcement-api",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "track:announcement-sync",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "track:guest-draft",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "track:eligibility",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "track:common-setup",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "track:followup-mvp",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "walkthrough:get-announcement",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "walkthrough:personal-guard-chain",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    }
+  ]
+}

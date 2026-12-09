@@ -35,8 +35,8 @@ docker pull "$image"
 scan() {
   docker run --rm --network none -v "$PWD:/src:ro" -v "$tmp/rules:/rules:ro" -w /src "$image" semgrep scan --metrics=off --disable-version-check "$@"
 }
-scan --strict --error --config /rules/gate src public/my-cheongyak/app.js public/my-cheongyak/http-status.js
-scan --strict --config /rules/review --json src public/my-cheongyak/app.js public/my-cheongyak/http-status.js > "$tmp/review.json"
+scan --strict --error --config /rules/gate src public/my-cheongyak/app.js public/my-cheongyak/http-status.js public/my-cheongyak/modules
+scan --strict --config /rules/review --json src public/my-cheongyak/app.js public/my-cheongyak/http-status.js public/my-cheongyak/modules > "$tmp/review.json"
 mkdir -p test-results
 python3 - "$tmp/review.json" <<'PY'
 import json,sys

@@ -8,7 +8,7 @@
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1 --port 3100",
     "lint": "eslint .",
-    "lint:source": "eslint src tests scripts/promote-java-lessons.mjs scripts/serve-export.mjs scripts/smoke.mjs scripts/check-code-quality.mjs scripts/check-format.mjs scripts/test-coverage.mjs eslint.quality.config.mjs",
+    "lint:source": "eslint src tests scripts/promote-java-lessons.mjs scripts/serve-export.mjs scripts/smoke.mjs scripts/check-code-quality.mjs scripts/check-format.mjs scripts/test-coverage.mjs scripts/portal eslint.quality.config.mjs",
     "format": "prettier --write src tests scripts *.ts *.mjs package.json tsconfig.json",
     "typecheck": "node node_modules/typescript-7/bin/tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
@@ -21,9 +21,12 @@
     "quality:lighthouse": "lhci autorun",
     "test:coverage": "node scripts/test-coverage.mjs",
     "quality:maintainability": "node scripts/check-code-quality.mjs",
-    "quality:duplicates": "jscpd src public/my-cheongyak/app.js public/my-cheongyak/http-status.js --format javascript,typescript,tsx,jsx --min-lines 8 --min-tokens 80 --threshold 0 --reporters console,json --output .quality-reports/duplication --fail-on-empty",
+    "quality:duplicates": "jscpd src public/my-cheongyak/app.js public/my-cheongyak/http-status.js public/my-cheongyak/modules --format javascript,typescript,tsx,jsx --min-lines 8 --min-tokens 80 --threshold 0 --reporters console,json --output .quality-reports/duplication --fail-on-empty",
     "format:check": "node scripts/check-format.mjs",
-    "quality:code": "npm run test:coverage && npm run quality:maintainability && npm run quality:duplicates && npm run format:check"
+    "quality:code": "npm run test:coverage && npm run quality:maintainability && npm run quality:duplicates && npm run format:check",
+    "portal:sync": "node scripts/portal/sync-portal.mjs",
+    "portal:verify": "node scripts/portal/sync-portal.mjs --verify-only",
+    "portal:vendor": "node scripts/portal/vendor-dompurify.mjs"
   },
   "engines": {
     "node": ">=20.9.0"
@@ -31,6 +34,7 @@
   "dependencies": {
     "@shikijs/rehype": "^4.6.0",
     "@tailwindcss/postcss": "^4.3.5",
+    "dompurify": "3.5.1",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.87.0",
