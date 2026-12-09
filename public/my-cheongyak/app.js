@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import {
   applyReadableGlossary,
   bindApiFlows,
@@ -56,31 +57,14 @@ let activePopover = null;
 let activePopoverAnchor = null;
 let popoverRaf = 0;
 
-const BLOCKED_CHUNK_ELEMENTS = "script, iframe, frame, frameset, object, embed, base, meta, link, form";
-const URL_ATTRIBUTES = ["href", "src", "action", "formaction", "xlink:href"];
-
-function isSafeChunkUrl(value) {
-  const compact = value.replace(/[\u0000-\u0020\u007f]/g, "");
-  return /^(?:https?|mailto):/i.test(compact) || !/^[a-z][a-z0-9+.-]*:/i.test(compact);
-}
-
 // Document chunks are generated from another team's repository. The build
-// already escapes them and `portal:verify` rejects script-capable markup; this
-// second pass keeps a tampered or mis-generated chunk inert on this origin.
-// DOMParser builds a separate inert document: scripts never run and
-// resources are not fetched while it is inspected.
+// already escapes them and `portal:verify` rejects script-capable markup;
+// DOMPurify keeps a tampered or mis-generated chunk inert on this origin.
+// External links carry target="_blank" together with rel="noopener noreferrer".
+const CHUNK_SANITIZE_CONFIG = { ADD_ATTR: ["target"], FORBID_TAGS: ["form"] };
+
 function sanitizeChunkHtml(html) {
-  const parsed = new DOMParser().parseFromString(typeof html === "string" ? html : "", "text/html");
-  const root = parsed.body;
-  root.querySelectorAll(BLOCKED_CHUNK_ELEMENTS).forEach((el) => el.remove());
-  for (const el of root.querySelectorAll("*")) {
-    for (const attr of [...el.attributes]) {
-      const name = attr.name.toLowerCase();
-      const unsafeUrl = URL_ATTRIBUTES.includes(name) && !isSafeChunkUrl(attr.value);
-      if (name.startsWith("on") || name === "srcdoc" || unsafeUrl) el.removeAttribute(attr.name);
-    }
-  }
-  return root.innerHTML;
+  return DOMPurify.sanitize(typeof html === "string" ? html : "", CHUNK_SANITIZE_CONFIG);
 }
 
 async function ensureDocChunkLoaded(docId) {

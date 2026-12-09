@@ -51,6 +51,7 @@ node scripts/portal/sync-portal.mjs --update-baseline
    - `portal:sync` → `portal:verify` → `lint:source` → `typecheck` → `npm test` → `npm run build`를 모두 통과한 경우에만 `chore/portal-sync-<shortSha>` 브랜치와 PR을 생성·갱신합니다.
    - 추출 오류, 민감정보 검출, 테스트·빌드 실패가 발생하면 브랜치 푸시 전에 작업이 중단되어 `main`과 Cloudflare Pages 운영 사이트는 기존 정상 버전을 그대로 유지합니다.
 3. **PR 검증 및 병합 절차**:
+   - 저장소 설정 Settings → Actions → General의 "Allow GitHub Actions to create and approve pull requests"가 켜져 있어야 PR 생성 단계가 동작합니다. 꺼져 있으면 브랜치만 푸시되고 PR 생성에서 실패합니다.
    - 기본 `GITHUB_TOKEN`으로 생성된 PR은 GitHub의 워크플로 무한 루프 방지 정책상 `pull_request` 이벤트가 자동 실행되지 않습니다. PR 내용을 확인한 뒤 PR을 닫았다가 다시 열거나(Close & Reopen) 로컬에서 푸시해 필수 상태 검사 4종(`verify`, `dependency-security`, `source-security`, `sonar-analysis`) 통과 후 Squash 병합합니다.
 
 ## 4. 품질 게이트 체크리스트
@@ -68,3 +69,16 @@ npm run test:e2e
 
 - `sonar-project.properties`, `eslint.quality.config.mjs`, `scripts/check-code-quality.mjs`, `scripts/test-coverage.mjs`, `scripts/security-ci.sh`, `knip.json`, `package.json`(`quality:duplicates`)에는 `public/my-cheongyak/modules`가 모두 포함되어 있습니다. 새 모듈 파일을 추가할 때 품질·보안 검사 대상에서 제외하지 않습니다.
 - 담당 기능 가이드(`scripts/portal/curated/tracks.mjs`)를 갱신할 때는 팀원이 직접 구현해야 하는 이슈(`#61`~`#71`)의 완성 정답 코드를 작성하지 않고, 개념·계약·검증 기준만 안내하는 원칙을 유지합니다.
+
+## 5. 문서 HTML 신뢰 경계와 DOMPurify
+
+백엔드 Markdown은 팀 저장소에서 작성되지만 이 블로그 도메인에서 HTML로 렌더링됩니다. 운영 CSP가 `script-src 'unsafe-inline'`을 허용하므로, 다음 세 단계를 모두 유지합니다.
+
+1. **빌드** (`build-documents.mjs`): 텍스트는 이스케이프하고, 링크는 http(s)·mailto·상대 경로만 허용합니다(`javascript:` 등은 텍스트로만 출력).
+2. **검증** (`portal:verify`의 `script-capable-markup`): 산출물에 `javascript:` href, `script`/`iframe`/`object`/`embed`, `on*` 속성이 있으면 동기화를 중단합니다.
+3. **브라우저** (`app.js`의 `sanitizeChunkHtml`): 지연 로딩한 문서 청크를 DOMPurify로 정화한 뒤 렌더링합니다.
+
+DOMPurify는 `package.json`에 정확한 버전으로 고정하고, 번들러가 없는 포털에는 `public/my-cheongyak/vendor/purify.es.js` 사본과 `index.html`의 import map으로 제공합니다. 사본은 모든 정적 호스트에서 JavaScript MIME으로 제공되도록 `.js` 확장자를 씁니다.
+
+- Dependabot이 `dompurify`를 올리면 `npm run portal:vendor`로 사본을 갱신해 같은 PR에 커밋합니다. 사본이 `node_modules`와 다르면 `tests/portal-modules.test.ts`가 실패합니다.
+- 브라우저 회귀 테스트가 실제 동기화 문서 전체를 DOMPurify에 통과시켜 정상 콘텐츠가 깎이지 않는지, 변조된 청크가 비활성화되는지 확인합니다. 새 문서 형식 때문에 이 테스트가 실패하면 정화 설정을 넓히기 전에 빌드 단계 출력부터 검토합니다.

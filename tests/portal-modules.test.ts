@@ -893,3 +893,34 @@ test("view renderers produce accessible, progressive-disclosure HTML for all rou
   assert.match(renderArchWidgetHtml("full"), /ArchUnit/);
   assert.match(renderDocGraphWidgetHtml(), /openapi-first/);
 });
+
+test("vendored DOMPurify matches the pinned npm package and loads before app.js", () => {
+  const vendored = fs.readFileSync("public/my-cheongyak/vendor/purify.es.js");
+  const pinned = fs.readFileSync("node_modules/dompurify/dist/purify.es.mjs");
+  assert.ok(
+    vendored.equals(pinned),
+    "public/my-cheongyak/vendor/purify.es.js differs from node_modules; run `npm run portal:vendor`",
+  );
+  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8")) as {
+    dependencies: Record<string, string>;
+  };
+  assert.match(
+    pkg.dependencies.dompurify,
+    /^\d+\.\d+\.\d+$/,
+    "dompurify must be pinned exactly",
+  );
+
+  const html = fs.readFileSync("public/my-cheongyak/index.html", "utf8");
+  const mapStart = html.indexOf('<script type="importmap">');
+  const appStart = html.indexOf('<script type="module" src="./app.js">');
+  assert.ok(
+    mapStart >= 0 && mapStart < appStart,
+    "import map must precede the app module",
+  );
+  const mapJson = html
+    .slice(mapStart)
+    .match(/<script type="importmap">([\s\S]*?)<\/script>/)?.[1];
+  assert.deepEqual(JSON.parse(mapJson ?? "{}"), {
+    imports: { dompurify: "./vendor/purify.es.js" },
+  });
+});

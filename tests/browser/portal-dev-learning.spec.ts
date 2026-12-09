@@ -252,3 +252,32 @@ test("lazily loaded document chunks stay inert even if a chunk is tampered with"
   ).toBeUndefined();
   expect(errors).toEqual([]);
 });
+
+test("DOMPurify leaves every synced document chunk intact", async ({
+  page,
+}) => {
+  await page.goto("/my-cheongyak/#/");
+  const docIds = fs
+    .readdirSync("public/my-cheongyak/data/docs")
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => name.replace(/\.json$/, ""));
+  expect(docIds.length).toBe(syncMeta.counts.documents);
+  const changed = await page.evaluate(async (ids) => {
+    const { default: DOMPurify } = await import("dompurify");
+    const normalize = (html: string) =>
+      new DOMParser().parseFromString(html, "text/html").body.innerHTML;
+    const out: string[] = [];
+    for (const id of ids) {
+      const chunk = await (await fetch(`./data/docs/${id}.json`)).json();
+      for (const key of ["easyHtml", "originalHtml"] as const) {
+        const clean = DOMPurify.sanitize(chunk[key], {
+          ADD_ATTR: ["target"],
+          FORBID_TAGS: ["form"],
+        });
+        if (clean !== normalize(chunk[key])) out.push(`${id}.${key}`);
+      }
+    }
+    return out;
+  }, docIds);
+  expect(changed).toEqual([]);
+});
