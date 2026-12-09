@@ -1,12 +1,12 @@
 {
   "buildMode": "public",
-  "syncedAt": "2026-12-08T23:44:50.140Z",
+  "syncedAt": "2026-12-09T01:17:17.732Z",
   "backendRepo": "kt-techup-back1/my-cheongyak",
-  "backendRef": "origin/develop",
-  "backendCommit": "4c6848992a7fafb2620d063808731dafbfec6e5c",
-  "backendCommitShort": "4c68489",
+  "backendRef": "HEAD",
+  "backendCommit": "eef2e40ccf4ec724058a42da75e3e8681ec70719",
+  "backendCommitShort": "eef2e40",
   "backendCommitDate": "2026-12-09",
-  "backendCommitSubject": "chore: local 서버 시작 시 표본 데이터 자동 적재 (#91)",
+  "backendCommitSubject": "docs: MVP 외부 API 검증 결과 정리 (#93)",
   "counts": {
     "documents": 26,
     "productionClasses": 55,
