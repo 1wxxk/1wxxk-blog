@@ -4,12 +4,13 @@ import sonarjs from "eslint-plugin-sonarjs";
 const parser = nextTs.find((entry) => entry.languageOptions?.parser)
   .languageOptions.parser;
 
-export default [
+const qualityConfig = [
   {
     files: [
       "src/**/*.{ts,tsx,js,mjs}",
       "public/my-cheongyak/app.js",
       "public/my-cheongyak/http-status.js",
+      "public/my-cheongyak/modules/*.js",
     ],
     languageOptions: {
       parser,
@@ -28,3 +29,5 @@ export default [
     },
   },
 ];
+
+export default qualityConfig;

@@ -2,6 +2,7 @@
   "$schema": "https://unpkg.com/knip@6.52.0/schema.json",
   "entry": [
     "scripts/promote-java-lessons.mjs",
+    "scripts/portal/sync-portal.mjs",
     "lighthouserc.cjs",
     "public/my-cheongyak/app.js",
     "public/my-cheongyak/data.js",
@@ -11,8 +12,10 @@
     "src/**/*.{ts,tsx,mjs,js}",
     "tests/**/*.{ts,tsx,mjs,js}",
     "scripts/{promote-java-lessons,serve-export,smoke,check-code-quality,check-format,test-coverage}.mjs",
+    "scripts/portal/**/*.mjs",
     "*.{ts,mjs,cjs}",
-    "public/my-cheongyak/{app,data}.js"
+    "public/my-cheongyak/{app,data}.js",
+    "public/my-cheongyak/modules/*.js"
   ],
   "ignoreDependencies": ["tailwindcss"]
 }

@@ -36,6 +36,7 @@ const results = await lint.lintFiles([
   "src/**/*.{ts,tsx,js,mjs}",
   "public/my-cheongyak/app.js",
   "public/my-cheongyak/http-status.js",
+  "public/my-cheongyak/modules/*.js",
 ]);
 const findings = [];
 for (const file of results) {

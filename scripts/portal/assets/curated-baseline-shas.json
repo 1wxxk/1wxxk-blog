@@ -1,0 +1,174 @@
+[
+  {
+    "path": "src/main/java/kr/co/mycheongyak/housing/web/AnnouncementController.java",
+    "blobSha": "d3676487db514ef7f2afa7aef69499cb24cfa245"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/housing/web/AnnouncementListController.java",
+    "blobSha": "1b14f63ae1a7db42c8551af00a112689411010f4"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/housing/application/AnnouncementQueryService.java",
+    "blobSha": "81f592eac2ea273709eafd906e6eea2fd579ecb0"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/housing/application/EligibilitySource.java",
+    "blobSha": "132365b70413fe471d3e6ab5c7f587d924d1c479"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/housing/persistence/AnnouncementRepository.java",
+    "blobSha": "32f6aeaa050c0ac1d36bb679a054fe7176a67f84"
+  },
+  {
+    "path": "src/integrationTest/java/kr/co/mycheongyak/AnnouncementListTest.java",
+    "blobSha": "934dd07ebeba2c4c9cb4e750a96cf0ca1b872247"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/integration/cheongyakhome/CheongyakHomeClient.java",
+    "blobSha": "f18487fac0595b24c65c18b20e787643490c5ec2"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/integration/cheongyakhome/CheongyakHomeMapper.java",
+    "blobSha": "f3d0c6cb48599bec447b2cda6a81906f6b9380c8"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/integration/cheongyakhome/AnnouncementSyncJob.java",
+    "blobSha": "2751891236bbd33447d7493c358a0f86a6d51edb"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/housing/application/AnnouncementImportService.java",
+    "blobSha": "95757f0232faaf62bd7ba731d19fd0fa65c1814a"
+  },
+  {
+    "path": "src/main/resources/db/migration/V1__first_integration.sql",
+    "blobSha": "09163f3459d61175323f220dba38d2b4ad99845b"
+  },
+  {
+    "path": "src/main/resources/db/migration/V2__protect_announcement_source_evidence.sql",
+    "blobSha": "e7a8cb65662b20b69a997d6624ee628ac0dff9c6"
+  },
+  {
+    "path": "src/integrationTest/java/kr/co/mycheongyak/AnnouncementSyncTest.java",
+    "blobSha": "9cdcdaa3e0a120939908a2f1e38869a11b54cae4"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/member/guest/web/GuestDraftController.java",
+    "blobSha": "8a802e6f470dccc2a1bb9639b1c79a5a3f62c543"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/member/guest/web/GuestAnswersRequest.java",
+    "blobSha": "ab98516a0423c7ee320c480ece78ae419dd1ad61"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/member/guest/application/GuestDraftService.java",
+    "blobSha": "bb06b7407bbea24cd4bf083fa22df2a8f6b5c126"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/member/guest/application/GuestAnswersValidator.java",
+    "blobSha": "e5f10a30cf644b96ed26a981ba0b2d152a482800"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/member/guest/persistence/GuestDraft.java",
+    "blobSha": "9e3e5cd4f5504260489625544c9982c68373140f"
+  },
+  {
+    "path": "src/integrationTest/java/kr/co/mycheongyak/GuestDraftApiTest.java",
+    "blobSha": "3a77350925863eeed444cbb937ce83f3d9522e35"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/eligibility/web/EligibilityController.java",
+    "blobSha": "4d762b72c8b3a12d759f1e602893862ec53482a4"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/eligibility/application/EligibilityService.java",
+    "blobSha": "d70f817706a7a93cf11d1160fad385a060822eab"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/eligibility/application/EligibilityResult.java",
+    "blobSha": "ff68fa774035c6ad00079cef140029b2ab539b6c"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/eligibility/domain/EligibilityEvaluator.java",
+    "blobSha": "051d0a3af2f9b4e32bdd253961e7b0c41c038167"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/eligibility/domain/RuleSetCatalog.java",
+    "blobSha": "f305948307292abd2dd0d43e10f1047f839c3a50"
+  },
+  {
+    "path": "src/test/java/kr/co/mycheongyak/eligibility/domain/EligibilityEvaluatorTest.java",
+    "blobSha": "63af9e6a3d94e143f50400c6b814c3743c32b75e"
+  },
+  {
+    "path": "src/integrationTest/java/kr/co/mycheongyak/EligibilityApiTest.java",
+    "blobSha": "43949c9626a7f3764298c36ae3a64247e162b4af"
+  },
+  {
+    "path": "fixtures/s03.json",
+    "blobSha": "b1c2ee0c0dfa38598fabc69f1a12d24b4093ad59"
+  },
+  {
+    "path": "build.gradle",
+    "blobSha": "3f167e09717b330dc8152c53b25732518cd8aca4"
+  },
+  {
+    "path": "compose.yaml",
+    "blobSha": "09682c92a015a9617c1278d9413eb3e59c578b4b"
+  },
+  {
+    "path": "src/main/resources/application.yml",
+    "blobSha": "356a5de7d23b7eec0d2125688d589540f62a9cd1"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/common/ApiException.java",
+    "blobSha": "55be9e01604cff80a5e4c17233fbe5a77d7fb485"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/common/ApiInput.java",
+    "blobSha": "a2ac1b80b7495fc66bd3e92eb5daa5c268d02d87"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/common/config/DatabaseSettingsCheck.java",
+    "blobSha": "0a7b4d242cf8d769ad2efd52ce354fb55ebd7de1"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/common/dev/SampleDataLoader.java",
+    "blobSha": "5f86ae8f3a41b725c355ba5245bbac15566d1957"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/common/security/ApiSecurity.java",
+    "blobSha": "069b149cf3b9844f1f800bb42b92d13a85dddcda"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/common/security/PersonalRequestFilter.java",
+    "blobSha": "18969979106047f3a868e719d4aab035a7ace896"
+  },
+  {
+    "path": "src/test/java/kr/co/mycheongyak/ArchitectureTest.java",
+    "blobSha": "5d8b9541eb837a456472473630fc4d4704e0b755"
+  },
+  {
+    "path": "산출물/02_설계문서/openapi.yaml",
+    "blobSha": "ad85f178536282b6a50a709fbf037bebc73f9eba"
+  },
+  {
+    "path": "산출물/02_설계문서/04_MVP_기능정의서.md",
+    "blobSha": "0400a69b23de8353d5e40549a4edb7b6ad98f02f"
+  },
+  {
+    "path": "docs/CI_CD.md",
+    "blobSha": "ae4925cf0c4eab94b1186bde54c21ebc735de83a"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/housing/persistence/Announcement.java",
+    "blobSha": "e0e6e23bf77398379b94c1cf52e0b679189303e6"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/housing/application/NoticeLinks.java",
+    "blobSha": "90acd5b4cfe2991be3c700aeb3bfe050823ff8a1"
+  },
+  {
+    "path": "src/main/java/kr/co/mycheongyak/common/web/ApiExceptionHandler.java",
+    "blobSha": "f2bf32a96ca4f966c059db81f441590b414b8d88"
+  }
+]
