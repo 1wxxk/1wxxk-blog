@@ -1,12 +1,12 @@
 {
   "buildMode": "public",
-  "syncedAt": "2026-12-09T01:17:17.732Z",
+  "syncedAt": "2026-12-09T01:38:39.826Z",
   "backendRepo": "kt-techup-back1/my-cheongyak",
   "backendRef": "HEAD",
-  "backendCommit": "eef2e40ccf4ec724058a42da75e3e8681ec70719",
-  "backendCommitShort": "eef2e40",
+  "backendCommit": "719be6bbc2db8abc658a6baa4dc08220acee0828",
+  "backendCommitShort": "719be6b",
   "backendCommitDate": "2026-12-09",
-  "backendCommitSubject": "docs: MVP 외부 API 검증 결과 정리 (#93)",
+  "backendCommitSubject": "chore: 팀원별 IntelliJ TODO 필터 설치 자동화 (#95)",
   "counts": {
     "documents": 26,
     "productionClasses": 55,
