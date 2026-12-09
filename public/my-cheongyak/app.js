@@ -56,12 +56,43 @@ let activePopover = null;
 let activePopoverAnchor = null;
 let popoverRaf = 0;
 
+const BLOCKED_CHUNK_ELEMENTS = "script, iframe, frame, frameset, object, embed, base, meta, link, form";
+const URL_ATTRIBUTES = ["href", "src", "action", "formaction", "xlink:href"];
+
+function isSafeChunkUrl(value) {
+  const compact = value.replace(/[\u0000- \u007f]/g, "");
+  return /^(?:https?|mailto):/i.test(compact) || !/^[a-z][a-z0-9+.-]*:/i.test(compact);
+}
+
+// Document chunks are generated from another team's repository. The build
+// already escapes them and `portal:verify` rejects script-capable markup; this
+// second pass keeps a tampered or mis-generated chunk inert on this origin.
+// <template> content is parsed without running scripts or loading resources.
+function sanitizeChunkHtml(html) {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = typeof html === "string" ? html : "";
+  tpl.content.querySelectorAll(BLOCKED_CHUNK_ELEMENTS).forEach((el) => el.remove());
+  for (const el of tpl.content.querySelectorAll("*")) {
+    for (const attr of [...el.attributes]) {
+      const name = attr.name.toLowerCase();
+      const unsafeUrl = URL_ATTRIBUTES.includes(name) && !isSafeChunkUrl(attr.value);
+      if (name.startsWith("on") || name === "srcdoc" || unsafeUrl) el.removeAttribute(attr.name);
+    }
+  }
+  return tpl.innerHTML;
+}
+
 async function ensureDocChunkLoaded(docId) {
   if (docChunkCache.has(docId)) return docChunkCache.get(docId);
   try {
     const res = await fetch(`./data/docs/${encodeURIComponent(docId)}.json`);
     if (!res.ok) return null;
-    const json = await res.json();
+    const raw = await res.json();
+    const json = {
+      id: String(raw?.id ?? docId),
+      easyHtml: sanitizeChunkHtml(raw?.easyHtml),
+      originalHtml: sanitizeChunkHtml(raw?.originalHtml),
+    };
     docChunkCache.set(docId, json);
     return json;
   } catch {
@@ -351,7 +382,7 @@ function bindSearchModalEvents() {
     const focusables = [...modal.querySelectorAll("input, button, a[href]")];
     if (!focusables.length) return;
     const first = focusables[0];
-    const last = focusables.at(-1);
+    const last = focusables[focusables.length - 1];
     if (e.shiftKey && document.activeElement === first) {
       e.preventDefault();
       last.focus();
@@ -366,7 +397,7 @@ function bindPageInteractions(route) {
   document.getElementById("theme-toggle-btn")?.addEventListener("click", togglePortalTheme);
   document.getElementById("menu-toggle-btn")?.addEventListener("click", () => {
     uiState.mobileMenuOpen = !uiState.mobileMenuOpen;
-    renderPortal();
+    requestRender();
   });
   document.getElementById("open-search-btn")?.addEventListener("click", (e) => {
     openSearchModal(e.currentTarget);
@@ -398,7 +429,7 @@ function bindPageInteractions(route) {
 
   document.getElementById("toggle-sidebar-btn")?.addEventListener("click", () => {
     store.update((prev) => ({ ...prev, sidebarCollapsed: !prev.sidebarCollapsed }));
-    renderPortal();
+    requestRender();
   });
 
   document.querySelectorAll("[data-switch-tab]").forEach((btn) => {
@@ -444,7 +475,7 @@ function bindPageInteractions(route) {
   document.querySelectorAll("[data-viz-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       uiState.activeVisualTool = btn.dataset.vizTab;
-      renderPortal();
+      requestRender();
     });
   });
 
@@ -486,7 +517,7 @@ function bindPageInteractions(route) {
     if (!file) return;
     try {
       store.importProgressJson(await file.text());
-      renderPortal();
+      requestRender();
     } catch {
       // Ignore malformed import file
     }
@@ -494,7 +525,7 @@ function bindPageInteractions(route) {
 
   document.getElementById("reset-progress-btn")?.addEventListener("click", () => {
     store.resetProgress();
-    renderPortal();
+    requestRender();
   });
 }
 
@@ -536,6 +567,14 @@ async function resolveRouteMainHtml(route, state, token) {
   if (head === "docs") return resolveDocsRouteHtml(route, token);
   const fn = SYNC_ROUTE_RENDERERS[head];
   return fn ? fn(route, state) : renderHomeView(DATA, state);
+}
+
+// Event handlers fire renders without awaiting them; a failed render must
+// still surface instead of becoming an unhandled promise rejection.
+function requestRender() {
+  renderPortal().catch((err) => {
+    console.error("[portal] render failed", err);
+  });
 }
 
 async function renderPortal() {
@@ -623,7 +662,7 @@ document.addEventListener("keydown", (e) => {
     }
     if (uiState.mobileMenuOpen) {
       uiState.mobileMenuOpen = false;
-      renderPortal();
+      requestRender();
     }
     return;
   }
@@ -652,7 +691,7 @@ addEventListener(
 addEventListener("resize", clampPopoverPosition);
 addEventListener("hashchange", () => {
   uiState.mobileMenuOpen = false;
-  renderPortal();
+  requestRender();
 });
 
-renderPortal();
+requestRender();

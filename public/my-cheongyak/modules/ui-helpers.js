@@ -86,19 +86,22 @@ export function renderFold(summaryHtml, bodyHtml, extraClass = "") {
  * @param {number | string | null} [line]
  */
 export function githubBlobUrl(repoUrl, commitSha, filePath, line) {
-  const base = String(repoUrl || "https://github.com/kt-techup-back1/my-cheongyak").replace(
-    /\/+$/,
-    "",
-  );
+  const base = repoBaseUrl(repoUrl);
   const ref = commitSha || "develop";
   const suffix = line ? `#L${line}` : "";
   return `${base}/blob/${encodeURIComponent(ref)}/${filePath}${suffix}`;
 }
 
+// Strips trailing slashes in linear time (a /\/+$/ regex backtracks
+// quadratically on long runs of "/" that are not at the end).
+function repoBaseUrl(repoUrl) {
+  const value = String(repoUrl || "https://github.com/kt-techup-back1/my-cheongyak");
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end -= 1;
+  return value.slice(0, end);
+}
+
 export function githubIssueUrl(repoUrl, issueNumber) {
-  const base = String(repoUrl || "https://github.com/kt-techup-back1/my-cheongyak").replace(
-    /\/+$/,
-    "",
-  );
+  const base = repoBaseUrl(repoUrl);
   return `${base}/issues/${encodeURIComponent(String(issueNumber))}`;
 }

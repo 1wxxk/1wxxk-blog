@@ -89,6 +89,16 @@ const SAFETY_CHECKS = [
     message: "예상 읽기 시간 표기 금지 원칙 위반이 검출되었습니다.",
   },
   {
+    // Payloads may be raw HTML or JSON-encoded HTML (quotes as \"), so an
+    // optional backslash precedes the attribute quote.
+    id: "script-capable-markup",
+    publicOnly: false,
+    regex:
+      /href\s*=\s*\\?["']?[\s\u0000-\u001f]*(?:javascript|vbscript|data)\s*:|<(?:script|iframe|object|embed)\b|<[a-z][^<>]*\son[a-z]+\s*=/i,
+    message:
+      "실행 가능한 스크립트 마크업(javascript: 링크, script/iframe, on* 이벤트 속성)이 포함되어 있습니다.",
+  },
+  {
     id: "team-real-names",
     publicOnly: true,
     regex: /(?:강영훈|김동윤|박상민|심민승|김한욱)/,

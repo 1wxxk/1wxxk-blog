@@ -8,10 +8,10 @@ function isValidResourceId(raw) {
   return s <= MAX_LONG_STR;
 }
 
-function errorResponse(status, code, message, headers = { "Cache-Control": "no-store" }) {
+function errorResponse(status, code, message, headers) {
   return {
     status,
-    headers,
+    headers: headers ?? { "Cache-Control": "no-store" },
     isActualSkeletonBehavior: true,
     note: "실제 스켈레톤 앞단 가드(ApiInput / PersonalRequestFilter / ApiExceptionHandler) 동작과 동일합니다.",
     body: { code, message },

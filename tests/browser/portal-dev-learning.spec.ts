@@ -213,3 +213,42 @@ test("portal new views meet WCAG 2AA in light/dark modes and prevent mobile hori
 
   expect(errors).toEqual([]);
 });
+
+test("lazily loaded document chunks stay inert even if a chunk is tampered with", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const payload =
+    '<h2 id="x">악성 청크</h2><p><a id="js-link" href=" java\tscript:window.__pwned=1">링크</a>' +
+    '<img id="evil-img" src="data:image/gif;base64,AA" onerror="window.__pwned=2">' +
+    '<a id="ok-link" href="https://github.com/kt-techup-back1/my-cheongyak">정상</a></p>' +
+    '<script>window.__pwned=3</script><iframe srcdoc="<script>parent.__pwned=4</script>"></iframe>';
+  await page.route("**/my-cheongyak/data/docs/security.json", (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: "security",
+        easyHtml: payload,
+        originalHtml: payload,
+      }),
+    }),
+  );
+  await page.goto("/my-cheongyak/#/docs/security?tab=original");
+  await page.getByRole("tab", { name: "원본 문서", exact: true }).click();
+  const panel = page.locator("#original-prose");
+  await expect(panel.locator("#ok-link")).toHaveAttribute(
+    "href",
+    "https://github.com/kt-techup-back1/my-cheongyak",
+  );
+  await expect(panel.locator("#js-link")).not.toHaveAttribute("href", /./);
+  await expect(panel.locator("#evil-img")).not.toHaveAttribute("onerror", /./);
+  await expect(panel.locator("script, iframe")).toHaveCount(0);
+  await panel.locator("#js-link").click();
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __pwned?: number }).__pwned,
+    ),
+  ).toBeUndefined();
+  expect(errors).toEqual([]);
+});

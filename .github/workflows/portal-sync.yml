@@ -137,7 +137,18 @@ jobs:
           auth_b64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth_b64}" push --force-with-lease origin "HEAD:refs/heads/${branch}"
 
-          stale_note="$(node -e 'const fs=require("node:fs");const m=JSON.parse(fs.readFileSync("public/my-cheongyak/data/sync-meta.json","utf8"));const s=(m.staleness||[]).filter(x=>x.needsReview);process.stdout.write(s.length?s.map(x=>`- \`${x.id}\`: ${x.changedFiles.join(", ")}`).join("\n"):"- 감시 중인 해설 대상 소스 변경 없음 (기계 추출 데이터만 갱신)");')"
+          stale_note="$(node <<'JS'
+          const fs = require("node:fs");
+          const m = JSON.parse(fs.readFileSync("public/my-cheongyak/data/sync-meta.json", "utf8"));
+          const s = (m.staleness || []).filter((x) => x.needsReview);
+          const tick = String.fromCharCode(96);
+          process.stdout.write(
+            s.length
+              ? s.map((x) => "- " + tick + x.id + tick + ": " + x.changedFiles.join(", ")).join("\n")
+              : "- 감시 중인 해설 대상 소스 변경 없음 (기계 추출 데이터만 갱신)",
+          );
+          JS
+          )"
           body_file="$(mktemp)"
           cat <<EOF > "$body_file"
           ## 변경 목적

@@ -251,6 +251,16 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
+// Backend Markdown is written in another repository but rendered on this
+// origin, so only http(s)/mailto and scheme-less (relative/anchor) URLs pass.
+// Browsers ignore ASCII whitespace/control characters inside a scheme
+// ("java\tscript:"), so they are removed before the scheme is inspected.
+function isSafeHref(url) {
+  const compact = String(url ?? "").replace(/[\u0000- \u007f]/g, "");
+  if (/^(?:https?|mailto):/i.test(compact)) return true;
+  return !/^[a-z][a-z0-9+.-]*:/i.test(compact);
+}
+
 function stripTags(html) {
   return html
     .replace(/<[^>]+>/g, "")
@@ -427,6 +437,7 @@ function renderMdastInline(nodes, ctx) {
           return "<br>";
         case "link": {
           const href = String(node.url || "");
+          if (!isSafeHref(href)) return renderMdastInline(node.children, ctx);
           const external = /^https?:\/\//i.test(href);
           const attrs = external
             ? ' target="_blank" rel="noopener noreferrer"'

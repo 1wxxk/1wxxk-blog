@@ -458,6 +458,66 @@ public record Sample(long id) {}
   }
 });
 
+test("buildMarkdownDocument drops script-capable link schemes from backend Markdown", () => {
+  const md = `# 링크
+
+## 목록
+
+[a](javascript:alert(1)) [b](JaVaScRiPt:alert(2)) [c](data:text/html,x) [d](vbscript:x) [e](java&#x09;script:alert(3))
+
+[ok1](https://github.com/kt-techup-back1/my-cheongyak) [ok2](#목록) [ok3](./README.md) [ok4](mailto:team@example.com)
+`;
+  const doc = buildMarkdownDocument({
+    meta: {
+      id: "links",
+      title: "링크",
+      path: "docs/links.md",
+      importance: "참고",
+      category: "기타",
+    },
+    markdown: md,
+    diagrams: [],
+    mode: "public",
+  });
+  for (const html of [doc.easyHtml, doc.originalHtml]) {
+    assert.doesNotMatch(html, /href="\s*(?:javascript|data|vbscript|java)/i);
+    assert.match(
+      html,
+      /href="https:\/\/github\.com\/kt-techup-back1\/my-cheongyak"/,
+    );
+    assert.match(html, /href="#목록"/);
+    assert.match(html, /href="\.\/README\.md"/);
+    assert.match(html, /href="mailto:team@example\.com"/);
+    assert.ok(html.includes("<p>a b c d e</p>"));
+  }
+});
+
+test("verifyPortalSafety rejects script-capable markup in generated payloads", () => {
+  for (const payload of [
+    '<a href="javascript:alert(1)">x</a>',
+    '<a href=" JavaScript:alert(1)">x</a>',
+    "<script>alert(1)</script>",
+    '<img src="x" onerror="alert(1)">',
+    '<iframe src="https://evil.example"></iframe>',
+  ]) {
+    const res = verifyPortalSafety({ textPayloads: [payload] }, "internal");
+    assert.equal(res.ok, false, payload);
+    assert.ok(
+      res.violations.some((v) => v.ruleId === "script-capable-markup"),
+      payload,
+    );
+  }
+  const safe = verifyPortalSafety(
+    {
+      textPayloads: [
+        '<a href="https://x.example">a</a> <code>onerror="x"</code> 버튼 onClick 설명',
+      ],
+    },
+    "internal",
+  );
+  assert.equal(safe.ok, true);
+});
+
 test("buildOpenApiDocument and augmentGlossaryWithTerms produce 100% glossary coverage for all fields and params", () => {
   const yaml = `
 openapi: 3.1.0

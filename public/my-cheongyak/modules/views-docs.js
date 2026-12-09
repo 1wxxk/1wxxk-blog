@@ -413,7 +413,7 @@ export function renderCheongyakView(portalData) {
   const links = anchorPairs
     .map((m, idx) => {
       const href = m[1];
-      const text = m[2].replace(/<[^>]+>/g, "").trim();
+      const text = m[2].replace(/<[^<>]*>/g, "").trim();
       const targetId = parseRoute(href).anchor || "";
       const cur = idx === 0 ? ' aria-current="location"' : "";
       return `<a href="${esc(href)}" data-toc-target="${esc(targetId)}"${cur}>${esc(text)}</a>`;
