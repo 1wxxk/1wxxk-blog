@@ -256,7 +256,7 @@ function escapeHtml(value) {
 // Browsers ignore ASCII whitespace/control characters inside a scheme
 // ("java\tscript:"), so they are removed before the scheme is inspected.
 function isSafeHref(url) {
-  const compact = String(url ?? "").replace(/[\u0000- \u007f]/g, "");
+  const compact = String(url ?? "").replace(/[\u0000-\u0020\u007f]/g, "");
   if (/^(?:https?|mailto):/i.test(compact)) return true;
   return !/^[a-z][a-z0-9+.-]*:/i.test(compact);
 }

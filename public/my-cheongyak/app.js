@@ -60,26 +60,27 @@ const BLOCKED_CHUNK_ELEMENTS = "script, iframe, frame, frameset, object, embed, 
 const URL_ATTRIBUTES = ["href", "src", "action", "formaction", "xlink:href"];
 
 function isSafeChunkUrl(value) {
-  const compact = value.replace(/[\u0000- \u007f]/g, "");
+  const compact = value.replace(/[\u0000-\u0020\u007f]/g, "");
   return /^(?:https?|mailto):/i.test(compact) || !/^[a-z][a-z0-9+.-]*:/i.test(compact);
 }
 
 // Document chunks are generated from another team's repository. The build
 // already escapes them and `portal:verify` rejects script-capable markup; this
 // second pass keeps a tampered or mis-generated chunk inert on this origin.
-// <template> content is parsed without running scripts or loading resources.
+// DOMParser builds a separate inert document: scripts never run and
+// resources are not fetched while it is inspected.
 function sanitizeChunkHtml(html) {
-  const tpl = document.createElement("template");
-  tpl.innerHTML = typeof html === "string" ? html : "";
-  tpl.content.querySelectorAll(BLOCKED_CHUNK_ELEMENTS).forEach((el) => el.remove());
-  for (const el of tpl.content.querySelectorAll("*")) {
+  const parsed = new DOMParser().parseFromString(typeof html === "string" ? html : "", "text/html");
+  const root = parsed.body;
+  root.querySelectorAll(BLOCKED_CHUNK_ELEMENTS).forEach((el) => el.remove());
+  for (const el of root.querySelectorAll("*")) {
     for (const attr of [...el.attributes]) {
       const name = attr.name.toLowerCase();
       const unsafeUrl = URL_ATTRIBUTES.includes(name) && !isSafeChunkUrl(attr.value);
       if (name.startsWith("on") || name === "srcdoc" || unsafeUrl) el.removeAttribute(attr.name);
     }
   }
-  return tpl.innerHTML;
+  return root.innerHTML;
 }
 
 async function ensureDocChunkLoaded(docId) {
