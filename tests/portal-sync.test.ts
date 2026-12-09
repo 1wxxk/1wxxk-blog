@@ -676,7 +676,7 @@ test("runPortalSync dry-run extracts full backend facts from origin/develop clea
     true,
     result.verification.errors.join("; "),
   );
-  assert.equal(result.portalData.documents.length, 26);
+  assert.equal(result.portalData.documents.length, 23);
   assert.equal(result.portalData.backendFacts.apis.counts.implemented, 1);
   assert.equal(
     result.portalData.backendFacts.apis.counts.firstIntegrationTotal,

@@ -6,6 +6,7 @@ export const FEATURE_TRACKS = [
     statusBadge: "상세 구현 완료 · 목록/자격계약 501 TODO",
     group: "데이터·외부 연동 그룹",
     roleLabel: "공고 조회 담당",
+    ownerRole: "공고 조회 담당",
     reviewerRole: "공고 수집 담당 (멘토)",
     parentIssue: { number: 57, title: "[상위] 공고 목록·자격용 공고 조회" },
     subIssues: [
@@ -80,9 +81,9 @@ export const FEATURE_TRACKS = [
           "`EligibilityService`는 ArchUnit 규칙상 `housing.persistence`에 직접 접근할 수 없고 오직 `AnnouncementQueryService.requireEligibilitySource(announcementId, supplyId, housingModelId)`만 호출합니다. `REPEATABLE_READ` 읽기 전용 트랜잭션 안에서 공고·공급·주택형·수량·일정을 한 스냅샷으로 읽고, 다른 공고 소속의 `supplyId`/`housingModelId`이거나 해당 공급과 수량 행(`housing_model_supply`)이 연결되지 않은 주택형이면 `ApiException.resourceNotFound()`(404)를 던집니다.",
         links: [
           {
-            docId: "skeleton-handoff",
-            anchor: null,
-            badge: "인수인계",
+            docId: "team-prep",
+            anchor: "합의할-경계",
+            badge: "팀 준비",
             label: "housing → eligibility 계약",
           },
           {
@@ -198,6 +199,7 @@ export const FEATURE_TRACKS = [
     statusBadge: "엔티티·V1/V2 완료 · 수집/저장 501 TODO",
     group: "데이터·외부 연동 그룹",
     roleLabel: "공고 수집 담당 (멘토)",
+    ownerRole: "공고 수집 담당",
     reviewerRole: "공통 기반 담당 (멘토)",
     parentIssue: { number: 58, title: "[상위] 청약홈 공고 수집과 상태 전이" },
     subIssues: [
@@ -268,9 +270,9 @@ export const FEATURE_TRACKS = [
           "`AnnouncementImportService.apply`는 먼저 `AnnouncementImportBatch` 감사 로그를 저장한 뒤, `TransactionTemplate`으로 공고 1건씩 트랜잭션을 분리해 `upsert`를 실행합니다(특정 공고 1건이 DB 제약에 실패해도 다른 공고 저장이 롤백되지 않게 격리). 동일 원천 키(`source, house_manage_no, notice_no`) 재수집 시 지문(`noticeFingerprint`)과 상태가 같으면 `revision`을 올리지 않고 `markSeen`만 갱신하며, 하위 주택형(`modelKey`)·일정(`eventKey`)·공급(`type`)의 기존 PK를 유지합니다.",
         links: [
           {
-            docId: "skeleton-handoff",
-            anchor: null,
-            badge: "인수인계",
+            docId: "team-prep",
+            anchor: "합의할-경계",
+            badge: "팀 준비",
             label: "integration → housing 계약",
           },
         ],
@@ -375,6 +377,7 @@ export const FEATURE_TRACKS = [
     statusBadge: "입력 파서·검증기 완료 · 서비스/쿠키 501 TODO",
     group: "개인화·서비스 그룹",
     roleLabel: "임시 입력 담당",
+    ownerRole: "임시 입력 담당",
     reviewerRole: "공통 기반 담당 (멘토)",
     parentIssue: { number: 59, title: "[상위] 비회원 임시 답변 API" },
     subIssues: [
@@ -443,9 +446,9 @@ export const FEATURE_TRACKS = [
           "`get`과 `requireActiveAnswers`는 주입된 `Clock` 기준으로 `now >= expiresAt`(경계 시각 포함!)이면 만료로 판정합니다. 쿠키 누락·형식 불량·미존재·만료는 이유를 구분해 노출하지 않고 모두 동일하게 `ApiException.guestDraftNotFound()`(404)를 반환합니다. 응답 직렬화 시 사용자가 **아예 생략한 키**와 **`null`로 보낸 키**가 섞이지 않고 원본 그대로 복원되는지 꼭 확인하세요.",
         links: [
           {
-            docId: "skeleton-handoff",
-            anchor: null,
-            badge: "인수인계",
+            docId: "team-prep",
+            anchor: "합의할-경계",
+            badge: "팀 준비",
             label: "member.guest → eligibility 계약",
           },
         ],
@@ -563,6 +566,7 @@ export const FEATURE_TRACKS = [
     statusBadge: "입출력 계약·테스트 템플릿 완료 · 평가 로직 501 TODO",
     group: "개인화·서비스 그룹",
     roleLabel: "자격 분석 담당",
+    ownerRole: "자격 분석 담당",
     reviewerRole: "공통 기반 담당 (멘토)",
     parentIssue: { number: 60, title: "[상위] 민영 일반공급 자격 사전점검" },
     subIssues: [
@@ -648,9 +652,9 @@ export const FEATURE_TRACKS = [
           "공고가 `CANCELED_CONFIRMED`이면 조건 평가를 실행하지 않고 `reason: NOTICE_CANCELED`와 빈 `checks`를 반환하며, `MISSING_UNCONFIRMED` 등 근거가 불완전하면 `MISSING_NOTICE_EVIDENCE`로 보류합니다. 첫 통합 범위의 정상 민영 일반공급 평가에서는 종합 `status: NEEDS_REVIEW`, `rankGroup: UNKNOWN`, `score: null`, `receiptRouteScheduleIds: []` 규칙을 지킵니다. #62·#67이 `develop`에 병합된 뒤 `EligibilityApiTest`를 활성화해 전체 흐름을 완주합니다.",
         links: [
           {
-            docId: "skeleton-handoff",
-            anchor: null,
-            badge: "인수인계",
+            docId: "team-prep",
+            anchor: "공용-표본과-기대값",
+            badge: "팀 준비",
             label: "S03 기대값 및 첫 통합 제약",
           },
         ],
@@ -741,10 +745,11 @@ export const FEATURE_TRACKS = [
     statusBadge: "스켈레톤 구축 완료 (PR #43~#73)",
     group: "팀 공통 기반",
     roleLabel: "공통 기반 담당 (멘토) & 팀원 전원",
+    ownerRole: "공통 기반 담당",
     reviewerRole: "CODEOWNERS 교차 승인",
     parentIssue: {
-      number: 72,
-      title: "커버리지 판정 기준과 SonarCloud 게이트 확정",
+      number: 74,
+      title: "[상위] 공통 기반·회원 인증·통합 지원",
     },
     subIssues: [
       {
@@ -901,7 +906,7 @@ export const FEATURE_TRACKS = [
         tag: "사전 조사",
         title:
           "전체 MVP 외부 API 및 데이터 사전 조사·검증 (8개 주택 유형·지도·도보 10분·OAuth·이메일)",
-        prerequisite: "기능 구현이 아닌 독립 데이터 검증 작업 (진행 중)",
+        prerequisite: "기능 구현이 아닌 독립 데이터 검증 작업",
         milestone: "뼈대잡기 → 중간 발표 이후 설계 확정",
       },
       {
@@ -919,7 +924,7 @@ export const FEATURE_TRACKS = [
       "docs/CI_CD.md",
     ],
     purpose:
-      "주의: 이 영역의 35개 API는 현재 백엔드 코드에 구현되어 있지 않은 후속 목표 범위입니다(`SKELETON_HANDOFF.md` 기준 일괄 개발 NO-GO). 첫 통합 7개 API가 12/16 중간 발표에서 안정적으로 검증되고 #33 외부 API 조사가 완료된 뒤, 12/17~12/24 구간에 부트캠프 필수 과업인 JWT 회원 인증·인가부터 우선순위에 따라 단계적으로 확장합니다.",
+      "주의: 이 영역의 35개 API는 현재 백엔드 코드에 구현되어 있지 않은 후속 목표 범위입니다(`TEAM_PREPARATION.md` 기준 전체 MVP 일괄 개발 NO-GO). 첫 통합 7개 API가 12/16 중간 발표에서 안정적으로 검증되고 #33 외부 API 조사가 완료된 뒤, 12/17~12/24 구간에 부트캠프 필수 과업인 JWT 회원 인증·인가부터 우선순위에 따라 단계적으로 확장합니다.",
     quickStart: [
       "12/16 중간 발표 전까지는 후속 35개 API 코드를 미리 작성하지 않고 첫 통합 7개 API 완성에 집중합니다 (#33 외부 데이터 사전 조사는 문서·PoC로만 별도 진행).",
       "12/17 이후 최우선 착수 대상은 부트캠프 필수 과업인 **실제 JWT 인증·인가 + 비회원 임시 답변 회원 이관(`importGuestDraft`) + 본인 관심 공고**입니다.",

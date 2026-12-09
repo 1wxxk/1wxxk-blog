@@ -9,6 +9,7 @@ import {
   buildOpenApiDocument,
   DOCUMENT_REGISTRY,
 } from "./build-documents.mjs";
+import { DESIGN_DECISIONS } from "./curated/decisions.mjs";
 import { FEATURE_TRACKS } from "./curated/tracks.mjs";
 import {
   CODE_WALKTHROUGHS,
@@ -22,6 +23,7 @@ import {
   parseFlywayMigrations,
 } from "./extract-db-api-facts.mjs";
 import { extractJavaFacts } from "./extract-java-facts.mjs";
+import { buildIssueSnapshot, fetchGithubRaw } from "./github-issues.mjs";
 import {
   getCommitMeta,
   listTrackedToolBlobs,
@@ -47,7 +49,7 @@ function loadJsonIfExists(filePath, fallback) {
 }
 
 export function verifyPortalBundleMemory(
-  { portalData, docChunks, svgTexts = [] },
+  { portalData, docChunks, svgTexts = [], extraTexts = [] },
   mode = "public",
 ) {
   const errors = [];
@@ -55,6 +57,7 @@ export function verifyPortalBundleMemory(
     JSON.stringify(portalData),
     ...Object.values(docChunks).map((chunk) => JSON.stringify(chunk)),
     ...svgTexts,
+    ...extraTexts,
   ];
 
   const safety = verifyPortalSafety({ textPayloads: payloads }, mode);
@@ -107,6 +110,16 @@ export function verifyPortalBundleMemory(
     }
   }
 
+  for (const decision of portalData.decisions || []) {
+    for (const ev of decision.evidence || []) {
+      if (ev.docId && !docIds.has(ev.docId)) {
+        errors.push(
+          `Decision ${decision.id} references unknown docId: ${ev.docId}`,
+        );
+      }
+    }
+  }
+
   return {
     ok: errors.length === 0,
     errors,
@@ -128,6 +141,8 @@ export function runPortalSync({
   outDir = path.join(REPO_ROOT, "public/my-cheongyak"),
   dryRun = false,
   updateCuratedBaseline = false,
+  issues = null,
+  issuesRaw = null,
 } = {}) {
   const commit = getCommitMeta(backendRepo, ref);
   const blobMap = listTrackedToolBlobs(backendRepo, commit.sha);
@@ -202,8 +217,12 @@ export function runPortalSync({
 
   const fullDocuments = [];
   const docChunks = {};
+  const missingDocuments = [];
   for (const meta of DOCUMENT_REGISTRY) {
-    if (!blobMap.has(meta.path)) continue;
+    if (!blobMap.has(meta.path)) {
+      missingDocuments.push(meta.id);
+      continue;
+    }
     const rawText = getFile(meta.path);
     const diagrams = (curatedBase.diagramManifest || []).filter(
       (d) => d.docId === meta.id,
@@ -266,6 +285,10 @@ export function runPortalSync({
       id: `walkthrough:${w.id}`,
       watchedFiles: buildWatchedMap(w.watchedPaths),
     })),
+    ...DESIGN_DECISIONS.map((d) => ({
+      id: `decision:${d.id}`,
+      watchedFiles: buildWatchedMap(d.code),
+    })),
   ];
   const staleness = computeCuratedStaleness(
     curatedEntriesForStaleness,
@@ -316,7 +339,28 @@ export function runPortalSync({
     );
   });
 
+  const issuesPath = path.join(outDir, "data/issues.json");
+  let issuesSnapshot = null;
+  if (issuesRaw || issues === "github") {
+    try {
+      issuesSnapshot = buildIssueSnapshot({
+        repo: "kt-techup-back1/my-cheongyak",
+        ...(issuesRaw || fetchGithubRaw("kt-techup-back1/my-cheongyak")),
+        tracks: FEATURE_TRACKS,
+        todos: javaFacts.productionTodos,
+        mode,
+      });
+    } catch (error) {
+      // 이슈 조회에 실패해도 기존 정상 스냅샷을 유지하고 동기화는 계속합니다.
+      console.warn(
+        `[portal-sync] GitHub 이슈 스냅샷을 갱신하지 못해 기존 파일을 유지합니다: ${error.message}`,
+      );
+    }
+  }
   const syncedAt = new Date().toISOString();
+  if (issuesSnapshot) issuesSnapshot.fetchedAt = syncedAt;
+  const issuesForMeta = issuesSnapshot || loadJsonIfExists(issuesPath, null);
+
   const portalData = {
     buildMode: mode,
     generatedAt: commit.committedDate,
@@ -345,6 +389,14 @@ export function runPortalSync({
     },
     features: enrichedTracks,
     walkthroughs: enrichedWalkthroughs,
+    decisions: sanitizeDeep(
+      DESIGN_DECISIONS.map((d) => ({
+        ...d,
+        needsReview:
+          stalenessById.get(`decision:${d.id}`)?.needsReview ?? false,
+      })),
+      mode,
+    ),
     commonPillars: sanitizeDeep(COMMON_PILLARS, mode),
     mvpScopeComparison: sanitizeDeep(MVP_SCOPE_COMPARISON, mode),
     documents: fullDocuments,
@@ -367,8 +419,18 @@ export function runPortalSync({
         .map((name) => fs.readFileSync(path.join(diagramsDir, name), "utf8"))
     : [];
 
+  if (missingDocuments.length) {
+    console.warn(
+      `[portal-sync] 백엔드에서 찾지 못한 등록 문서: ${missingDocuments.join(", ")}`,
+    );
+  }
   const verification = verifyPortalBundleMemory(
-    { portalData, docChunks, svgTexts },
+    {
+      portalData,
+      docChunks,
+      svgTexts,
+      extraTexts: issuesForMeta ? [JSON.stringify(issuesForMeta)] : [],
+    },
     mode,
   );
 
@@ -391,7 +453,15 @@ export function runPortalSync({
       firstIntegrationApis: apis.counts.firstIntegrationTotal,
       totalMvpApis: apis.counts.totalMvp,
       glossaryTerms: glossary.length,
+      openIssues: issuesForMeta?.counts?.open ?? 0,
+      openPulls: issuesForMeta?.counts?.openPulls ?? 0,
     },
+    missingDocuments,
+    issuesDigest: issuesForMeta?.digest ?? null,
+    issuesSyncedAt: issuesSnapshot
+      ? syncedAt
+      : (loadJsonIfExists(path.join(outDir, "data/sync-meta.json"), {})
+          .issuesSyncedAt ?? null),
     staleness,
   };
 
@@ -403,10 +473,23 @@ export function runPortalSync({
     }
     const docsOutDir = path.join(outDir, "data/docs");
     fs.mkdirSync(docsOutDir, { recursive: true });
+    // 백엔드에서 삭제·통합된 문서의 이전 청크가 정적 배포에 남지 않게 정리합니다.
+    for (const file of fs.readdirSync(docsOutDir)) {
+      if (file.endsWith(".json") && !(file.slice(0, -5) in docChunks)) {
+        fs.rmSync(path.join(docsOutDir, file));
+      }
+    }
     for (const [docId, chunk] of Object.entries(docChunks)) {
       fs.writeFileSync(
         path.join(docsOutDir, `${docId}.json`),
         JSON.stringify(chunk),
+        "utf8",
+      );
+    }
+    if (issuesSnapshot) {
+      fs.writeFileSync(
+        issuesPath,
+        `${JSON.stringify(issuesSnapshot, null, 1)}\n`,
         "utf8",
       );
     }
@@ -445,6 +528,7 @@ export function runPortalSync({
     docChunks,
     syncMeta,
     verification,
+    issuesSnapshot,
   };
 }
 
@@ -475,7 +559,14 @@ export function verifyGeneratedPortalDisk(
         .filter((f) => f.endsWith(".svg"))
         .map((f) => fs.readFileSync(path.join(diagramsDir, f), "utf8"))
     : [];
-  return verifyPortalBundleMemory({ portalData, docChunks, svgTexts }, mode);
+  const issuesPath = path.join(outDir, "data/issues.json");
+  const extraTexts = fs.existsSync(issuesPath)
+    ? [fs.readFileSync(issuesPath, "utf8")]
+    : [];
+  return verifyPortalBundleMemory(
+    { portalData, docChunks, svgTexts, extraTexts },
+    mode,
+  );
 }
 
 export function resolveDefaultBackendRepo() {
@@ -510,6 +601,7 @@ function parseCliArgs(argv) {
     dryRun: false,
     verifyOnly: false,
     updateCuratedBaseline: false,
+    issues: "github",
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -520,6 +612,7 @@ function parseCliArgs(argv) {
     else if (arg === "--dry-run") opts.dryRun = true;
     else if (arg === "--verify-only") opts.verifyOnly = true;
     else if (arg === "--update-baseline") opts.updateCuratedBaseline = true;
+    else if (arg === "--skip-issues") opts.issues = null;
   }
   return opts;
 }
@@ -545,6 +638,8 @@ if (isCliEntry) {
           ok: res.verification.ok,
           backendCommitShort: res.syncMeta.backendCommitShort,
           counts: res.syncMeta.counts,
+          issuesDigest: res.syncMeta.issuesDigest,
+          consistency: (res.issuesSnapshot?.consistency || []).length,
           staleEntries: res.syncMeta.staleness
             .filter((s) => s.needsReview)
             .map((s) => s.id),

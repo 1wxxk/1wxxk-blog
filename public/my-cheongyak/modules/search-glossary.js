@@ -152,13 +152,49 @@ function collectApiAndTrackHits(portalData, needle, hits) {
   }
 }
 
-export function searchPortal(portalData, rawQuery, limit = 20) {
+function collectDecisionHits(portalData, needle, hits) {
+  for (const d of portalData.decisions || []) {
+    const sc =
+      scoreMatch(d.title, needle) * 2 +
+      scoreMatch(`${d.area} ${d.problem || ""} ${d.summary || ""}`, needle);
+    if (sc > 0) {
+      hits.push({
+        score: sc + 20,
+        kind: "설계 근거",
+        title: d.title,
+        sub: d.area,
+        href: `#/decisions/${encodeURIComponent(d.id)}`,
+      });
+    }
+  }
+}
+
+function collectIssueHits(issuesCtx, needle, hits) {
+  for (const issue of issuesCtx?.snapshot?.issues || []) {
+    const sc =
+      scoreMatch(`#${issue.number} ${issue.title}`, needle) * 2 +
+      scoreMatch((issue.labels || []).join(" "), needle);
+    if (sc > 0) {
+      hits.push({
+        score: sc + 35,
+        kind: issue.state === "closed" ? "이슈 · 완료" : "이슈",
+        title: `#${issue.number} ${issue.title}`,
+        sub: (issue.labels || []).join(" · "),
+        href: `#/issues/${issue.number}`,
+      });
+    }
+  }
+}
+
+export function searchPortal(portalData, rawQuery, limit = 20, issuesCtx = null) {
   const needle = String(rawQuery || "").trim().toLowerCase();
   if (!needle) return [];
   const hits = [];
 
   collectApiAndTrackHits(portalData, needle, hits);
   collectClassAndTodoHits(portalData, needle, hits);
+  collectDecisionHits(portalData, needle, hits);
+  collectIssueHits(issuesCtx, needle, hits);
 
   for (const doc of portalData.documents || []) {
     const tocText = doc.toc.map((t) => t.text).join(" ");

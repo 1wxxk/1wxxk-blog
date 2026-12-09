@@ -103,15 +103,6 @@ export const DOCUMENT_REGISTRY = [
       "타깃 고객 문제 정의, 유사 서비스 비교, 비회원→회원 전환 흐름과 핵심 사용자 가치.",
   },
   {
-    id: "skeleton-handoff",
-    title: "첫 통합 스켈레톤 인수인계",
-    path: "docs/SKELETON_HANDOFF.md",
-    importance: "업무별",
-    category: "개발 준비",
-    summary:
-      "도메인 간 실패 규약, 공용 표본 S01·S03·S06 기대값과 현재 GO/NO-GO 판정.",
-  },
-  {
     id: "erd-schema",
     title: "ERD · 스키마 정의서",
     path: "산출물/02_설계문서/02_ERD_스키마정의서.md",
@@ -137,15 +128,6 @@ export const DOCUMENT_REGISTRY = [
     category: "정책·규칙",
     summary:
       "민영 일반공급 성년·거주 기간·예치금·재당첨 판정 규칙과 미입력/미확인 보류(NEEDS_REVIEW) 원칙.",
-  },
-  {
-    id: "poc-summary-key",
-    title: "데이터 조사 및 회의 핵심 보고서",
-    path: "research/data-api-poc/reports/회의_공유용_핵심_보고서.md",
-    importance: "업무별",
-    category: "외부 데이터 조사",
-    summary:
-      "청약홈·공공데이터·지도 API 사전 검증 핵심 요약과 팀 의사결정 안건.",
   },
   {
     id: "poc-fields",
@@ -215,15 +197,6 @@ export const DOCUMENT_REGISTRY = [
     category: "안내",
     summary:
       "로컬 Docker+bootRun 빠른 실행, 문래 Fixture 적재, /dev/verify 검증 및 Gradle 테스트 명령 요약.",
-  },
-  {
-    id: "project-status-auto",
-    title: "개발 보드 상태 자동화",
-    path: "docs/PROJECT_STATUS_AUTOMATION.md",
-    importance: "참고",
-    category: "협업 규칙",
-    summary:
-      "원격 작업 브랜치 생성 시 GitHub Projects 보드 상태를 '진행 중'으로 자동 전환하는 규칙.",
   },
   {
     id: "poc-apikey-guide",

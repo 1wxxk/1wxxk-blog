@@ -8,7 +8,8 @@ const EXPORT_SCHEMA = "mycheongyak-portal-progress-v1";
  *   checklists: Record<string, boolean>,
  *   quizAnswers: Record<string, number>,
  *   lastLocation: string,
- *   sidebarCollapsed: boolean
+ *   sidebarCollapsed: boolean,
+ *   myTrack: string | null
  * }} PortalState
  */
 
@@ -20,6 +21,7 @@ const DEFAULT_STATE = {
   quizAnswers: {},
   lastLocation: "#/",
   sidebarCollapsed: false,
+  myTrack: null,
 };
 
 /** @returns {PortalState} */
@@ -36,6 +38,10 @@ function sanitizeLoadedState(parsed) {
         : {},
     lastLocation: typeof parsed.lastLocation === "string" ? parsed.lastLocation : "#/",
     sidebarCollapsed: Boolean(parsed.sidebarCollapsed),
+    myTrack:
+      typeof parsed.myTrack === "string" && /^[a-z0-9-]{1,40}$/.test(parsed.myTrack)
+        ? parsed.myTrack
+        : null,
   };
 }
 
@@ -82,6 +88,9 @@ export function createPortalStore(storage = globalThis.localStorage) {
     getState: () => state,
     isUsingMemoryFallback: () => memoryFallback,
     update,
+    setMyTrack(trackId) {
+      return update((prev) => ({ ...prev, myTrack: trackId || null }));
+    },
     toggleChecklist(key) {
       return update((prev) => ({
         ...prev,

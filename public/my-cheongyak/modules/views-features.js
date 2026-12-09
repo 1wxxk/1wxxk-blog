@@ -1,4 +1,14 @@
-import { buildCodeHref, buildDocHref, buildFeatureHref } from "./router.js";
+import {
+  blockersOf,
+  deriveIssueStatus,
+  getIssue,
+  issueTasks,
+  nextAction,
+  pullsOf,
+  trackIssueNumbers,
+  trackSummary,
+} from "./issues-data.js";
+import { buildCodeHref, buildDocHref, buildFeatureHref, buildIssueHref } from "./router.js";
 import {
   esc,
   formatInlineCode,
@@ -9,6 +19,7 @@ import {
   renderFold,
   renderPlainTable,
 } from "./ui-helpers.js";
+import { renderSnapshotNotice, renderStatusBadge } from "./views-issues.js";
 
 const FEATURE_TABS = [
   { id: "overview", label: "구현 로드맵 · TODO" },
@@ -17,7 +28,7 @@ const FEATURE_TABS = [
   { id: "prompts", label: "AI 학습 프롬프트" },
 ];
 
-export function renderFeaturesListView(portalData, state) {
+export function renderFeaturesListView(portalData, state, ctx = null) {
   const tracks = portalData.features || [];
   const checklists = state.checklists || {};
   const cards = tracks
@@ -30,8 +41,16 @@ export function renderFeaturesListView(portalData, state) {
       const isFollowup = track.id === "followup-mvp";
       const badgeVariant = isFollowup ? "warn" : "accent";
       const subIssueLinks = track.subIssues
-        .map((s) => `<code>#${esc(s.number)} ${esc(s.tag)}</code>`)
+        .map((s) => {
+          const live = getIssue(ctx, s.number);
+          const status = live ? ` · ${deriveIssueStatus(ctx, live).label}` : "";
+          return `<a class="issue-chip" href="${buildIssueHref(s.number)}"><code>#${esc(s.number)} ${esc(s.tag)}${esc(status)}</code></a>`;
+        })
         .join(" ");
+      const summary = trackSummary(ctx, track);
+      const liveFoot = ctx
+        ? `이슈 ${summary.closed}/${summary.total} 완료 · 해야 할 일 ${summary.tasks.done}/${summary.tasks.total}`
+        : `완료 체크 ${done}/${list.length}`;
 
       return [
         `<article class="feature-list-card${isFollowup ? " is-followup" : ""}">`,
@@ -39,7 +58,7 @@ export function renderFeaturesListView(portalData, state) {
         `<h2><a href="${buildFeatureHref(track.id)}">${esc(track.title)}</a></h2>`,
         `<p>${esc(track.purpose)}</p>`,
         `<div class="issue-chip-row">${subIssueLinks}</div>`,
-        `<div class="track-card-foot"><span>담당: ${esc(track.roleLabel)} · 리뷰: ${esc(track.reviewerRole)}</span><span>완료 체크 ${done}/${list.length}</span></div>`,
+        `<div class="track-card-foot"><span>담당: ${esc(track.roleLabel)} · 리뷰: ${esc(track.reviewerRole)}</span><span>${esc(liveFoot)}</span></div>`,
         "</article>",
       ].join("");
     })
@@ -66,6 +85,7 @@ export function renderFeaturesListView(portalData, state) {
       depRows.map((r) => r.map(esc)),
     ),
     "</section>",
+    renderSnapshotNotice(portalData, ctx),
     `<section class="feature-stack">${cards}</section>`,
     "</div>",
   ].join("");
@@ -96,7 +116,7 @@ function renderTodoTable(portalData, track) {
   return renderPlainTable(["태그 · 이슈", "소스 위치", "해야 할 구현 요약 (원본 코드 자동 추출)"], rows);
 }
 
-function renderOverviewTab(portalData, track, state) {
+function renderOverviewTab(portalData, track, state, ctx) {
   const repo = portalData.sourceRepo;
   const quickHtml = track.quickStart.map((q) => `<li>${formatInlineCode(q)}</li>`).join("");
   const orderHtml = track.implementationOrder
@@ -120,22 +140,46 @@ function renderOverviewTab(portalData, track, state) {
     })
     .join("");
 
-  const subIssueRows = track.subIssues.map((s) => [
-    `<a href="${esc(githubIssueUrl(repo, s.number))}" target="_blank" rel="noreferrer"><strong>#${esc(s.number)}</strong> ${ICONS.external}</a>`,
-    `<code>${esc(s.tag)}</code>`,
-    esc(s.title),
-    esc(s.prerequisite),
-  ]);
+  const { extra } = trackIssueNumbers(track, ctx);
+  const issueRow = (number, tag, fallbackTitle, prerequisite) => {
+    const live = getIssue(ctx, number);
+    const status = live ? renderStatusBadge(deriveIssueStatus(ctx, live)) : "-";
+    const tasks = live ? issueTasks(live) : null;
+    const blockers = live ? blockersOf(ctx, live) : [];
+    const pr = live ? pullsOf(ctx, live).find((p) => p.state === "open") : null;
+    const prLink = pr
+      ? `<div><a href="${esc(portalData.sourceRepo)}/pull/${esc(pr.number)}" target="_blank" rel="noreferrer">PR #${esc(pr.number)} ${ICONS.external}</a></div>`
+      : "";
+    const prereq = prerequisite ? `<div class="muted">${esc(prerequisite)}</div>` : "";
+    return [
+      `<a href="${buildIssueHref(number)}"><strong>#${esc(number)}</strong> 작업대 ${ICONS.arrowRight}</a>`,
+      tag ? `<code>${esc(tag)}</code>` : "-",
+      esc(live?.title || fallbackTitle) + prereq,
+      status + prLink,
+      tasks && tasks.total ? `${esc(tasks.done)}/${esc(tasks.total)}` : "-",
+      blockers.length ? esc(blockers.map((b) => `#${b.number}`).join(", ")) : "-",
+    ];
+  };
+  const subIssueRows = [
+    ...track.subIssues.map((s) => issueRow(s.number, s.tag, s.title, s.prerequisite)),
+    ...extra.map((n) => issueRow(n, "", getIssue(ctx, n)?.title || `이슈 #${n}`, "해설 없음 · GitHub 정보 기준")),
+  ];
+  const firstOpen = track.subIssues.map((s) => getIssue(ctx, s.number)).find((i) => i && i.state === "open");
+  const nextHtml = firstOpen
+    ? `<p class="next-action"><strong>지금 할 일 (#${esc(firstOpen.number)}):</strong> ${formatInlineCode(nextAction(ctx, firstOpen))} <a href="${buildIssueHref(firstOpen.number)}">작업대 열기 ${ICONS.arrowRight}</a></p>`
+    : "";
 
   return [
+    '<section class="detail-block">',
+    "<h2>이슈별 작업대 · 진행 상태</h2>",
+    renderSnapshotNotice(portalData, ctx),
+    nextHtml,
+    renderPlainTable(["이슈", "TODO 태그", "작업 제목 · 선행 조건", "상태", "해야 할 일", "선행 대기"], subIssueRows),
+    "</section>",
     '<div class="panel-box">',
     "<h2>오늘 바로 시작하는 3단계</h2>",
     `<ol class="numbered-steps">${quickHtml}</ol>`,
     "</div>",
-    '<section class="detail-block">',
-    "<h2>연결된 하위 이슈 및 선행 조건</h2>",
-    renderPlainTable(["이슈", "TODO 태그", "작업 제목", "선행 조건 / 합의 사항"], subIssueRows),
-    "</section>",
     '<section class="detail-block">',
     "<h2>권장 구현 순서 (정답 코드 미제공 · 설계 계약 기준)</h2>",
     `<ol class="order-step-list">${orderHtml}</ol>`,
@@ -146,7 +190,8 @@ function renderOverviewTab(portalData, track, state) {
     `<p class="muted">관련 클래스 전체 의존 관계는 <a href="${buildCodeHref("explorer")}">패키지·클래스 탐색기</a>에서 바로 확인할 수 있습니다.</p>`,
     "</section>",
     '<section class="detail-block panel-box">',
-    "<h2>내 구현 진행 체크리스트 (브라우저 자동 저장)</h2>",
+    "<h2>개인 학습·구현 메모 체크리스트 (이 브라우저에만 저장)</h2>",
+    '<p class="muted">공식 진행 상태는 위 표의 GitHub 체크리스트가 기준입니다. 이 목록은 개인 확인용이며 다른 팀원에게 공유되지 않습니다.</p>',
     `<div class="checklist-box">${checks}</div>`,
     "</section>",
   ].join("");
@@ -216,7 +261,7 @@ function renderPromptsTab(track) {
   ].join("");
 }
 
-export function renderFeatureDetailView(portalData, state, featureId, activeTab = "overview") {
+export function renderFeatureDetailView(portalData, state, featureId, activeTab = "overview", ctx = null) {
   const track = (portalData.features || []).find((f) => f.id === featureId);
   if (!track) {
     return '<div class="page-wrap"><p class="empty-state">요청한 기능 가이드를 찾을 수 없습니다. <a href="#/features">전체 목록으로 돌아가기</a></p></div>';
@@ -232,7 +277,7 @@ export function renderFeatureDetailView(portalData, state, featureId, activeTab 
   if (resolvedTab === "concepts") panelBody = renderConceptsTab(track);
   else if (resolvedTab === "verification") panelBody = renderVerificationTab(track);
   else if (resolvedTab === "prompts") panelBody = renderPromptsTab(track);
-  else panelBody = renderOverviewTab(portalData, track, state);
+  else panelBody = renderOverviewTab(portalData, track, state, ctx);
 
   const staleBanner = track.needsReview
     ? `<div class="callout warn"><div class="callout-title">${ICONS.alert} 감시 중인 원본 코드가 변경됨</div><p>변경 파일: <code>${esc((track.changedWatchedFiles || []).join(", "))}</code> — 자동 추출 TODO는 최신이며 해설 문구 재검토가 권장됩니다.</p></div>`

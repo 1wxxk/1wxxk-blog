@@ -88,3 +88,11 @@ export function buildCodeHref(tab = "trace", params = {}) {
   }
   return `#/code?${search.toString()}`;
 }
+
+export function buildIssueHref(number) {
+  return `#/issues/${encodeURIComponent(String(number))}`;
+}
+
+export function buildDecisionHref(id) {
+  return id ? `#/decisions/${encodeURIComponent(id)}` : "#/decisions";
+}
