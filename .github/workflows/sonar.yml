@@ -11,9 +11,13 @@ jobs:
   sonar-analysis:
     # Forks and Dependabot do not receive repository secrets. Bootstrap main
     # first; enable trusted same-repository PR analysis after it succeeds.
+    # portal-sync dispatches this on its own chore/portal-sync-* branch
+    # (main code + generated data); a skipped required job would count as passed.
     if: >-
       github.event_name == 'push' ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' &&
+       (github.ref == 'refs/heads/main' ||
+        startsWith(github.ref, 'refs/heads/chore/portal-sync-'))) ||
       (github.event_name == 'pull_request' &&
        vars.SONAR_PR_ENABLED == 'true' &&
        github.event.pull_request.head.repo.full_name == github.repository &&

@@ -99,6 +99,24 @@ const SAFETY_CHECKS = [
       "실행 가능한 스크립트 마크업(javascript: 링크, script/iframe, on* 이벤트 속성)이 포함되어 있습니다.",
   },
   {
+    // Korean mobile numbers (010/011/016-019) and area-code landlines. Word
+    // boundaries keep ids/hashes such as "term-d0179205287af5" from matching.
+    id: "personal-phone",
+    publicOnly: true,
+    regex:
+      /(?<![\w.-])(?:01[016789][-. ]?\d{3,4}[-. ]?\d{4}|0(?:2|[3-6][1-5])-\d{3,4}-\d{4})(?![\w-])/,
+    message: "공개 모드에 전화번호 형태의 개인 연락처가 포함되어 있습니다.",
+  },
+  {
+    // Bounded, start-anchored (lookbehind) pattern keeps the scan linear on
+    // the ~1 MB bundle. Documentation domains and GitHub noreply are allowed.
+    id: "personal-email",
+    publicOnly: true,
+    regex:
+      /(?<![\w.%+-])[\w.%+-]{1,64}@(?!(?:[\w-]{1,63}\.){0,8}(?:example\.(?:com|org|net)|noreply\.github\.com)(?![\w.-]))[\w-]{1,63}(?:\.[\w-]{1,63}){0,8}\.[A-Za-z]{2,24}(?![\w-])/,
+    message: "공개 모드에 이메일 주소가 포함되어 있습니다.",
+  },
+  {
     id: "team-real-names",
     publicOnly: true,
     regex: /(?:강영훈|김동윤|박상민|심민승|김한욱)/,
