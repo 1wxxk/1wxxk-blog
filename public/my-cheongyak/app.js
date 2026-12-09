@@ -7,6 +7,7 @@ import {
   mountFixedDiagram,
   mountVisualWidget,
 } from "./modules/dom-diagrams.js";
+import { createIssueLoader } from "./modules/issues-data.js";
 import { buildCodeHref, buildDocHref, parseRoute } from "./modules/router.js";
 import { compileGlossaryIndex, searchPortal } from "./modules/search-glossary.js";
 import { createPortalStore } from "./modules/state.js";
@@ -32,12 +33,16 @@ import {
   renderSearchModalHtml,
   renderStartView,
 } from "./modules/views-home-start.js";
+import { renderDecisionDetailView, renderDecisionsListView } from "./modules/views-decisions.js";
+import { renderIssueDetailView, renderIssuesOverviewView } from "./modules/views-issues.js";
 import { renderVisualsLabView } from "./modules/visuals.js";
 
 const DATA = globalThis.__PORTAL_DATA__ || { documents: [], features: [], glossary: [] };
 const store = createPortalStore(globalThis.localStorage);
 const glossaryIndex = compileGlossaryIndex(DATA.glossary || []);
 const docChunkCache = new Map();
+const issueLoader = createIssueLoader();
+let issuesCtxCache = null;
 
 const uiState = {
   mobileMenuOpen: false,
@@ -52,6 +57,8 @@ const uiState = {
 let themeBusy = false;
 let cleanupToc = null;
 let renderSeq = 0;
+let preserveScrollOnce = false;
+let restoreFocusSelector = "";
 let searchOpenerEl = null;
 let activePopover = null;
 let activePopoverAnchor = null;
@@ -336,12 +343,12 @@ function bindSearchModalEvents() {
 
   const refreshHits = () => {
     uiState.searchQuery = input.value;
-    const hits = searchPortal(DATA, uiState.searchQuery, 20);
+    const hits = searchPortal(DATA, uiState.searchQuery, 20, issuesCtxCache);
     const box = modal.querySelector(".modal-results");
     if (!box) return;
     box.innerHTML =
       hits.length === 0
-        ? '<p class="empty-state">일치하는 클래스·TODO·API·문서·용어가 없습니다.</p>'
+        ? '<p class="empty-state">일치하는 이슈·클래스·TODO·API·문서·설계 근거·용어가 없습니다.</p>'
         : hits
             .map(
               (h) =>
@@ -403,6 +410,25 @@ function bindPageInteractions(route) {
       } catch {
         // Clipboard API unavailable
       }
+    });
+  });
+
+  // 가로 스크롤이 생기는 표는 키보드로도 스크롤할 수 있게 한다.
+  document.querySelectorAll(".table-wrap").forEach((wrap, index, all) => {
+    if (wrap.scrollWidth > wrap.clientWidth + 1) {
+      wrap.tabIndex = 0;
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", `표 ${index + 1}/${all.length} (가로 스크롤)`);
+    }
+  });
+
+  document.querySelectorAll("[data-set-my-track]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.setMyTrack || "";
+      store.setMyTrack(id);
+      preserveScrollOnce = true;
+      restoreFocusSelector = `[data-set-my-track="${id}"]`;
+      requestRender();
     });
   });
 
@@ -541,17 +567,28 @@ const SYNC_ROUTE_RENDERERS = {
   code: (route) => renderCodeStudioView(DATA, route.query),
   visuals: () => renderVisualsLabView(uiState.activeVisualTool),
   glossary: () => renderGlossaryView(DATA, uiState.glossaryQuery),
-  features: (route, state) =>
+  features: (route, state, issues) =>
     route.parts[1]
-      ? renderFeatureDetailView(DATA, state, route.parts[1], route.query.tab || "overview")
-      : renderFeaturesListView(DATA, state),
+      ? renderFeatureDetailView(DATA, state, route.parts[1], route.query.tab || "overview", issues)
+      : renderFeaturesListView(DATA, state, issues),
+  issues: (route, state, issues) =>
+    route.parts[1]
+      ? renderIssueDetailView(DATA, issues, state, route.parts[1])
+      : renderIssuesOverviewView(DATA, issues, state),
+  decisions: (route) =>
+    route.parts[1]
+      ? renderDecisionDetailView(DATA, route.parts[1])
+      : renderDecisionsListView(DATA, { area: route.query.area }),
 };
 
 async function resolveRouteMainHtml(route, state, token) {
   const head = route.parts[0] || "";
   if (head === "docs") return resolveDocsRouteHtml(route, token);
+  const issues = await issueLoader.load();
+  issuesCtxCache = issues;
+  if (token !== renderSeq) return null;
   const fn = SYNC_ROUTE_RENDERERS[head];
-  return fn ? fn(route, state) : renderHomeView(DATA, state);
+  return fn ? fn(route, state, issues) : renderHomeView(DATA, state, issues);
 }
 
 // Event handlers fire renders without awaiting them; a failed render must
@@ -569,6 +606,8 @@ async function renderPortal() {
   closeGlossaryPopover(false);
 
   const route = parseRoute(location.hash);
+  const keepY = preserveScrollOnce ? scrollY : null;
+  preserveScrollOnce = false;
   if (route.path !== "/") {
     store.update((prev) => ({ ...prev, lastLocation: location.hash || "#/" }));
   }
@@ -578,7 +617,9 @@ async function renderPortal() {
 
   const app = document.getElementById("app");
   if (!app) return;
-  const searchHits = uiState.searchOpen ? searchPortal(DATA, uiState.searchQuery, 20) : [];
+  const searchHits = uiState.searchOpen
+    ? searchPortal(DATA, uiState.searchQuery, 20, await issueLoader.load())
+    : [];
 
   app.innerHTML = [
     renderLayoutHeader(route, DATA, uiState),
@@ -610,6 +651,12 @@ async function renderPortal() {
       const offset = route.parts[0] === "cheongyak" ? 96 : 108;
       scrollTo({ top: scrollY + target.getBoundingClientRect().top - offset, behavior: "instant" });
     });
+  } else if (keepY !== null) {
+    scrollTo({ top: keepY, behavior: "instant" });
+    if (restoreFocusSelector) {
+      document.querySelector(restoreFocusSelector)?.focus({ preventScroll: true });
+      restoreFocusSelector = "";
+    }
   } else if (!uiState.searchOpen) {
     scrollTo(0, 0);
   }

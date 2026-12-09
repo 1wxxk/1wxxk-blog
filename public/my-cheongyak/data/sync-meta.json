@@ -1,14 +1,14 @@
 {
   "buildMode": "public",
-  "syncedAt": "2026-12-09T01:38:39.826Z",
+  "syncedAt": "2026-12-09T18:52:20.767Z",
   "backendRepo": "kt-techup-back1/my-cheongyak",
-  "backendRef": "HEAD",
-  "backendCommit": "719be6bbc2db8abc658a6baa4dc08220acee0828",
-  "backendCommitShort": "719be6b",
+  "backendRef": "origin/develop",
+  "backendCommit": "a3d85d0f12ca4b3419e64ec773f8517ce57ee3e8",
+  "backendCommitShort": "a3d85d0",
   "backendCommitDate": "2026-12-09",
-  "backendCommitSubject": "chore: 팀원별 IntelliJ TODO 필터 설치 자동화 (#95)",
+  "backendCommitSubject": "chore: 계속 실패하는 dependabot-ko 워크플로 제거 (#79) (#103)",
   "counts": {
-    "documents": 26,
+    "documents": 23,
     "productionClasses": 55,
     "productionTodos": 26,
     "testTodos": 30,
@@ -16,8 +16,13 @@
     "implementedApis": 1,
     "firstIntegrationApis": 7,
     "totalMvpApis": 42,
-    "glossaryTerms": 1370
+    "glossaryTerms": 1370,
+    "openIssues": 28,
+    "openPulls": 2
   },
+  "missingDocuments": [],
+  "issuesDigest": "6cd1d5923a8e47e879d321e3e94b6b40aa9f7e9ec8d00b9e1a7d96002accd23c",
+  "issuesSyncedAt": "2026-12-09T18:52:20.767Z",
   "staleness": [
     {
       "id": "track:announcement-api",
@@ -63,6 +68,60 @@
     },
     {
       "id": "walkthrough:personal-guard-chain",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "decision:modular-monolith",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "decision:service-contract",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "decision:same-snapshot-read",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "decision:collect-then-store",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "decision:guest-cookie-hash",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "decision:deny-by-default",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "decision:flyway-validate",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "decision:composite-fk",
+      "needsReview": false,
+      "changedFiles": [],
+      "missingFiles": []
+    },
+    {
+      "id": "decision:unknown-over-guess",
       "needsReview": false,
       "changedFiles": [],
       "missingFiles": []

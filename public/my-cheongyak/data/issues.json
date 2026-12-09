@@ -1,0 +1,3326 @@
+{
+ "schema": 1,
+ "repo": "kt-techup-back1/my-cheongyak",
+ "digest": "6cd1d5923a8e47e879d321e3e94b6b40aa9f7e9ec8d00b9e1a7d96002accd23c",
+ "counts": {
+  "issues": 66,
+  "open": 28,
+  "closed": 38,
+  "pulls": 41,
+  "openPulls": 2
+ },
+ "milestones": [
+  {
+   "number": 4,
+   "title": "뼈대잡기",
+   "dueOn": "2026-12-08",
+   "state": "open",
+   "description": ""
+  },
+  {
+   "number": 1,
+   "title": "중간 평가",
+   "dueOn": "2026-12-16",
+   "state": "open",
+   "description": "12/15 18:00 중간 자료 제출, 12/16 발표 **단계 목표** 비회원 흐름의 첫 통합 7개 API(공고 목록·상세, 임시 입력 4개, 자격 분석)를 완성합니다. **일정** - 12/14: 새 기능 없이 통합·수정 **완료 기준** - 수집 → 목록·상세 → 임시 입력 → 민영 일반공급 분석과 공식 일정 안내를 승인된 표본으로 실행(AC-01~06) - Postman E2E 1차 결과 확보 - 검증하지 못한 항목과 다음 작업을 발표 자료에 기록"
+  },
+  {
+   "number": 2,
+   "title": "MVP 완성",
+   "dueOn": "2026-12-24",
+   "state": "open",
+   "description": "계획서 4주차 통합·E2E·보안·배포 검증 완료 목표 **단계 목표** 첫 통합에 회원 로그인·JWT 권한 검증·본인 관심 공고를 연결합니다. **일정** - 12/17: 중간 발표 직후 JWT 인증·인가 착수 - 12/24: 핵심 흐름 통합 - 12/25, 12/28~01/01: 휴강 **완료 기준** - 12/24까지 위 흐름 연결 - 연결하지 못한 항목과 이유 기록 **아직 이슈가 없는 항목** (담당을 정해 이슈로 등록한 뒤 여기서 지웁니다) - 본인 관심 공고 - 일반공급 전체 사전판정·순위·가점(생애최초·신혼부부 확장보다 먼저) - Postman E2E를 전체 흐름으로 확장(12/24~01/04)"
+  },
+  {
+   "number": 3,
+   "title": "최종 발표",
+   "dueOn": "2027-01-07",
+   "state": "open",
+   "description": "1/6 18:00 최종 결과 제출, 1/7 발표 **단계 목표** 시연본의 기능을 확정하고 필수 산출물과 선택 과업의 증거를 정리해 제출합니다. 전체 42개 API와 선택 과업 6개가 최종 목표이며, 선택 과업은 앞 단계부터 병행합니다. **일정** - 01/04: 시연본 기능 확정 - 01/05~06: 회귀 검증·리허설·제출 준비 **완료 기준** - 제출물에 계정 정보와 비밀값 없음 - 검증하지 못한 범위와 이유를 제출 자료에 기록 **아직 이슈가 없는 항목** (담당을 정해 이슈로 등록한 뒤 여기서 지웁니다) - Swagger 전체 API 문서와 팀 코드 리뷰 - SQL Injection·XSS 방어, 페이징·인덱스 설계 결정 기록 - JUnit5 테스트와 JaCoCo 커버리지 리포트 - Postman E2E 결과 - 서비스 기획서·ERD·보안 요구사항 문서 최종화, README·테스트 결과 보고서 - 선택: 유사 서비스 비교·수치 목표 - 선택: 아키텍처 구성도·기술 선정 근거 - 선택: 카카오 로그인 등 외부 연동 - 선택: API 버전 관리·하위 호환성 - 선택: k6 부하 테스트와 개선 전후 비교 - 선택: GitHub Actions·Docker 빌드·테스트·배포 자동화 - 최종 발표 자료(PPT·시연 영상 mp4·결과물 링크)"
+  }
+ ],
+ "issues": [
+  {
+   "number": 4,
+   "title": "[작업] 도메인 기반 브랜치 명명 규칙 적용",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "우선순위: 보통",
+    "협업"
+   ],
+   "priority": "normal",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    5
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-03"
+  },
+  {
+   "number": 6,
+   "title": "[작업] 리뷰 대화 해결 및 이슈 연결 검사 강화",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "환경 설정",
+    "우선순위: 보통",
+    "협업"
+   ],
+   "priority": "normal",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    7
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-03"
+  },
+  {
+   "number": 8,
+   "title": "[작업] PR 작성 양식 간소화",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "우선순위: 낮음",
+    "협업"
+   ],
+   "priority": "low",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    9
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-03"
+  },
+  {
+   "number": 10,
+   "title": "[작업] 마이청약 1·2단계 설계 문서와 API 계약 공유",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "우선순위: 높음",
+    "API",
+    "설계"
+   ],
+   "priority": "high",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    11
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-04"
+  },
+  {
+   "number": 12,
+   "title": "[작업] 마이청약 C안 설계 및 팀 개발 준비 공유",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "우선순위: 높음",
+    "설계"
+   ],
+   "priority": "high",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    13
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-04"
+  },
+  {
+   "number": 14,
+   "title": "문서에서 중간 발표 범위 표기 통일",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "우선순위: 보통"
+   ],
+   "priority": "normal",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    15
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-05"
+  },
+  {
+   "number": 16,
+   "title": "CI/CD 공통 보안 및 품질 검증 기반 구축",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "환경 설정",
+    "우선순위: 높음",
+    "보안",
+    "CI/CD"
+   ],
+   "priority": "high",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    17
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-06"
+  },
+  {
+   "number": 18,
+   "title": "공통 설정 CODEOWNERS 및 CI 보안 강화",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "환경 설정",
+    "우선순위: 높음",
+    "보안",
+    "CI/CD",
+    "협업"
+   ],
+   "priority": "high",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    19
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-06"
+  },
+  {
+   "number": 20,
+   "title": "보안 제보 정책 및 CI 필수 검사 운영 기준 정리",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "우선순위: 높음",
+    "보안",
+    "CI/CD"
+   ],
+   "priority": "high",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    21
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-06"
+  },
+  {
+   "number": 22,
+   "title": "이슈 유형 및 PR 라벨 자동 분류 구축",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "환경 설정",
+    "우선순위: 보통",
+    "CI/CD",
+    "협업"
+   ],
+   "priority": "normal",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    23
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-06"
+  },
+  {
+   "number": 24,
+   "title": "[기능] 청약 공고 API 자동 분류 검증 (테스트용)",
+   "state": "closed",
+   "stateReason": "not_planned",
+   "labels": [
+    "기능 개발",
+    "우선순위: 낮음",
+    "API",
+    "청약 공고"
+   ],
+   "priority": "low",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-06"
+  },
+  {
+   "number": 25,
+   "title": "GitHub Actions 워크플로 표시 이름 한국어 통일",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "환경 설정",
+    "우선순위: 낮음",
+    "CI/CD"
+   ],
+   "priority": "low",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    26
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-06"
+  },
+  {
+   "number": 27,
+   "title": "[예시] 청약 공고 상세 조회 API 구현",
+   "state": "closed",
+   "stateReason": "not_planned",
+   "labels": [
+    "기능 개발",
+    "우선순위: 낮음",
+    "API",
+    "청약 공고"
+   ],
+   "priority": "low",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 28,
+   "title": "CI/CD 표준화 및 OpenAPI 검증 개선",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "환경 설정",
+    "우선순위: 보통",
+    "CI/CD"
+   ],
+   "priority": "normal",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    29
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-07"
+  },
+  {
+   "number": 31,
+   "title": "공식 명세 선택 과업 및 완료 기준을 기존 개발 문서에 반영",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "우선순위: 높음"
+   ],
+   "priority": "high",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    32
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-07"
+  },
+  {
+   "number": 33,
+   "title": "마이청약 전체 MVP 외부 API 및 데이터 사전 조사·검증",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "테스트",
+    "우선순위: 높음",
+    "API",
+    "외부 API",
+    "청약 공고"
+   ],
+   "priority": "high",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": "followup-mvp",
+   "owners": [
+    "공고 수집 담당",
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    93
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-09",
+   "summary": "마이청약 전체 MVP(P0, FR-01~14)에 필요한 외부 API와 데이터를 처음부터 독립적으로 조사하고 실제 사용 가능 여부를 검증합니다. 개발 중 데이터 부족, 승인, 비용, 이용 조건으로 설계를 변경하는 일을 줄이기 위한 사전 작업입니다.",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "",
+   "tasks": [
+    {
+     "done": true,
+     "text": "#39"
+    },
+    {
+     "done": false,
+     "text": "카카오맵·네이버 지도: 지도 표시, 주소→좌표 변환, 장소 검색, 도보 경로 및 예상시간 비교. 필요시 TMAP 등 대안 검토"
+    },
+    {
+     "done": false,
+     "text": "생활환경 10개 유형: 지하철역, 버스정류장, 편의점, 마트·슈퍼마켓, 대형마트, 병원·의원·약국, 어린이집·유치원, 초등학교, 헬스장, 공원. 공공데이터와 지도 API에서 좌표·분류·운영 상태 및 도보 10분 판정 가능 여부 확인"
+    },
+    {
+     "done": false,
+     "text": "카카오 로그인, 이메일 인증·비밀번호 재설정·알림 발송 서비스 조사"
+    },
+    {
+     "done": false,
+     "text": "청약 자격·순위·가점, 자금 분석(LTV·한도 등), 신청 안내에 필요한 공식 데이터 출처 조사 및 API 자동화 가능 항목과 별도 규칙 관리 항목 구분"
+    },
+    {
+     "done": false,
+     "text": "공식 문서, 키 발급·승인, 호출 한도·비용, 저장·캐싱·재배포 조건, 갱신 주기 확인"
+    },
+    {
+     "done": false,
+     "text": "가능한 API 직접 호출(Postman/curl/스크립트), 응답 필드·페이징·누락·중복·오류 확인 및 대안 조사"
+    }
+   ],
+   "criteria": [
+    "전체 MVP 기능별 후보 API, 확보 데이터, 실제 호출 성공 여부, 제약, 추천 제공처 및 대안을 표로 정리합니다.",
+    "검증 일자·공식 문서·키를 제외한 요청 예시·응답 코드 및 허용되는 표본을 기록합니다. 승인 대기와 실패는 원인을 명시합니다.",
+    "생활환경 10개 유형의 데이터 확보 여부, 도보 경로 제공 여부, 저장 조건 및 예상 호출량·비용을 비교합니다. 직선거리와 실제 도보 시간은 구분합니다.",
+    "사용 가능/조건부 가능/승인 대기/사용 불가·미확인으로 분류하고 개발을 막는 문제부터 공유합니다.",
+    "결과는 이슈 댓글 또는 조사 문서로 공유합니다. API 키·토큰 및 저장이 제한된 원본 응답은 커밋하지 않습니다."
+   ],
+   "references": [
+    "[전체 MVP 기능 정의서](https://github.com/kt-techup-back1/my-cheongyak/blob/develop/산출물/02_설계문서/04_MVP_기능정의서.md)",
+    "[서비스 기획서](https://github.com/kt-techup-back1/my-cheongyak/blob/develop/산출물/02_설계문서/01_서비스기획서.md)",
+    "[기존 API 조사·PoC](https://github.com/kt-techup-back1/my-cheongyak/tree/develop/research/data-api-poc) — 독립 조사 이후 비교용"
+   ],
+   "branch": "",
+   "prTitle": "",
+   "kind": ""
+  },
+  {
+   "number": 34,
+   "title": "Dependabot PR 한국어화 자동화",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "환경 설정",
+    "우선순위: 낮음",
+    "CI/CD",
+    "의존성",
+    "협업"
+   ],
+   "priority": "low",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    35
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-07"
+  },
+  {
+   "number": 36,
+   "title": "개발 보드 브랜치 생성 상태 자동화",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "우선순위: 보통",
+    "CI/CD",
+    "협업",
+    "일반 작업"
+   ],
+   "priority": "normal",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    37
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-07"
+  },
+  {
+   "number": 38,
+   "title": "[테스트] 개발 보드 상태 전환 검증",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "테스트",
+    "우선순위: 낮음"
+   ],
+   "priority": "low",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-07"
+  },
+  {
+   "number": 39,
+   "title": "청약홈·마이홈·LH·SH 등: 서울·경기 공고 8개 유형(민영 아파트, 공공분양, 무순위·잔여세대, 행복주택, 국민임대, 매입임대, 오피스텔·도시형생활주택, 전세임대)의 공고·주택형·공급 유형·세대수·가격·일정·주소·원문·정정/취소 정보 확인",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "우선순위: 보통",
+    "청약 공고",
+    "일반 작업"
+   ],
+   "priority": "normal",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": "followup-mvp",
+   "owners": [
+    "공고 수집 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    55,
+    50
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-09",
+   "summary": "",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "",
+   "tasks": [],
+   "criteria": [],
+   "references": [],
+   "branch": "docs/공고/39-공고데이터조사",
+   "prTitle": "docs: 청약 공고 데이터 조사",
+   "kind": ""
+  },
+  {
+   "number": 40,
+   "title": "스켈레톤 착수용 설계 기준선 확정",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "우선순위: 높음",
+    "설계"
+   ],
+   "priority": "high",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    41
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-07"
+  },
+  {
+   "number": 42,
+   "title": "첫 통합 스켈레톤 구현 및 개발 기반 검증",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "테스트",
+    "우선순위: 높음"
+   ],
+   "priority": "high",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    43
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 46,
+   "title": "로컬 작업 자료 분리 및 에이전트 저장 규칙 정리",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "환경 설정",
+    "우선순위: 낮음",
+    "협업"
+   ],
+   "priority": "low",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    47
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 48,
+   "title": "백엔드 실행 시 DB 접속 URL 오류 해결 및 로컬 실행 환경 개선",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "버그 수정",
+    "우선순위: 높음",
+    "데이터베이스"
+   ],
+   "priority": "high",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    49
+   ],
+   "updatedAt": "2026-12-08",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 51,
+   "title": "스켈레톤 TODO 구조 개선 및 이슈 기준 TODO 운영 지침 정리",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "코드 개선",
+    "우선순위: 보통",
+    "협업"
+   ],
+   "priority": "normal",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    52
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 53,
+   "title": "백엔드 스켈레톤의 DB 설정과 계층 경계 보강",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "코드 개선",
+    "우선순위: 높음",
+    "데이터베이스"
+   ],
+   "priority": "high",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    54
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 56,
+   "title": "병렬 개발 착수 전 스켈레톤 정비",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "환경 설정",
+    "우선순위: 높음"
+   ],
+   "priority": "high",
+   "milestone": 4,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    73
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 57,
+   "title": "[상위] 공고 목록·자격용 공고 조회",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "API",
+    "청약 공고",
+    "자격 분석"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": null,
+   "children": [
+    61,
+    62
+   ],
+   "trackId": "announcement-api",
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "공고 목록 API와 자격 분석이 사용할 공고 조회 계약을 완성합니다. 하위 이슈의 크기나 순서는 담당자가 리뷰어와 합의해 조정할 수 있습니다.",
+   "reviewer": "공고 수집 담당",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "하위 이슈를 순서대로 구현·병합"
+    }
+   ],
+   "criteria": [
+    "지역 필터·정렬·페이지·총건수·취소 제외를 확인하고, 자격에 제공하는 공고·공급·주택형의 소속과 버전이 일치합니다.",
+    "하위 작업이 모두 끝난 것을 확인한 뒤 이 이슈를 닫습니다. PR의 `Closes`에는 하위 이슈를 적습니다."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "",
+   "prTitle": "",
+   "kind": ""
+  },
+  {
+   "number": 58,
+   "title": "[상위] 청약홈 공고 수집과 상태 전이",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "외부 API",
+    "청약 공고"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": null,
+   "children": [
+    63,
+    64,
+    65
+   ],
+   "trackId": "announcement-sync",
+   "owners": [
+    "공고 수집 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "청약홈 원천을 정규화해 저장하고 누락·재등장·공식 취소 상태를 관리합니다. 하위 이슈의 크기나 순서는 담당자가 리뷰어와 합의해 조정할 수 있습니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "하위 이슈를 순서대로 구현·병합"
+    }
+   ],
+   "criteria": [
+    "정정·부분 실패·완전 수집 누락·재등장·공식 취소를 검증합니다(AC-01·06).",
+    "하위 작업이 모두 끝난 것을 확인한 뒤 이 이슈를 닫습니다. PR의 `Closes`에는 하위 이슈를 적습니다."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "",
+   "prTitle": "",
+   "kind": ""
+  },
+  {
+   "number": 59,
+   "title": "[상위] 비회원 임시 답변 API",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "API",
+    "개인화"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": null,
+   "children": [
+    66,
+    67
+   ],
+   "trackId": "guest-draft",
+   "owners": [
+    "임시 입력 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "비회원 답변의 저장·복원·교체·삭제와 자격 분석에 제공할 최신 답변 조회를 만듭니다. 만료 행 정리는 주기를 정한 뒤 별도 이슈로 등록합니다. 하위 이슈의 크기나 순서는 담당자가 리뷰어와 합의해 조정할 수 있습니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "하위 이슈를 순서대로 구현·병합"
+    }
+   ],
+   "criteria": [
+    "쿠키 소유권·Origin·만료, 답변 전체 교체, 생략과 null 구분을 검증합니다(AC-02·05).",
+    "하위 작업이 모두 끝난 것을 확인한 뒤 이 이슈를 닫습니다. PR의 `Closes`에는 하위 이슈를 적습니다."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "",
+   "prTitle": "",
+   "kind": ""
+  },
+  {
+   "number": 60,
+   "title": "[상위] 민영 일반공급 자격 사전점검",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "API",
+    "자격 분석"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": null,
+   "children": [
+    69,
+    70,
+    71
+   ],
+   "trackId": "eligibility",
+   "owners": [
+    "자격 분석 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "공고 조회와 임시 답변을 받아 조건별 근거와 종합 결과를 반환합니다. 하위 이슈의 크기나 순서는 담당자가 리뷰어와 합의해 조정할 수 있습니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "하위 이슈를 순서대로 구현·병합"
+    }
+   ],
+   "criteria": [
+    "거주 시작일·예치금 경계, 근거 미확인 시 보류, 순위 미확인 시 후보 배열이 비는지 확인합니다(AC-02~05).",
+    "하위 작업이 모두 끝난 것을 확인한 뒤 이 이슈를 닫습니다. PR의 `Closes`에는 하위 이슈를 적습니다."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "",
+   "prTitle": "",
+   "kind": ""
+  },
+  {
+   "number": 61,
+   "title": "공고 목록 조회 API 구현",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "API",
+    "청약 공고"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 57,
+   "children": [],
+   "trackId": "announcement-api",
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "사용자가 지역별 공고 목록을 페이지로 볼 수 있게 합니다. `[공고 1]` TODO 범위입니다.",
+   "reviewer": "공고 수집 담당",
+   "blockedBy": [],
+   "blockedByText": "없음(공용 Fixture로 시작)",
+   "tasks": [
+    {
+     "done": false,
+     "text": "`AnnouncementRepository`에 목록 쿼리 선언"
+    },
+    {
+     "done": false,
+     "text": "`AnnouncementQueryService`에서 취소 제외·지역·정렬(날짜 DESC NULLS LAST, ID DESC)·페이징·총건수 구현"
+    },
+    {
+     "done": false,
+     "text": "`AnnouncementListTest`의 `[공고 1]` 시나리오 3개 작성"
+    }
+   ],
+   "criteria": [
+    "같은 날짜·null 날짜·취소·타 지역·빈 페이지를 확인합니다.",
+    "잘못된 입력의 400 가드를 유지합니다.",
+    "`./gradlew clean check assemble`이 통과합니다.",
+    "구현한 TODO를 제거하고 해당 테스트 메서드의 `@Disabled`와 \"현재 미구현\" 설명을 같은 PR에서 정리합니다(협업 가이드 11절).",
+    "API를 완성한 PR에서는 501 매핑·기대값, `ScaffoldingProfiles` 제약, 첫 통합 OpenAPI의 `x-scaffolding-contract` 목록을 함께 갱신합니다.",
+    "응답이 첫 통합 OpenAPI 계약과 일치합니다."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "feature/공고/61-공고목록",
+   "prTitle": "feat: 공고 목록 조회 API 구현",
+   "kind": ""
+  },
+  {
+   "number": 62,
+   "title": "자격 분석용 공고 조회 계약 구현",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "청약 공고",
+    "자격 분석"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 57,
+   "children": [],
+   "trackId": "announcement-api",
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "자격 분석이 같은 개정의 공고·공급·주택형·일정을 읽게 합니다. `[공고 2]` TODO 범위입니다.",
+   "reviewer": "공고 수집 담당",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "`requireEligibilitySource` 구현"
+    },
+    {
+     "done": false,
+     "text": "`AnnouncementListTest`의 `[공고 2]` 시나리오 2개 작성"
+    }
+   ],
+   "criteria": [
+    "한 개정(revision)의 값만 반환하고, 다른 공고의 공급·주택형은 404입니다.",
+    "`./gradlew clean check assemble`이 통과합니다.",
+    "구현한 TODO를 제거하고 해당 테스트 메서드의 `@Disabled`와 \"현재 미구현\" 설명을 같은 PR에서 정리합니다(협업 가이드 11절)."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "feature/공고/62-자격공고조회",
+   "prTitle": "feat: 자격 분석용 공고 조회 계약 구현",
+   "kind": ""
+  },
+  {
+   "number": 63,
+   "title": "청약홈 원천 조회와 정규화",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "외부 API"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 58,
+   "children": [],
+   "trackId": "announcement-sync",
+   "owners": [
+    "공고 수집 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "원천 응답을 읽어 완전성 증거가 있는 `AnnouncementBatch`로 바꿉니다. `[수집 1]` TODO 범위입니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "**착수 전 결정**: ERD는 규제·택지 원천값(`speculative_overheated`, `adjustment_area`, `large_scale_site`, `metro_private_public_site`)을 문자열로 보존한다고 하고 V1에 컬럼도 있지만, `AnnouncementImportService.Notice`와 `Announcement` 매핑에는 없습니다. `housingAreaCodes`도 `Notice`에 없습니다. 지금 계약에 추가할지 ERD를 후속 범위로 고칠지 리뷰어와 정해 이 이슈에 기록"
+    },
+    {
+     "done": false,
+     "text": "`CheongyakHomeClient`·`CheongyakHomeMapper`·`AnnouncementSyncJob` 구현"
+    },
+    {
+     "done": false,
+     "text": "실행 주기와 중복 실행 방지는 팀 합의 후 연결"
+    },
+    {
+     "done": false,
+     "text": "페이지 실패·중복·누락 필드를 `CheongyakHomeFlowTest`에서 검증"
+    }
+   ],
+   "criteria": [
+    "외부 호출 실패가 완전 수집으로 기록되지 않습니다.",
+    "서비스 키가 코드·로그·테스트에 남지 않습니다.",
+    "`./gradlew clean check assemble`이 통과합니다.",
+    "구현한 TODO를 제거하고 해당 테스트 메서드의 `@Disabled`와 \"현재 미구현\" 설명을 같은 PR에서 정리합니다(협업 가이드 11절)."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`",
+    "`산출물/02_설계문서/02_ERD_스키마정의서.md` 2~4절"
+   ],
+   "branch": "feature/공고/63-청약홈조회",
+   "prTitle": "feat: 청약홈 원천 조회와 정규화",
+   "kind": ""
+  },
+  {
+   "number": 64,
+   "title": "수집 공고 저장과 개정 관리",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "데이터베이스",
+    "청약 공고"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 58,
+   "children": [],
+   "trackId": "announcement-sync",
+   "owners": [
+    "공고 수집 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "같은 원천을 반복 적용해도 ID가 유지되고 의미 있는 변경만 개정되게 합니다. `[수집 2]` TODO 범위입니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [
+    63
+   ],
+   "blockedByText": "#63의 착수 전 결정",
+   "tasks": [
+    {
+     "done": false,
+     "text": "`apply`의 실행 증거 저장과 공고 단위 트랜잭션 upsert 구현"
+    },
+    {
+     "done": false,
+     "text": "`AnnouncementSyncTest`의 `[수집 2]` 시나리오 작성"
+    }
+   ],
+   "criteria": [
+    "반복 적용에서 ID·revision이 유지되고 `lastSeenAt`이 갱신됩니다.",
+    "취소 입력은 `[수집 3]` 전까지 무시하지 않고 501을 유지합니다.",
+    "`./gradlew clean check assemble`이 통과합니다.",
+    "구현한 TODO를 제거하고 해당 테스트 메서드의 `@Disabled`와 \"현재 미구현\" 설명을 같은 PR에서 정리합니다(협업 가이드 11절)."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "feature/공고/64-공고저장개정",
+   "prTitle": "feat: 수집 공고 저장과 개정 관리",
+   "kind": ""
+  },
+  {
+   "number": 65,
+   "title": "수집 누락·재등장·공식 취소 처리",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "청약 공고"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 58,
+   "children": [],
+   "trackId": "announcement-sync",
+   "owners": [
+    "공고 수집 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "완전 수집에서만 누락을 표시하고 공식 근거가 있을 때만 취소합니다. `[수집 3]` TODO 범위입니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [
+    64
+   ],
+   "blockedByText": "#64",
+   "tasks": [
+    {
+     "done": false,
+     "text": "`markMissing`·`applyCancellation` 구현과 `apply` 연결"
+    },
+    {
+     "done": false,
+     "text": "`AnnouncementSyncTest`의 `[수집 3]` 시나리오 3개를 `fixtures/s06.json` 단계로 작성"
+    }
+   ],
+   "criteria": [
+    "부분 실패·범위 밖은 기존 상태를 보존하고, 재등장은 ACTIVE로 돌아옵니다.",
+    "`./gradlew clean check assemble`이 통과합니다.",
+    "구현한 TODO를 제거하고 해당 테스트 메서드의 `@Disabled`와 \"현재 미구현\" 설명을 같은 PR에서 정리합니다(협업 가이드 11절)."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "feature/공고/65-공고상태처리",
+   "prTitle": "feat: 수집 누락과 공고 상태 처리",
+   "kind": ""
+  },
+  {
+   "number": 66,
+   "title": "비회원 임시 답변 생성·조회",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "API",
+    "개인화",
+    "보안"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 59,
+   "children": [],
+   "trackId": "guest-draft",
+   "owners": [
+    "임시 입력 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    106
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "답변을 저장하고 같은 브라우저에서 복원합니다. `[임시 1]`·`[임시 2]` TODO 범위입니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "생성·조회 서비스와 응답·쿠키 연결"
+    },
+    {
+     "done": false,
+     "text": "자격 분석에 제공하는 `requireActiveAnswers` 구현"
+    },
+    {
+     "done": false,
+     "text": "`GuestDraftServiceTest`, `GuestDraftApiTest`, `GuestDraftPersistenceTest`의 `[임시 1]`·`[임시 2]` 시나리오 작성"
+    }
+   ],
+   "criteria": [
+    "201/409, 200/404, 만료 직전과 경계, 다른 브라우저, no-store를 확인합니다.",
+    "토큰은 해시만 저장하고 답변 원문·쿠키를 로그에 남기지 않습니다.",
+    "생성 요청이 겹쳐 DB 제약에 걸려도 500이 아니라 계약의 오류 코드를 반환합니다.",
+    "`./gradlew clean check assemble`이 통과합니다.",
+    "구현한 TODO를 제거하고 해당 테스트 메서드의 `@Disabled`와 \"현재 미구현\" 설명을 같은 PR에서 정리합니다(협업 가이드 11절).",
+    "API를 완성한 PR에서는 501 매핑·기대값, `ScaffoldingProfiles` 제약, 첫 통합 OpenAPI의 `x-scaffolding-contract` 목록을 함께 갱신합니다.",
+    "응답이 첫 통합 OpenAPI 계약과 일치합니다."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "feature/회원/66-임시답변생성조회",
+   "prTitle": "feat: 비회원 임시 답변 생성과 조회",
+   "kind": ""
+  },
+  {
+   "number": 67,
+   "title": "비회원 임시 답변 교체·삭제",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "API",
+    "개인화"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 59,
+   "children": [],
+   "trackId": "guest-draft",
+   "owners": [
+    "임시 입력 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "답변 전체를 교체하고 삭제할 수 있게 합니다. `[임시 3]`·`[임시 4]` TODO 범위입니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [
+    66
+   ],
+   "blockedByText": "#66",
+   "tasks": [
+    {
+     "done": false,
+     "text": "교체·삭제 서비스와 응답 연결"
+    },
+    {
+     "done": false,
+     "text": "`GuestDraftApiTest`의 `[임시 3]`·`[임시 4]` 시나리오 작성"
+    }
+   ],
+   "criteria": [
+    "교체해도 만료 시각이 유지되고, 삭제는 반복해도 204입니다.",
+    "`./gradlew clean check assemble`이 통과합니다.",
+    "구현한 TODO를 제거하고 해당 테스트 메서드의 `@Disabled`와 \"현재 미구현\" 설명을 같은 PR에서 정리합니다(협업 가이드 11절).",
+    "API를 완성한 PR에서는 501 매핑·기대값, `ScaffoldingProfiles` 제약, 첫 통합 OpenAPI의 `x-scaffolding-contract` 목록을 함께 갱신합니다.",
+    "응답이 첫 통합 OpenAPI 계약과 일치합니다."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "feature/회원/67-임시답변교체삭제",
+   "prTitle": "feat: 비회원 임시 답변 교체와 삭제",
+   "kind": ""
+  },
+  {
+   "number": 68,
+   "title": "비회원 임시 입력 요청 제한(429)",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 보통",
+    "개인화",
+    "보안"
+   ],
+   "priority": "normal",
+   "milestone": 2,
+   "parent": null,
+   "children": [],
+   "trackId": "guest-draft",
+   "owners": [
+    "임시 입력 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "저장·복원·분석 요청량을 제한합니다. `[임시 5]` TODO 범위입니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [
+    66
+   ],
+   "blockedByText": "#66",
+   "tasks": [
+    {
+     "done": false,
+     "text": "제한값과 적용 위치를 리뷰어와 정해 기록"
+    },
+    {
+     "done": false,
+     "text": "429와 `Retry-After` 적용"
+    },
+    {
+     "done": false,
+     "text": "`GuestDraftApiTest`의 `[임시 5]` 시나리오 작성"
+    }
+   ],
+   "criteria": [
+    "제한 초과 시 계약대로 429를 반환합니다.",
+    "`./gradlew clean check assemble`이 통과합니다.",
+    "구현한 TODO를 제거하고 해당 테스트 메서드의 `@Disabled`와 \"현재 미구현\" 설명을 같은 PR에서 정리합니다(협업 가이드 11절)."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`",
+    "`산출물/02_설계문서/03_보안요구사항.md` 2절"
+   ],
+   "branch": "feature/회원/68-임시입력요청제한",
+   "prTitle": "feat: 비회원 임시 입력 요청 제한",
+   "kind": ""
+  },
+  {
+   "number": 69,
+   "title": "자격 분석 요청의 초안·공급 소속 확인",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "API",
+    "자격 분석"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 60,
+   "children": [],
+   "trackId": "eligibility",
+   "owners": [
+    "자격 분석 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "개인 입력을 먼저 확인한 뒤 공고·공급 소속을 검사합니다. `[자격 1]` TODO 범위입니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [
+    62,
+    66
+   ],
+   "blockedByText": "대역 작업은 없음. 실제 연동 시나리오는 #66, #62",
+   "tasks": [
+    {
+     "done": false,
+     "text": "`EligibilityService.analyze`의 확인 순서 구현"
+    },
+    {
+     "done": false,
+     "text": "제공자 대역으로 `EligibilityServiceTest`의 `[자격 1]` 시나리오 작성"
+    },
+    {
+     "done": false,
+     "text": "제공자 병합 뒤 `EligibilityApiTest`의 `[자격 1]` 시나리오 작성"
+    }
+   ],
+   "criteria": [
+    "초안이 없으면 공고를 읽지 않고 404, 다른 공고의 공급은 404입니다.",
+    "`./gradlew clean check assemble`이 통과합니다.",
+    "구현한 TODO를 제거하고 해당 테스트 메서드의 `@Disabled`와 \"현재 미구현\" 설명을 같은 PR에서 정리합니다(협업 가이드 11절)."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "feature/매칭/69-분석요청검증",
+   "prTitle": "feat: 자격 분석 요청의 초안과 공급 소속 확인",
+   "kind": ""
+  },
+  {
+   "number": 70,
+   "title": "자격 판정 규칙과 조건 평가",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "자격 분석"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 60,
+   "children": [],
+   "trackId": "eligibility",
+   "owners": [
+    "자격 분석 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "검증된 법령과 공고 근거로 조건별 결과를 만듭니다. `EligibilityEvaluator`·`RuleSetCatalog`의 `[자격 2]` TODO 범위입니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": true,
+     "text": "문래 S03 기대 결과를 리뷰어와 확인"
+    },
+    {
+     "done": true,
+     "text": "`RuleSetCatalog.select`, `EligibilityEvaluator.evaluate` 구현"
+    },
+    {
+     "done": true,
+     "text": "`EligibilityEvaluatorTest` 시나리오 4개 작성"
+    }
+   ],
+   "criteria": [
+    "서울 거주 시작일·예치금 경계, 미입력과 미확인 구분, 미지원·미검증 조건 보류를 확인합니다.",
+    "문서에 없는 청약 규칙을 만들지 않습니다.",
+    "`./gradlew clean check assemble`이 통과합니다.",
+    "구현한 TODO를 제거하고 해당 테스트 메서드의 `@Disabled`와 \"현재 미구현\" 설명을 같은 PR에서 정리합니다(협업 가이드 11절)."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`",
+    "`산출물/02_설계문서/06_청약규칙.md`",
+    "`fixtures/s03.json`"
+   ],
+   "branch": "feature/매칭/70-자격조건평가",
+   "prTitle": "feat: 자격 판정 규칙과 조건 평가",
+   "kind": ""
+  },
+  {
+   "number": 71,
+   "title": "자격 분석 결과 조립과 실제 조회 연동",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "API",
+    "자격 분석"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 60,
+   "children": [],
+   "trackId": "eligibility",
+   "owners": [
+    "자격 분석 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "평가 결과를 계약 응답으로 만들고 실제 공고·임시 답변과 연결합니다. `EligibilityService`의 `[자격 2]` TODO 범위입니다.",
+   "reviewer": "공통 기반 담당",
+   "blockedBy": [
+    62,
+    67,
+    69,
+    70
+   ],
+   "blockedByText": "#69, #70, #62, #67",
+   "tasks": [
+    {
+     "done": false,
+     "text": "공고 상태·개정에 따른 분기와 `EligibilityResult` 조립"
+    },
+    {
+     "done": false,
+     "text": "`EligibilityServiceTest`·`EligibilityApiTest`의 `[자격 2]` 시나리오 작성"
+    }
+   ],
+   "criteria": [
+    "최신 답변으로 평가하고 종합 NEEDS_REVIEW와 조건별 근거를 반환합니다.",
+    "취소·미존재 공고는 평가하지 않습니다.",
+    "`./gradlew clean check assemble`이 통과합니다.",
+    "구현한 TODO를 제거하고 해당 테스트 메서드의 `@Disabled`와 \"현재 미구현\" 설명을 같은 PR에서 정리합니다(협업 가이드 11절).",
+    "API를 완성한 PR에서는 501 매핑·기대값, `ScaffoldingProfiles` 제약, 첫 통합 OpenAPI의 `x-scaffolding-contract` 목록을 함께 갱신합니다.",
+    "응답이 첫 통합 OpenAPI 계약과 일치합니다."
+   ],
+   "references": [
+    "`docs/TEAM_PREPARATION.md`의 \"스켈레톤 기준 시작점\"",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "feature/매칭/71-자격결과연동",
+   "prTitle": "feat: 자격 분석 결과 조립과 실제 조회 연동",
+   "kind": ""
+  },
+  {
+   "number": 72,
+   "title": "커버리지 판정 기준과 SonarCloud 게이트 확정",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "테스트",
+    "우선순위: 높음",
+    "CI/CD",
+    "인프라"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 74,
+   "children": [],
+   "trackId": "common-setup",
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "공식 과업, CI, SonarCloud의 커버리지 기준이 서로 다르게 읽힐 수 있어 첫 기능 PR 전에 맞춥니다. - `산출물/README.md`: JUnit5 **단위** 테스트, 커버리지 70% 이상 - `build.gradle`·`docs/CI_CD.md`: 단위·통합 **합산** LINE 70% - SonarCloud Quality Gate(필수 검사에 포함): **신규 코드** 커버리지 80% - 2026-12-08 측정: 단위만 50.2%, 합산 90.7%",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "",
+   "tasks": [
+    {
+     "done": false,
+     "text": "강사·멘토에게 단위 테스트만 인정하는지, 합산을 인정하는지 확인"
+    },
+    {
+     "done": false,
+     "text": "SonarCloud 80% 기준을 유지할지 조정할지 결정"
+    },
+    {
+     "done": false,
+     "text": "결정에 맞춰 `docs/CI_CD.md` 문구 정리"
+    }
+   ],
+   "criteria": [],
+   "references": [],
+   "branch": "docs/공통/72-커버리지기준",
+   "prTitle": "docs: 커버리지 판정 기준 정리",
+   "kind": "테스트"
+  },
+  {
+   "number": 74,
+   "title": "[상위] 공통 기반·회원 인증·통합 지원",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 보통",
+    "인증·인가",
+    "인프라"
+   ],
+   "priority": "normal",
+   "milestone": 2,
+   "parent": null,
+   "children": [
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    72,
+    88,
+    90,
+    104
+   ],
+   "trackId": "common-setup",
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "공통 오류·DB·CI 기반을 유지하고, 첫 흐름 통합을 지원하며, 필수 과업인 실제 JWT 인증·인가를 12/24 핵심 통합 전에 완성합니다. 회원 인증은 `docs/TEAM_PREPARATION.md`에 개인화·서비스 그룹(공통 기반 담당·임시 입력 담당)의 일로 적혀 있습니다. 하위 이슈의 크기나 순서는 진행하면서 조정할 수 있습니다.",
+   "reviewer": "팀에서 확인",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "하위 이슈를 순서대로 처리"
+    }
+   ],
+   "criteria": [
+    "하위 작업이 모두 끝난 것을 확인한 뒤 이 이슈를 닫습니다. PR의 `Closes`에는 하위 이슈를 적습니다."
+   ],
+   "references": [
+    "`docs/SKELETON_HANDOFF.md`의 \"5인 역할과 실제 구현 이슈 초안\"",
+    "`docs/TEAM_PREPARATION.md`의 \"부트캠프 필수 과업 추적\""
+   ],
+   "branch": "",
+   "prTitle": "",
+   "kind": ""
+  },
+  {
+   "number": 75,
+   "title": "공통 구현 규칙 확정: 제약 위반 오류와 응답 계약 테스트",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "문서 작성",
+    "테스트",
+    "우선순위: 높음",
+    "API"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "네 담당자의 구현 방식이 갈라지지 않게, 기능 PR이 쌓이기 전에 두 가지를 정합니다.",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "DB 제약 위반(중복 저장 등)을 어느 계층에서 어떤 계약 오류 코드로 바꾸는지 정하기"
+    },
+    {
+     "done": false,
+     "text": "API를 완성하는 PR에 승인 예시와 실제 응답을 비교하는 테스트를 요구할지 정하기"
+    },
+    {
+     "done": false,
+     "text": "정한 내용을 협업 가이드나 학습 가이드에 반영하기"
+    }
+   ],
+   "criteria": [
+    "팀원이 문서 한 곳에서 두 규칙을 확인할 수 있습니다."
+   ],
+   "references": [],
+   "branch": "docs/공통/75-공통구현규칙",
+   "prTitle": "docs: 공통 구현 규칙 정리",
+   "kind": "문서 작성 (기획·설계 포함)"
+  },
+  {
+   "number": 76,
+   "title": "500 오류 로그 보강과 DB 대기 시간 상한 설정",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "환경 설정",
+    "우선순위: 보통",
+    "데이터베이스",
+    "인프라"
+   ],
+   "priority": "normal",
+   "milestone": 1,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    105
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "통합 중 장애가 났을 때 어느 요청의 어떤 원인인지 로그로 찾을 수 있게 하고, DB 응답이 없을 때 요청이 오래 묶이지 않게 합니다.",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "500 로그에 요청 메서드·경로와 근본 원인 예외 타입 남기기(예외 메시지와 입력값은 남기지 않기)"
+    },
+    {
+     "done": false,
+     "text": "DB 연결 획득·문장 실행의 대기 상한 정하고 설정하기(수집 배치에 필요한 시간 확인)"
+    }
+   ],
+   "criteria": [
+    "설정과 로그 내용을 확인하는 테스트가 있습니다.",
+    "`./gradlew clean check assemble`이 통과합니다."
+   ],
+   "references": [],
+   "branch": "chore/공통/76-오류로그DB대기",
+   "prTitle": "chore: 오류 로그와 DB 대기 시간 설정",
+   "kind": "환경 설정"
+  },
+  {
+   "number": 77,
+   "title": "공용 개발 DB 마이그레이션·샘플 데이터 적용 확인",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "환경 설정",
+    "우선순위: 높음",
+    "데이터베이스",
+    "인프라"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "첫 통합을 공용 개발 DB(`shared-dev`)에서도 재현할 수 있게 합니다. 적용 담당은 `docs/TEAM_PREPARATION.md`의 스키마 담당자입니다.",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "`develop`에 병합된 마이그레이션이 공용 DB에 모두 적용됐는지 확인하기"
+    },
+    {
+     "done": false,
+     "text": "시연에 사용할 샘플 데이터를 정하고 적용하기(`fixtures/`)"
+    },
+    {
+     "done": false,
+     "text": "`shared-dev` 프로필로 앱 기동과 공고 상세 조회 확인하기"
+    }
+   ],
+   "criteria": [
+    "`shared-dev` 프로필에서 앱이 스키마 검증을 통과해 기동하고 대표 공고가 조회됩니다.",
+    "접속 정보와 비밀값은 이슈·PR·로그에 적지 않습니다."
+   ],
+   "references": [],
+   "branch": "chore/공통/77-공용DB적용확인",
+   "prTitle": "chore: 공용 개발 DB 적용 확인",
+   "kind": "환경 설정"
+  },
+  {
+   "number": 78,
+   "title": "첫 흐름 통합 검증과 Postman E2E 1차",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "테스트",
+    "우선순위: 높음",
+    "API"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "12/14 통합·수정 전용일에 수집 → 목록·상세 → 임시 입력 → 자격 분석 흐름을 실행하고, 첫 통합 7개 API의 Postman E2E 1차 결과를 남깁니다. 실행은 전원이 함께 하며, 이 이슈는 준비와 결과 정리를 추적합니다.",
+   "reviewer": "",
+   "blockedBy": [
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    69,
+    70,
+    71
+   ],
+   "blockedByText": "#61~#67, #69~#71",
+   "tasks": [
+    {
+     "done": false,
+     "text": "첫 통합 7개 API의 Postman 컬렉션 만들기(계정·비밀값 제외)"
+    },
+    {
+     "done": false,
+     "text": "승인된 표본으로 흐름을 실행하고 결함은 담당 이슈로 연결하기"
+    },
+    {
+     "done": false,
+     "text": "실행 결과와 검증하지 못한 항목을 `산출물/03_테스트결과/`에 정리하기"
+    }
+   ],
+   "criteria": [
+    "컬렉션과 실행 결과가 저장소에 있고, 실패·미검증 항목이 구분돼 있습니다."
+   ],
+   "references": [],
+   "branch": "test/공통/78-첫흐름통합검증",
+   "prTitle": "test: 첫 흐름 통합 검증과 Postman E2E",
+   "kind": "테스트"
+  },
+  {
+   "number": 79,
+   "title": "발표용 `main` 병합 준비와 실패 워크플로 정리",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "환경 설정",
+    "우선순위: 높음",
+    "CI/CD"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    103
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-09"
+  },
+  {
+   "number": 80,
+   "title": "회원 인증·인가 계약과 구조 확정",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "문서 작성",
+    "우선순위: 높음",
+    "API",
+    "인증·인가",
+    "개인화",
+    "보안"
+   ],
+   "priority": "high",
+   "milestone": 2,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "JWT 구현 전에 아직 정해지지 않은 기준과 기존 비회원 보안 정책과의 경계를 정합니다. 보안 요구사항 문서에 검토안으로 남은 항목이 대상입니다.",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "없음",
+   "tasks": [
+    {
+     "done": false,
+     "text": "토큰 만료값과 동시 재발급 처리 기준 정하기"
+    },
+    {
+     "done": false,
+     "text": "Access는 Bearer 헤더, Refresh는 서버 발행 쿠키라는 검토안 확정하기"
+    },
+    {
+     "done": false,
+     "text": "`ApiSecurity`의 401·403, CSRF·Origin 처리가 비회원 경로와 어떻게 나뉘는지 정하기"
+    },
+    {
+     "done": false,
+     "text": "12/24까지 만들 인증 API 범위와 담당 분담 정하기(임시 입력 담당 협의)"
+    }
+   ],
+   "criteria": [
+    "결정이 `산출물/02_설계문서/03_보안요구사항.md`와 OpenAPI에 반영돼 있고 팀 리뷰를 받았습니다."
+   ],
+   "references": [],
+   "branch": "docs/회원/80-인증인가계약",
+   "prTitle": "docs: 회원 인증과 인가 계약 정리",
+   "kind": "문서 작성 (기획·설계 포함)"
+  },
+  {
+   "number": 81,
+   "title": "이메일 로그인과 JWT 발급·권한 검증",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "API",
+    "인증·인가",
+    "개인화",
+    "보안"
+   ],
+   "priority": "high",
+   "milestone": 2,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "회원이 로그인해 Access·Refresh를 받고, 역할에 따라 보호 API가 허용·거부되게 합니다.",
+   "reviewer": "팀에서 확인",
+   "blockedBy": [
+    80
+   ],
+   "blockedByText": "#80",
+   "tasks": [
+    {
+     "done": false,
+     "text": "회원 스키마 마이그레이션(번호 예약 후)"
+    },
+    {
+     "done": false,
+     "text": "가입·로그인 API와 비밀번호 해시"
+    },
+    {
+     "done": false,
+     "text": "JWT 인증 필터와 GUEST·USER·ADMIN 접근 규칙"
+    }
+   ],
+   "criteria": [
+    "인증 실패는 401, 역할 부족은 403입니다.",
+    "관리자 계정은 일반 가입으로 만들 수 없습니다.",
+    "허용·거부 통합 테스트가 있습니다.",
+    "기존 비회원 흐름 테스트가 통과합니다.",
+    "`./gradlew clean check assemble`이 통과합니다."
+   ],
+   "references": [
+    "`산출물/02_설계문서/03_보안요구사항.md`",
+    "`산출물/02_설계문서/openapi.yaml`의 `/auth/*`"
+   ],
+   "branch": "feature/회원/81-로그인JWT",
+   "prTitle": "feat: 이메일 로그인과 JWT 권한 검증",
+   "kind": ""
+  },
+  {
+   "number": 82,
+   "title": "JWT 재발급·로그아웃과 세션 폐기",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "우선순위: 높음",
+    "API",
+    "인증·인가",
+    "개인화",
+    "보안"
+   ],
+   "priority": "high",
+   "milestone": 2,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "Refresh로 재발급하고, 로그아웃한 세션의 토큰을 더 쓸 수 없게 합니다.",
+   "reviewer": "팀에서 확인",
+   "blockedBy": [
+    81
+   ],
+   "blockedByText": "#81",
+   "tasks": [
+    {
+     "done": false,
+     "text": "재발급 API와 Refresh 폐기"
+    },
+    {
+     "done": false,
+     "text": "현재 브라우저 세션 로그아웃"
+    }
+   ],
+   "criteria": [
+    "종료된 세션에서 받은 Access와 Refresh로 회원 전용 API와 재발급을 사용할 수 없습니다.",
+    "다른 브라우저 세션은 유지됩니다.",
+    "`./gradlew clean check assemble`이 통과합니다."
+   ],
+   "references": [
+    "`산출물/02_설계문서/03_보안요구사항.md`",
+    "`산출물/02_설계문서/openapi.yaml`의 `/auth/*`"
+   ],
+   "branch": "feature/회원/82-JWT재발급로그아웃",
+   "prTitle": "feat: JWT 재발급과 로그아웃",
+   "kind": ""
+  },
+  {
+   "number": 83,
+   "title": "통합 테스트의 PostgreSQL 컨테이너 설정 공통화",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "테스트",
+    "우선순위: 낮음",
+    "데이터베이스"
+   ],
+   "priority": "low",
+   "milestone": 2,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "통합 테스트 파일마다 반복되는 컨테이너 설정을 한 곳으로 모읍니다. 팀원이 같은 테스트 파일을 고치는 동안에는 충돌하므로 중간 발표 뒤에 진행합니다.",
+   "reviewer": "",
+   "blockedBy": [
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71
+   ],
+   "blockedByText": "#61~#71 병합 후",
+   "tasks": [
+    {
+     "done": false,
+     "text": "공통 컨테이너 설정 추출"
+    },
+    {
+     "done": false,
+     "text": "테스트 순서에 의존하는 단언이 있는지 확인"
+    }
+   ],
+   "criteria": [
+    "모든 통합 테스트가 공통 설정을 사용합니다.",
+    "`./gradlew clean check assemble`이 통과합니다."
+   ],
+   "references": [],
+   "branch": "refactor/공통/83-테스트컨테이너공통화",
+   "prTitle": "refactor: 통합 테스트 컨테이너 설정 공통화",
+   "kind": "테스트"
+  },
+  {
+   "number": 84,
+   "title": "[상위] 중간 평가: 첫 통합 7개 API 완성과 발표",
+   "state": "closed",
+   "stateReason": "not_planned",
+   "labels": [
+    "우선순위: 높음",
+    "API",
+    "협업",
+    "일반 작업"
+   ],
+   "priority": "high",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 85,
+   "title": "[상위] MVP 완성: 핵심 흐름 통합",
+   "state": "closed",
+   "stateReason": "not_planned",
+   "labels": [
+    "우선순위: 높음",
+    "협업",
+    "일반 작업"
+   ],
+   "priority": "high",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 86,
+   "title": "[상위] 최종 발표: 시연본 확정·검증·제출",
+   "state": "closed",
+   "stateReason": "not_planned",
+   "labels": [
+    "테스트",
+    "우선순위: 높음",
+    "협업"
+   ],
+   "priority": "high",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 87,
+   "title": "중간 발표 자료 제작과 제출",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "문서 작성",
+    "우선순위: 높음",
+    "협업"
+   ],
+   "priority": "high",
+   "milestone": 1,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 수집 담당",
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "12/16 중간 발표를 위해 결과보고서 양식 PPT를 만들고 12/15(화) 18:00까지 구글폼으로 제출합니다.",
+   "reviewer": "",
+   "blockedBy": [
+    78
+   ],
+   "blockedByText": "#78(12/14 통합 검증 결과를 자료에 사용)",
+   "tasks": [
+    {
+     "done": false,
+     "text": "12/14: 발표 구성과 담당 나누기, 초안 작성"
+    },
+    {
+     "done": false,
+     "text": "12/15 오전: 통합 흐름 재실행, 결과 반영"
+    },
+    {
+     "done": false,
+     "text": "달성한 흐름과 미달·미검증 항목, 다음 작업 적기"
+    },
+    {
+     "done": false,
+     "text": "12/15 18:00까지 제출하고 `산출물/04_중간발표/`에 자료 추가"
+    }
+   ],
+   "criteria": [
+    "결과보고서 양식 PPT 원본이 기한 안에 제출됐습니다.",
+    "계정 정보(아이디·비밀번호·API 키)가 자료에 없습니다."
+   ],
+   "references": [
+    "`산출물/README.md`의 \"제출 일정과 형식\"",
+    "`docs/TEAM_PREPARATION.md`의 \"중간 발표까지의 재산정 일정\""
+   ],
+   "branch": "docs/공통/87-중간발표자료",
+   "prTitle": "docs: 중간 발표 자료 제작",
+   "kind": "문서 작성 (기획·설계 포함)"
+  },
+  {
+   "number": 88,
+   "title": "README 구성 개편: 구현 상태·빠른 시작·화면 이미지 정리",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "우선순위: 낮음"
+   ],
+   "priority": "low",
+   "milestone": 1,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    89
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 90,
+   "title": "local 서버 시작 시 표본 데이터 자동 적재",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "환경 설정",
+    "우선순위: 보통",
+    "데이터베이스"
+   ],
+   "priority": "normal",
+   "milestone": 1,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    91
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-08"
+  },
+  {
+   "number": 92,
+   "title": "[시연] 청약 공고 상세 조회 회귀 테스트 추가",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "테스트",
+    "우선순위: 보통",
+    "API",
+    "청약 공고"
+   ],
+   "priority": "normal",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    98
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-09"
+  },
+  {
+   "number": 94,
+   "title": "IntelliJ 담당자별 TODO 필터 설치 자동화",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "우선순위: 낮음",
+    "CI/CD",
+    "일반 작업"
+   ],
+   "priority": "low",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    95
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-09"
+  },
+  {
+   "number": 96,
+   "title": "Windows TODO 필터 설치에서 Python 의존성 제거",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "우선순위: 낮음",
+    "의존성",
+    "일반 작업"
+   ],
+   "priority": "low",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    97
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-09"
+  },
+  {
+   "number": 99,
+   "title": "개발 환경 진단 및 IntelliJ 실행 구성 개선",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "우선순위: 보통",
+    "일반 작업"
+   ],
+   "priority": "normal",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    100
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-09"
+  },
+  {
+   "number": 101,
+   "title": "문서 구조 정리: 중복 통합과 기준 문서 명확화",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "우선순위: 보통"
+   ],
+   "priority": "normal",
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    102
+   ],
+   "updatedAt": "2026-12-09",
+   "closedAt": "2026-12-09"
+  },
+  {
+   "number": 104,
+   "title": "서버 오류 로그에 남는 SQL 문장과 DB 오류 메시지 정리",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "환경 설정",
+    "우선순위: 보통",
+    "데이터베이스",
+    "보안"
+   ],
+   "priority": "normal",
+   "milestone": 2,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "#76에서 `ApiErrorController`는 500 로그에 요청 메서드·경로와 예외 **타입**만 남기도록 했습니다(예외 메시지·입력값 제외). 그런데 실제 요청으로 확인해 보니, 이와 **별개로** Spring MVC·Tomcat이 처리되지 않은 예외를 자체 로그로 한 번 더 남기고, 그 로그에는 DB 오류 메시지와 SQL 문장 전체가 들어 있습니다. ``` ERROR ... o.a.c.c.C.[.[.[/].[dispatcherServlet] : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.dao.QueryTimeoutException: JDBC exception executing SQL [ERROR: canceling statement due to user request] [select a1_0.id, ... from announcement a1_0 where a1_0.id=?]; SQL [...]] with root cause ``` - 확인 방법…",
+   "reviewer": "",
+   "blockedBy": [
+    76
+   ],
+   "blockedByText": "#76 (병합 후 착수)",
+   "tasks": [
+    {
+     "done": false,
+     "text": "위 로그의 남길 정보·줄일 정보를 정하기(예: 해당 로거 레벨 조정, 메시지 마스킹 패턴, 스택은 유지하고 메시지만 제외하는 방법 등 비교)"
+    },
+    {
+     "done": false,
+     "text": "선택한 방식을 `application.yml` 또는 로깅 설정에 반영하기(비밀값·개인정보가 로그에 남지 않는지 확인)"
+    },
+    {
+     "done": false,
+     "text": "실제 오류 요청으로 로그 내용을 확인하는 테스트 추가하기(`DatabaseStatementTimeoutErrorLogTest`의 출력 캡처 방식 재사용 가능)"
+    }
+   ],
+   "criteria": [
+    "DB 오류 시 서버 로그에 SQL 문장·DB 오류 메시지가 남지 않거나, 남기기로 한 범위가 문서화돼 있습니다.",
+    "장애 원인(근본 원인 타입과 스택 위치)은 계속 로그로 찾을 수 있습니다.",
+    "로그 내용을 확인하는 테스트가 있고 `./gradlew clean check assemble`이 통과합니다."
+   ],
+   "references": [
+    "#76, `common/web/ApiErrorController.java`"
+   ],
+   "branch": "chore/공통/104-서버오류로그정리",
+   "prTitle": "chore: 서버 오류 로그의 SQL·DB 메시지 정리",
+   "kind": "환경 설정"
+  },
+  {
+   "number": 107,
+   "title": "시연용 OpenAPI 노출 목록 분리와 접근 정책 일치 검증",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "테스트",
+    "환경 설정",
+    "우선순위: 보통",
+    "API",
+    "보안"
+   ],
+   "priority": "normal",
+   "milestone": 1,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-09",
+   "closedAt": null,
+   "summary": "#106에서 구현 완료 API와 demo 프로필에서 실제 호출 가능한 API가 달라지면서 Swagger에 공고 상세 경로만 남기는 하드코딩이 추가됐습니다. 구현 완료 여부와 시연 승인 여부를 분리해 관리하고, 향후 시연 API를 추가할 때 경로 하드코딩을 수정하지 않도록 합니다. - 관련 이슈: #66, PR #106 - 담당: 공통 기반 담당(공통 기반 담당) - #106의 기능 작업과 분리하며, 해당 PR 병합 후 변경을 반영해 충돌을 피합니다. 이 개선 자체를 #106 병합 조건으로 삼지 않습니다.",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "",
+   "tasks": [
+    {
+     "done": false,
+     "text": "`openapi-first-integration.yaml`의 `x-scaffolding-contract`에 `demo.operationIds` 허용 목록을 추가하고 최초에는 기존 공고 상세 operationId만 등록합니다."
+    },
+    {
+     "done": false,
+     "text": "`DevelopmentDocsController.scaffold`의 경로 하드코딩을 제거하고 HTTP 메서드별 operationId로 필터링합니다. 개발 환경의 기존 501 표시 정책은 유지합니다."
+    },
+    {
+     "done": false,
+     "text": "존재하지 않는 operationId 또는 미구현 API가 demo 허용 목록에 들어가지 않도록 검증합니다. 목록 누락 시 임의로 API를 노출하지 않습니다."
+    },
+    {
+     "done": false,
+     "text": "`ApiSecurity`, `ScaffoldingProfiles`의 기존 접근 제어를 유지하고 Swagger 표시와 실제 호출 가능 범위가 일치하는지 검증합니다."
+    },
+    {
+     "done": false,
+     "text": "단위·통합 테스트와 관련 주석 및 새 API 체크리스트를 갱신합니다."
+    }
+   ],
+   "criteria": [
+    "개발 환경에서는 전체 계약과 미구현 API의 501 응답을 확인할 수 있습니다.",
+    "demo에서는 승인 목록의 구현 완료 API만 Swagger에 표시되고 실제 접근 정책과 일치합니다.",
+    "같은 경로의 여러 HTTP 메서드를 개별적으로 관리할 수 있습니다.",
+    "기본 프로필 및 development+demo의 기존 보안 경계가 유지됩니다.",
+    "`./gradlew clean check assemble`이 통과합니다."
+   ],
+   "references": [
+    "`common/dev/DevelopmentDocsController.java`",
+    "`common/dev/ScaffoldingProfiles.java`",
+    "`common/security/ApiSecurity.java`",
+    "`DevelopmentDocsControllerTest`, `ScaffoldingProfileIntegrationTest`",
+    "`산출물/02_설계문서/openapi-first-integration.yaml`"
+   ],
+   "branch": "",
+   "prTitle": "refactor: 시연용 OpenAPI 노출 목록 분리",
+   "kind": "공통 기반 개선"
+  }
+ ],
+ "pulls": [
+  {
+   "number": 106,
+   "title": "feat: 비회원 임시 답변 생성과 조회",
+   "state": "open",
+   "isDraft": false,
+   "head": "feature/회원/66-임시답변생성조회",
+   "closes": [
+    66
+   ],
+   "review": "changes_requested",
+   "checks": {
+    "total": 25,
+    "passed": 24,
+    "failed": 1,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-09"
+  },
+  {
+   "number": 105,
+   "title": "chore: 오류 로그와 DB 대기 시간 설정",
+   "state": "open",
+   "isDraft": false,
+   "head": "chore/공통/76-오류로그DB대기",
+   "closes": [
+    76
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-09"
+  },
+  {
+   "number": 103,
+   "title": "chore: 실패하는 dependabot-ko 워크플로 제거",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/공통/79-발표병합준비",
+   "closes": [
+    79
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-09"
+  },
+  {
+   "number": 102,
+   "title": "docs: 문서 구조 정리와 중복 통합",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/공통/101-문서구조정리",
+   "closes": [
+    101
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-09"
+  },
+  {
+   "number": 100,
+   "title": "chore: 개발 환경 진단 및 IntelliJ 실행 구성 개선",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/99-dev-environment",
+   "closes": [
+    99
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 25,
+    "passed": 24,
+    "failed": 1,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-09"
+  },
+  {
+   "number": 98,
+   "title": "test: 공고 상세 조회 회귀 테스트 추가",
+   "state": "merged",
+   "isDraft": false,
+   "head": "test/공고/92-상세회귀테스트",
+   "closes": [
+    92
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 29,
+    "passed": 25,
+    "failed": 4,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-09"
+  },
+  {
+   "number": 97,
+   "title": "chore: Windows TODO 필터 설치를 PowerShell로 전환",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/96-todo-powershell",
+   "closes": [
+    96
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-09"
+  },
+  {
+   "number": 95,
+   "title": "chore: 팀원별 IntelliJ TODO 필터 설치 자동화",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/94-todo-ide-setup",
+   "closes": [
+    94
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-09"
+  },
+  {
+   "number": 93,
+   "title": "docs: MVP 외부 API 검증 결과 정리",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/common/33-mvp-external-api",
+   "closes": [
+    33
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-09"
+  },
+  {
+   "number": 91,
+   "title": "chore: local 서버 시작 시 표본 데이터 자동 적재",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/공통/90-표본데이터자동적재",
+   "closes": [
+    90
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 89,
+   "title": "docs: README 구성 개편과 로고·화면 이미지 추가",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/공통/88-README-개선",
+   "closes": [
+    88
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 73,
+   "title": "chore: 병렬 개발 착수 전 스켈레톤 정비",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/56-p0-prep",
+   "closes": [
+    56
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 55,
+   "title": "Chore/공통/33 추가 API 조사 결과 공유",
+   "state": "closed",
+   "isDraft": false,
+   "head": "chore/공통/33-외부-api-데이터-조사",
+   "closes": [
+    39
+   ],
+   "review": "changes_requested",
+   "checks": {
+    "total": 53,
+    "passed": 38,
+    "failed": 15,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-09"
+  },
+  {
+   "number": 54,
+   "title": "refactor: 백엔드 스켈레톤 안전장치와 개발 가이드 개선",
+   "state": "merged",
+   "isDraft": false,
+   "head": "refactor/common/53-backend-quality",
+   "closes": [
+    53
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 52,
+   "title": "chore: 스켈레톤 TODO 구조 개선 및 이슈 기준 TODO 운영 지침 정리",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/51-skeleton-todo",
+   "closes": [
+    51
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 50,
+   "title": "chore: 청약데이터 API 조사 및 카카오맵 API 조사파일 추가",
+   "state": "closed",
+   "isDraft": false,
+   "head": "chore/공통/33-외부-api-데이터-조사",
+   "closes": [
+    39
+   ],
+   "review": "changes_requested",
+   "checks": {
+    "total": 53,
+    "passed": 38,
+    "failed": 15,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 49,
+   "title": "fix: DB 접속 설정 오류 원인 안내 및 로컬 실행 환경 개선",
+   "state": "merged",
+   "isDraft": false,
+   "head": "fix/common/48-db-connection-setup",
+   "closes": [
+    48
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 47,
+   "title": "chore: 개인 AI 검증 보고서 분리 및 .local 저장 규칙 반영",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/46-local-workspace-cleanup",
+   "closes": [
+    46
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 45,
+   "title": "chore(deps): 의존성 bump gradle-wrapper from 9.8.2 to 9.9.3",
+   "state": "merged",
+   "isDraft": false,
+   "head": "dependabot/gradle/gradle-wrapper-9.9.3",
+   "closes": [],
+   "review": "review_required",
+   "checks": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 44,
+   "title": "chore(deps): 의존성 bump com.tngtech.archunit:archunit from 1.4.2 to 1.5.1",
+   "state": "merged",
+   "isDraft": false,
+   "head": "dependabot/gradle/com.tngtech.archunit-archunit-1.5.1",
+   "closes": [],
+   "review": "approved",
+   "checks": {
+    "total": 17,
+    "passed": 17,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 43,
+   "title": "feat: 마이청약 첫 통합 스켈레톤 구현",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/common/42-first-integration",
+   "closes": [
+    42
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 41,
+   "title": "docs: 마이청약 스켈레톤 설계 기준선 확정",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/common/40-skeleton-design-baseline",
+   "closes": [
+    40
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 37,
+   "title": "ci: 개발 보드 상태 자동화 추가",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/36-project-status-automation",
+   "closes": [
+    36
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 35,
+   "title": "chore: Dependabot PR 한국어화 자동화 적용",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/34-dependabot-korean",
+   "closes": [
+    34
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 32,
+   "title": "docs: KT 기본 프로젝트 선택 과업과 완료 기준 반영",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/common/31-kt-optional-tasks",
+   "closes": [
+    31
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 30,
+   "title": "chore(deps): 의존성 - actions/setup-node 6.5.0 → 7.1.0 업데이트",
+   "state": "merged",
+   "isDraft": false,
+   "head": "dependabot/github_actions/actions-2f4c4b3894",
+   "closes": [],
+   "review": "review_required",
+   "checks": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 29,
+   "title": "ci: CI/CD 표준화 및 OpenAPI 검증 추가",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/28-ci-standardization",
+   "closes": [
+    28
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 17,
+    "passed": 17,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 26,
+   "title": "chore: GitHub Actions 표시 이름 한국어 통일",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/25-workflow-display-names",
+   "closes": [
+    25
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 23,
+   "title": "ci: 이슈 유형 및 PR 라벨 자동 분류 적용",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/22-auto-classification",
+   "closes": [
+    22
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 21,
+   "title": "docs: 보안 제보 정책 및 필수 검사 운영 기준 추가",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/common/20-security-policy",
+   "closes": [
+    20
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 19,
+   "title": "ci: 공통 설정 CODEOWNERS 및 Actions 보안 검사 추가",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/18-codeowners-security",
+   "closes": [
+    18
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 14,
+    "passed": 14,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 17,
+   "title": "ci: 공통 보안 및 워크플로 검증 기반 구축",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/16-ci-security",
+   "closes": [
+    16
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 15,
+   "title": "docs: 중간 발표 범위 표기 통일",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/common/14-midterm-terminology",
+   "closes": [
+    14
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 13,
+   "title": "docs: 마이청약 C안 설계 및 팀 개발 준비 공유",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/common/12-c-plan-design",
+   "closes": [
+    12
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 11,
+   "title": "docs: 마이청약 1·2단계 설계 문서와 API 계약 공유",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/common/10-detailed-design",
+   "closes": [
+    10
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 9,
+   "title": "ci: PR 작성 양식 및 자동 검사 강화",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/common/8-pr-template",
+   "closes": [
+    8
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 7,
+   "title": "ci: 이슈 연결 및 리뷰 규칙 강화",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/common/6-issue-link-check",
+   "closes": [
+    6
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 5,
+   "title": "docs: 도메인 기반 브랜치 전략 적용",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/common/4-branch-strategy",
+   "closes": [
+    4
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 3,
+   "title": "chore: 초보자용 한글 이슈 입력 양식 개선",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/beginner-issue-forms",
+   "closes": [],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 2,
+   "title": "chore: 이슈 템플릿 한글 라벨 반영",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/korean-issue-labels",
+   "closes": [],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  },
+  {
+   "number": 1,
+   "title": "Update README to clarify project description",
+   "state": "merged",
+   "isDraft": false,
+   "head": "1wxxk-patch-1",
+   "closes": [],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-08"
+  }
+ ],
+ "consistency": [
+  {
+   "level": "info",
+   "code": "unlinked-child",
+   "issue": 39,
+   "message": "이슈 #39은(는) 해설에는 상위 #33의 하위로 적혀 있지만 GitHub에서는 하위 이슈로 연결되어 있지 않습니다."
+  },
+  {
+   "level": "info",
+   "code": "unlinked-child",
+   "issue": 68,
+   "message": "이슈 #68은(는) 해설에는 상위 #59의 하위로 적혀 있지만 GitHub에서는 하위 이슈로 연결되어 있지 않습니다."
+  },
+  {
+   "level": "info",
+   "code": "untracked-child",
+   "issue": 74,
+   "message": "상위 이슈 #74의 열린 하위 이슈 9건(#75, #76, #77, #78, #80, #81, #82, #83, #104)은 트랙 해설 없이 GitHub 정보만 표시합니다."
+  }
+ ],
+ "fetchedAt": "2026-12-09T18:52:20.767Z"
+}

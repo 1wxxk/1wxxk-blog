@@ -36,18 +36,21 @@ jobs:
     outputs:
       should_sync: ${{ steps.compare.outputs.should_sync }}
       remote_sha: ${{ steps.compare.outputs.remote_sha }}
+      issues_digest: ${{ steps.compare.outputs.issues_digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
             public/my-cheongyak/data/sync-meta.json
+            scripts/portal
       - name: Compare backend commit with synced metadata
         id: compare
         env:
           INPUT_REF: ${{ inputs.backend_ref }}
           FORCE_SYNC: ${{ inputs.force }}
           EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           target_ref="${INPUT_REF:-refs/heads/develop}"
@@ -67,7 +70,16 @@ jobs:
           current_sha="$(node -e 'const fs=require("node:fs");const m=JSON.parse(fs.readFileSync("public/my-cheongyak/data/sync-meta.json","utf8"));process.stdout.write(m.backendCommit||"");')"
           echo "Resolved backend SHA: ${remote_sha} (current portal SHA: ${current_sha})"
           echo "remote_sha=${remote_sha}" >> "$GITHUB_OUTPUT"
-          if [[ "$FORCE_SYNC" == "true" || "$EVENT_NAME" == "repository_dispatch" || "$remote_sha" != "$current_sha" ]]; then
+          # GitHub 이슈·PR 상태가 바뀌었는지도 확인한다. 조회에 실패하면 코드 동기화만 판단한다(실패해도 워크플로는 계속).
+          current_digest="$(node -e 'const fs=require("node:fs");const m=JSON.parse(fs.readFileSync("public/my-cheongyak/data/sync-meta.json","utf8"));process.stdout.write(m.issuesDigest||"");')"
+          remote_digest="$(node scripts/portal/github-issues.mjs --digest 2>/dev/null | tail -n 1 || true)"
+          if [[ ! "$remote_digest" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "Issue digest unavailable; syncing on backend commit only." >&2
+            remote_digest="$current_digest"
+          fi
+          echo "Issue digest: ${remote_digest} (current: ${current_digest})"
+          echo "issues_digest=${remote_digest}" >> "$GITHUB_OUTPUT"
+          if [[ "$FORCE_SYNC" == "true" || "$EVENT_NAME" == "repository_dispatch" || "$remote_sha" != "$current_sha" || "$remote_digest" != "$current_digest" ]]; then
             echo "should_sync=true" >> "$GITHUB_OUTPUT"
           else
             echo "should_sync=false" >> "$GITHUB_OUTPUT"
@@ -107,6 +119,7 @@ jobs:
       - run: npm ci
       - name: Extract backend facts and verify portal bundle safety
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BACKEND_REPO_PATH: .backend-source
           BACKEND_REF: HEAD
         run: |
@@ -124,6 +137,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REMOTE_SHA: ${{ needs.check-upstream.outputs.remote_sha }}
+          ISSUES_DIGEST: ${{ needs.check-upstream.outputs.issues_digest }}
         run: |
           set -euo pipefail
           if [[ -z "$(git status --porcelain -- public/my-cheongyak)" ]]; then
@@ -131,7 +145,7 @@ jobs:
             exit 0
           fi
           short_sha="${REMOTE_SHA:0:7}"
-          branch="chore/portal-sync-${short_sha}"
+          branch="chore/portal-sync-${short_sha}-${ISSUES_DIGEST:0:7}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
@@ -161,7 +175,7 @@ jobs:
 
           ## 주요 변경 사항
 
-          - \`public/my-cheongyak/data.js\`, \`public/my-cheongyak/data/sync-meta.json\`, \`public/my-cheongyak/data/docs/*.json\` 자동 갱신
+          - \`public/my-cheongyak/data.js\`, \`public/my-cheongyak/data/sync-meta.json\`, \`public/my-cheongyak/data/issues.json\`, \`public/my-cheongyak/data/docs/*.json\` 자동 갱신 (GitHub 이슈·PR 스냅샷 포함)
           - 수동 해설(\`watchedPaths\`) 재검토 필요 여부:
           ${stale_note}
 

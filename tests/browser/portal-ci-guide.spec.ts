@@ -14,7 +14,10 @@ test("CI/CD guide exposes both source and visual reading modes", async ({
   await expect(page.locator(".readable-document")).toBeVisible();
   await expect(page.locator(".ci-summary > div")).toHaveCount(3);
   await expect(page.locator(".ci-flow")).toHaveCount(3);
-  await expect(page.locator(".doc-toc-list a")).toHaveCount(11);
+  // 목차 항목 수는 백엔드 문서가 바뀌면 달라지므로 고정하지 않고 두 읽기 모드가 같은지 본다.
+  await expect(page.locator(".doc-toc-list a").first()).toBeVisible();
+  const tocCount = await page.locator(".doc-toc-list a").count();
+  expect(tocCount).toBeGreaterThanOrEqual(8);
   const anchors = await page
     .locator(".doc-toc-list a")
     .evaluateAll((links) =>
@@ -27,7 +30,7 @@ test("CI/CD guide exposes both source and visual reading modes", async ({
     ),
   ).toBeTruthy();
   await page.locator("#tab-original").click();
-  await expect(page.locator(".doc-toc-list a")).toHaveCount(11);
+  await expect(page.locator(".doc-toc-list a")).toHaveCount(tocCount);
   expect(
     await page.evaluate(
       (ids) => ids.every((id) => !!document.getElementById(id)),

@@ -1,4 +1,5 @@
-import { buildCodeHref, buildDocHref, buildFeatureHref } from "./router.js";
+import { formatDday, getIssue, trackSummary } from "./issues-data.js";
+import { buildCodeHref, buildDocHref, buildFeatureHref, buildIssueHref } from "./router.js";
 import { validateBranchName } from "./state.js";
 import {
   esc,
@@ -8,11 +9,14 @@ import {
   renderFold,
   renderPlainTable,
 } from "./ui-helpers.js";
+import { renderMyWorkPanel, renderRolePicker, renderSnapshotNotice } from "./views-issues.js";
 
 const NAV_ITEMS = [
   { key: "home", label: "홈", href: "#/", match: (parts) => parts.length === 0 },
+  { key: "issues", label: "내 업무", href: "#/issues", match: (parts) => parts[0] === "issues" },
   { key: "features", label: "개발 가이드", href: "#/features", match: (parts) => parts[0] === "features" },
   { key: "code", label: "코드 · 흐름", href: "#/code", match: (parts) => parts[0] === "code" },
+  { key: "decisions", label: "설계 근거", href: "#/decisions", match: (parts) => parts[0] === "decisions" },
   { key: "start", label: "환경 · 협업", href: "#/start", match: (parts) => parts[0] === "start" },
   { key: "visuals", label: "시각화 · 시뮬", href: "#/visuals", match: (parts) => parts[0] === "visuals" },
   { key: "docs", label: "문서", href: "#/docs", match: (parts) => parts[0] === "docs" },
@@ -120,25 +124,62 @@ function countTrackChecklistDone(track, checklists) {
   return { done, total: items.length };
 }
 
-function renderHomeTrackCard(track, state) {
+function renderHomeTrackCard(track, state, ctx) {
   const progress = countTrackChecklistDone(track, state.checklists || {});
+  const summary = trackSummary(ctx, track);
   const issueTags = (track.subIssues || [])
-    .map((s) => `<code>#${esc(s.number)}</code>`)
+    .map((s) => {
+      const live = getIssue(ctx, s.number);
+      const mark = live?.state === "closed" ? " ✓" : "";
+      return `<code>#${esc(s.number)}${mark}</code>`;
+    })
     .join(" ");
   const todoCount = (track.todos || []).length;
   const todoText = todoCount > 0 ? `코드 TODO ${todoCount}건` : "기반 구축 완료";
+  const prNote = summary.openPulls.length ? ` · PR ${summary.openPulls.length}` : "";
+  const liveText = ctx
+    ? `이슈 ${summary.closed}/${summary.total} 완료 · 해야 할 일 ${summary.tasks.done}/${summary.tasks.total}${prNote}`
+    : todoText;
+  const footRight = ctx ? todoText : `체크 ${progress.done}/${progress.total}`;
+  const mine = state.myTrack === track.id;
 
   return [
-    `<a class="track-card" href="${buildFeatureHref(track.id)}">`,
-    `<div class="track-card-top">${renderBadge(track.roleLabel, "accent")}<span>${issueTags}</span></div>`,
+    `<a class="track-card${mine ? " is-mine" : ""}" href="${buildFeatureHref(track.id)}">`,
+    `<div class="track-card-top">${renderBadge(track.roleLabel, "accent")}${mine ? renderBadge("내 담당", "ok") : ""}<span>${issueTags}</span></div>`,
     `<h3>${esc(track.title)}</h3>`,
     `<p>${esc(track.purpose).slice(0, 115)}…</p>`,
-    `<div class="track-card-foot"><span>${esc(todoText)}</span><span>체크 ${progress.done}/${progress.total}</span></div>`,
+    `<div class="track-card-foot"><span>${esc(liveText)}</span><span>${esc(footRight)}</span></div>`,
     "</a>",
   ].join("");
 }
 
-export function renderHomeView(portalData, state) {
+function renderHomeMilestones(ctx) {
+  const items = [...ctx.milestones.values()]
+    .map((m) => {
+      const issues = ctx.snapshot.issues.filter((i) => i.milestone === m.number);
+      const open = issues.filter((i) => i.state === "open").length;
+      const due = m.dueOn ? new Date(`${m.dueOn}T00:00:00+09:00`) : null;
+      const days = due ? Math.ceil((due.getTime() - Date.now()) / 86400000) : null;
+      const label = m.dueOn ? `${m.dueOn.slice(5).replace("-", "/")} · ${formatDday(days)}` : "일정 미정";
+      return `<li><strong>${esc(m.title)} · ${esc(label)}</strong><span>열린 이슈 ${esc(open)}건 / 전체 ${esc(issues.length)}건</span></li>`;
+    })
+    .join("");
+  return `<ul class="milestone-list">${items}</ul><p class="muted">GitHub 마일스톤 기준입니다.</p>`;
+}
+
+function renderFallbackSchedule() {
+  return [
+    '<ul class="milestone-list">',
+    "<li><strong>12/09 ~ 12/11</strong><span>4개 기능 트랙(#61~#71) 병렬 구현 및 단위·통합 테스트 연결</span></li>",
+    "<li><strong>12/14 (월)</strong><span>신규 기능 중단 · 첫 통합 7개 API 전체 흐름 통합 및 버그 수정</span></li>",
+    "<li><strong>12/15 18:00 · 12/16</strong><span>중간 발표 자료 제출(develop → main) 및 12/16 중간 발표</span></li>",
+    "<li><strong>12/17 ~ 12/24</strong><span>JWT 회원 인증·비회원 초안 이관·관심 공고 핵심 통합 완료</span></li>",
+    "<li><strong>2027/01/04 ~ 01/07</strong><span>최종 시연본 확정, 회귀·성능 검증 및 01/07 최종 발표</span></li>",
+    "</ul>",
+  ].join("");
+}
+
+export function renderHomeView(portalData, state, ctx = null) {
   const facts = portalData.backendFacts || {};
   const apiCounts = facts.apis?.counts || {};
   const javaCounts = facts.java?.counts || {};
@@ -146,7 +187,8 @@ export function renderHomeView(portalData, state) {
   const docCount = (portalData.documents || []).length;
   const repoUrl = portalData.sourceRepo || "https://github.com/kt-techup-back1/my-cheongyak";
   const activeTracks = (portalData.features || []).filter((f) => f.id !== "followup-mvp");
-  const cardsHtml = activeTracks.map((t) => renderHomeTrackCard(t, state)).join("");
+  const cardsHtml = activeTracks.map((t) => renderHomeTrackCard(t, state, ctx)).join("");
+  const myPanel = state.myTrack ? renderMyWorkPanel(portalData, ctx, state) : "";
   const resumeHref =
     state.lastLocation && state.lastLocation !== "#/" ? state.lastLocation : "#/features";
 
@@ -158,9 +200,10 @@ export function renderHomeView(portalData, state) {
     renderBadge("12/09 병렬 개발 → 12/16 중간 발표 → 2027/01/07 최종 발표"),
     "</div>",
     "<h1>마이청약 백엔드 개발·학습 통합 포털</h1>",
-    '<p class="hero-lead">설계문서만 따로 읽지 않고, 실제 Spring Boot 4.1.3 스켈레톤 코드·Flyway V1/V2 스키마·OpenAPI 계약·이슈(#57~#72)를 한 화면에서 연결해 내 담당 기능을 이해하고 바로 구현하도록 돕습니다.</p>',
+    '<p class="hero-lead">내 담당 이슈를 고르면 무엇을, 어디서, 어떤 순서로 만들지 한 화면에서 확인합니다. 이슈 상태는 GitHub, 코드 위치는 백엔드 소스에서 자동으로 가져옵니다.</p>',
     '<div class="hero-cta-row">',
-    `<a class="btn primary" href="#/features">담당 기능 개발 가이드 ${ICONS.arrowRight}</a>`,
+    `<a class="btn primary" href="#/issues">내 업무·업무 지도 ${ICONS.arrowRight}</a>`,
+    `<a class="btn" href="#/features">담당 기능 개발 가이드</a>`,
     `<a class="btn" href="${buildCodeHref("trace")}">대표 API 실제 코드 흐름</a>`,
     '<a class="btn" href="#/start">로컬 5분 실행 · 브랜치 검증</a>',
     `<a class="btn ghost" href="${esc(resumeHref)}">마지막 위치 이어보기</a>`,
@@ -168,13 +211,21 @@ export function renderHomeView(portalData, state) {
     '<div class="metric-strip" aria-label="최신 백엔드 스켈레톤 지표">',
     `<div class="metric-cell"><strong>${esc(apiCounts.implemented ?? 1)} / ${esc(apiCounts.firstIntegrationTotal ?? 7)}</strong><span>첫 통합 구현 완료 API (전체 MVP ${esc(apiCounts.totalMvp ?? 42)}개)</span></div>`,
     `<div class="metric-cell"><strong>${esc(javaCounts.productionTodoCount ?? 26)}개</strong><span>프로덕션 코드 TODO (테스트 가이드 ${esc(javaCounts.testTodoCount ?? 30)}개)</span></div>`,
-    `<div class="metric-cell"><strong>${esc(dbTables)}개 테이블</strong><span>Flyway V1·V2 + JPA 엔티티 매핑 완료</span></div>`,
+    ctx
+      ? `<div class="metric-cell"><strong>이슈 ${esc(ctx.snapshot.counts.open)} · PR ${esc(ctx.snapshot.counts.openPulls)}</strong><span>열린 GitHub 이슈와 Pull Request</span></div>`
+      : `<div class="metric-cell"><strong>${esc(dbTables)}개 테이블</strong><span>Flyway V1·V2 + JPA 엔티티 매핑 완료</span></div>`,
     `<div class="metric-cell"><strong>${esc(docCount)}건 문서</strong><span>설계·학습·환경·CI 문서 최신 반영</span></div>`,
     "</div>",
     "</section>",
 
+    '<section class="home-block home-my-work">',
+    renderRolePicker(portalData, state),
+    myPanel,
+    renderSnapshotNotice(portalData, ctx),
+    "</section>",
+
     '<section class="home-block">',
-    '<div class="section-head"><h2>1. 내 담당 기능 바로 시작하기 (12/09 병렬 개발)</h2><a class="text-link" href="#/features">전체 트랙·후속 MVP 보기 →</a></div>',
+    '<div class="section-head"><h2>1. 담당 기능 트랙 (12/09 병렬 개발)</h2><a class="text-link" href="#/features">전체 트랙·후속 MVP 보기 →</a></div>',
     `<div class="track-grid">${cardsHtml}</div>`,
     "</section>",
 
@@ -190,13 +241,7 @@ export function renderHomeView(portalData, state) {
     "</div>",
     '<div class="panel-box">',
     "<h2>3. 일정 및 GitHub 협업 바로가기</h2>",
-    '<ul class="milestone-list">',
-    "<li><strong>12/09 ~ 12/11</strong><span>4개 기능 트랙(#61~#71) 병렬 구현 및 단위·통합 테스트 연결</span></li>",
-    "<li><strong>12/14 (월)</strong><span>신규 기능 중단 · 첫 통합 7개 API 전체 흐름 통합 및 버그 수정</span></li>",
-    "<li><strong>12/15 18:00 · 12/16</strong><span>중간 발표 자료 제출(develop → main) 및 12/16 중간 발표</span></li>",
-    "<li><strong>12/17 ~ 12/24</strong><span>JWT 회원 인증·비회원 초안 이관·관심 공고 핵심 통합 완료</span></li>",
-    "<li><strong>2027/01/04 ~ 01/07</strong><span>최종 시연본 확정, 회귀·성능 검증 및 01/07 최종 발표</span></li>",
-    "</ul>",
+    ctx ? renderHomeMilestones(ctx) : renderFallbackSchedule(),
     '<div class="inline-links">',
     `<a class="btn sm" href="${esc(repoUrl)}/issues" target="_blank" rel="noreferrer">GitHub 이슈 ${ICONS.external}</a>`,
     `<a class="btn sm" href="${esc(repoUrl)}/pulls" target="_blank" rel="noreferrer">Pull Requests ${ICONS.external}</a>`,
