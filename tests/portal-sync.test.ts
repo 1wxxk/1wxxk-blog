@@ -492,6 +492,43 @@ test("buildMarkdownDocument drops script-capable link schemes from backend Markd
   }
 });
 
+test("verifyPortalSafety rejects personal contact details in public payloads", () => {
+  for (const [payload, ruleId] of [
+    ["문의: 010-1234-5678", "personal-phone"],
+    ["연락처 01012345678 입니다", "personal-phone"],
+    ['"tel":"011.234.5678"', "personal-phone"],
+    ["사무실 02-123-4567", "personal-phone"],
+    ["담당 031-1234-5678", "personal-phone"],
+    ["메일 hong.gildong@gmail.com 으로", "personal-email"],
+    ["team-lead@kt-techup.co.kr", "personal-email"],
+  ]) {
+    const res = verifyPortalSafety({ textPayloads: [payload] }, "public");
+    assert.ok(
+      res.violations.some((v) => v.ruleId === ruleId),
+      `${payload} should trigger ${ruleId}`,
+    );
+  }
+  const safe = verifyPortalSafety(
+    {
+      textPayloads: [
+        "mailto:team@example.com user@example.org 41898282+github-actions[bot]@users.noreply.github.com",
+        "term-d0179205287af5 P01509854740 sha 0105abcdef 2026-12-09 v0101-2345-67890 L280.85601552146784",
+      ],
+    },
+    "public",
+  );
+  assert.deepEqual(safe.violations, []);
+  const internal = verifyPortalSafety(
+    { textPayloads: ["010-1234-5678"] },
+    "internal",
+  );
+  assert.equal(
+    internal.ok,
+    true,
+    "contact rules apply only to the public bundle",
+  );
+});
+
 test("verifyPortalSafety rejects script-capable markup in generated payloads", () => {
   for (const payload of [
     '<a href="javascript:alert(1)">x</a>',

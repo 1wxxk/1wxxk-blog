@@ -52,7 +52,11 @@ node scripts/portal/sync-portal.mjs --update-baseline
    - 추출 오류, 민감정보 검출, 테스트·빌드 실패가 발생하면 브랜치 푸시 전에 작업이 중단되어 `main`과 Cloudflare Pages 운영 사이트는 기존 정상 버전을 그대로 유지합니다.
 3. **PR 검증 및 병합 절차**:
    - 저장소 설정 Settings → Actions → General의 "Allow GitHub Actions to create and approve pull requests"가 켜져 있어야 PR 생성 단계가 동작합니다. 꺼져 있으면 브랜치만 푸시되고 PR 생성에서 실패합니다.
-   - 기본 `GITHUB_TOKEN`으로 생성된 PR은 GitHub의 워크플로 무한 루프 방지 정책상 `pull_request` 이벤트가 자동 실행되지 않습니다. PR 내용을 확인한 뒤 PR을 닫았다가 다시 열거나(Close & Reopen) 로컬에서 푸시해 필수 상태 검사 4종(`verify`, `dependency-security`, `source-security`, `sonar-analysis`) 통과 후 Squash 병합합니다.
+   - 기본 `GITHUB_TOKEN`으로 생성된 PR에는 GitHub의 재귀 실행 방지 정책상 `pull_request` CI가 돌지 않습니다. 대신 동기화 워크플로가 `workflow_dispatch`(이 정책의 예외)로 `quality.yml`과 `sonar.yml`을 동기화 브랜치에서 직접 실행합니다. 결과는 같은 커밋에 붙으므로 필수 검사 4종(`verify`, `dependency-security`, `source-security`, `sonar-analysis`)으로 인정됩니다. `sonar.yml`은 이를 위해 `chore/portal-sync-*` 브랜치의 수동 실행도 분석합니다. 건너뛴 필수 잡은 통과로 간주되므로 이 조건을 빼면 안 됩니다.
+   - **조건부 자동 병합**: 수동 해설 재검토 대상(`staleness[].needsReview`)이 0건이면 `gh pr merge --auto --squash`를 걸어, 필수 검사가 모두 통과한 경우에만 병합되고 Cloudflare Pages로 배포됩니다. 재검토 대상이 있으면 자동 병합을 끄고 PR 댓글로 보류 사유를 남기므로, 해설을 확인·갱신(`npm run portal:sync -- --update-baseline` 등)한 뒤 직접 병합합니다.
+   - 검사가 실패하거나 main이 앞서 나가 브랜치가 최신이 아니면 병합되지 않습니다. main의 `sync-meta.json`이 아직 이전 커밋을 가리키므로, 다음 주기 실행이 최신 main 기준으로 브랜치를 다시 만들어 갱신합니다.
+   - `GITHUB_TOKEN`으로 병합한 커밋은 main의 `push` 워크플로를 다시 실행하지 않습니다. 같은 트리를 동기화 브랜치에서 이미 검증했기 때문이며, Cloudflare Pages 배포는 GitHub 연동으로 정상 진행됩니다. main 기준 Sonar 분석은 다음 일반 커밋 때 갱신됩니다.
+   - 공개 모드 `portal:verify`는 팀원 실명 외에 전화번호(`personal-phone`)와 이메일(`personal-email`, `example.*`·GitHub noreply 제외)도 차단합니다. 걸리면 동기화가 중단되므로 백엔드 문서에서 해당 정보를 제거하거나 비식별화 규칙을 보강합니다.
 
 ## 4. 품질 게이트 체크리스트
 

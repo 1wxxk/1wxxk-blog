@@ -79,6 +79,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
+      # actions: write only dispatches the required check workflows on the
+      # sync branch (GITHUB_TOKEN-created PRs do not trigger pull_request CI).
+      actions: write
       contents: write
       pull-requests: write
     env:
@@ -137,6 +140,7 @@ jobs:
           auth_b64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth_b64}" push --force-with-lease origin "HEAD:refs/heads/${branch}"
 
+          review_count="$(node -e 'const m=require("./public/my-cheongyak/data/sync-meta.json");process.stdout.write(String((m.staleness||[]).filter((x)=>x.needsReview).length))')"
           stale_note="$(node <<'JS'
           const fs = require("node:fs");
           const m = JSON.parse(fs.readFileSync("public/my-cheongyak/data/sync-meta.json", "utf8"));
@@ -166,7 +170,7 @@ jobs:
           - [x] ESLint / TypeScript (\`npm run lint:source\`, \`npm run typecheck\`)
           - [x] 단위 테스트 (\`npm test\`, \`npm run portal:verify\`)
           - [x] 정적 빌드 (\`npm run build\`)
-          - [ ] 코드 품질 / 보안 검사 (PR에서 필수 체크 실행 확인)
+          - [ ] 코드 품질 / 보안 검사 (동기화 워크플로가 이 브랜치에서 필수 검사 4종을 실행, 결과는 PR 체크에서 확인)
           - [ ] UI 변경 시 라이트·다크·모바일 및 접근성 확인
           - [x] 필요한 문서 갱신
 
@@ -176,7 +180,8 @@ jobs:
 
           ## 제한 및 운영 영향
 
-          - 기본 \`GITHUB_TOKEN\`으로 생성된 PR은 GitHub 재귀 실행 방지 정책에 따라 PR 닫기 후 재오픈 또는 수동 워크플로 실행으로 필수 CI 4종 통과 후 병합합니다.
+          - 수동 해설 재검토 대상이 없으면 필수 검사 4종 통과 시 자동 병합(Squash)되어 Cloudflare Pages로 배포됩니다. 재검토 대상이 있으면 자동 병합하지 않습니다.
+          - 검사가 실패하면 병합되지 않고 운영 사이트는 기존 버전을 유지합니다.
           EOF
 
           existing_pr="$(gh pr list --head "$branch" --base main --json number --jq '.[0].number // empty')"
@@ -186,3 +191,15 @@ jobs:
             gh pr create --base main --head "$branch" --title "chore(portal): 마이청약 백엔드 ${short_sha} 동기화" --body-file "$body_file"
           fi
           rm -f "$body_file"
+
+          pr_number="$(gh pr list --head "$branch" --base main --json number --jq '.[0].number')"
+          gh workflow run quality.yml --ref "$branch"
+          gh workflow run sonar.yml --ref "$branch"
+          if [[ "$review_count" == "0" ]]; then
+            gh pr merge "$pr_number" --auto --squash
+            echo "Auto-merge enabled for #${pr_number}; it merges only after required checks pass."
+          else
+            gh pr merge "$pr_number" --disable-auto || true
+            gh pr comment "$pr_number" --body "자동 병합 보류: 수동 해설 재검토 대상 ${review_count}건이 있습니다. 해설을 확인·갱신한 뒤 직접 병합해 주세요."
+            echo "Auto-merge withheld for #${pr_number}: ${review_count} curated entries need review."
+          fi
