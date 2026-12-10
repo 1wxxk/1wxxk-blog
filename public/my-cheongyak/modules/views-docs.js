@@ -1,4 +1,5 @@
 import { buildDocHref, parseRoute } from "./router.js";
+import { renderDocSkeleton } from "./skeleton.js";
 import { enhanceCodeBlocks, renderSectionOutline } from "./doc-enhance.js";
 import { navIcon } from "./nav-icons.js";
 import { docIdsOf, renderDocRelated } from "./reading-order.js";
@@ -383,7 +384,7 @@ export function renderDocDetailView(portalData, doc, docChunk, state, tab = "beg
     })
     .join("");
 
-  let panelHtml = '<p class="loading-box">문서 본문을 불러오는 중…</p>';
+  let panelHtml = renderDocSkeleton();
   if (docChunk || doc.apiLearning) {
     if (isOriginal) {
       panelHtml = `<div class="prose" id="original-prose">${docChunk?.originalHtml || ""}</div>`;

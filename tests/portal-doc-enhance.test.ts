@@ -94,3 +94,13 @@ test("절이 7개 이상이면 개요는 접힌 채 시작하고 '목차' 절은
   assert.ok(!out.includes('<details class="doc-outline" open'));
   assert.ok(!out.includes(">목차<"));
 });
+
+test("스켈레톤은 상태 문구와 aria-busy를 갖고 카드 수를 따른다", async () => {
+  const { renderCardSkeletons, renderDocSkeleton } =
+    await import("../public/my-cheongyak/modules/skeleton.js");
+  const doc = renderDocSkeleton();
+  assert.ok(doc.includes('aria-busy="true"') && doc.includes("불러오는 중"));
+  const cards = renderCardSkeletons(4);
+  assert.equal(cards.match(/class="sk-card"/g)?.length, 4);
+  assert.ok(renderCardSkeletons().includes("sk-grid"));
+});

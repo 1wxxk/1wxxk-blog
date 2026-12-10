@@ -234,6 +234,24 @@ function isSafeHref(url) {
   return !/^[a-z][a-z0-9+.-]*:/i.test(compact);
 }
 
+/**
+ * CommonMark는 `)**로`, `</code>**을`처럼 닫는 `**` 바로 뒤에 한글이 붙으면 굵게로 인식하지 않는다.
+ * 그렇게 남은 `**…**`를 같은 문단 안에서만 <strong>으로 바꾼다. <pre> 안의 코드는 건드리지 않는다.
+ */
+export function repairUnparsedBold(html) {
+  return String(html || "")
+    .split(/(<pre[\s\S]*?<\/pre>)/g)
+    .map((part, index) =>
+      index % 2
+        ? part
+        : part.replace(
+            /\*\*(?=[^\s*])((?:[^<*\n]|<code>[^<]*<\/code>)+?)(?<=[^\s*>]|<\/code>)\*\*/g,
+            "<strong>$1</strong>",
+          ),
+    )
+    .join("");
+}
+
 function stripTags(html) {
   return html
     .replace(/<[^>]+>/g, "")
@@ -576,7 +594,7 @@ export function buildMarkdownDocument({
     sourceCommit,
   };
   const tree = markdownParser.parse(sanitizedMd);
-  let renderedHtml = renderMdastBlocks(tree.children, ctx);
+  let renderedHtml = repairUnparsedBold(renderMdastBlocks(tree.children, ctx));
   renderedHtml = injectRemainingDiagrams(renderedHtml, ctx.availableDiagrams);
   const { toc } = ctx;
 

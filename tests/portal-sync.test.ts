@@ -691,3 +691,22 @@ test("runPortalSync dry-run extracts full backend facts from origin/develop clea
     result.portalData.backendFacts.java.counts.productionTodoCount >= 20,
   );
 });
+
+test("repairUnparsedBold는 한글 조사 앞에서 남은 **굵게**를 복구하고 코드 블록은 건드리지 않는다", async () => {
+  const { repairUnparsedBold } =
+    await import("../scripts/portal/build-documents.mjs");
+  assert.equal(
+    repairUnparsedBold(
+      "<p>목록에서 **<code>서버 실행</code>**을 고릅니다.</p>",
+    ),
+    "<p>목록에서 <strong><code>서버 실행</code></strong>을 고릅니다.</p>",
+  );
+  assert.equal(
+    repairUnparsedBold("<p>**도메인별 계층(모듈러)**로 시작</p>"),
+    "<p><strong>도메인별 계층(모듈러)</strong>로 시작</p>",
+  );
+  const pre = "<pre><code>db/migration/** 와 **</code></pre>";
+  assert.equal(repairUnparsedBold(pre), pre);
+  assert.equal(repairUnparsedBold("<p>a ** b</p>"), "<p>a ** b</p>");
+  assert.equal(repairUnparsedBold(undefined as unknown as string), "");
+});

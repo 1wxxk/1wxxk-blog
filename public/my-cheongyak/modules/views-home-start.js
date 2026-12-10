@@ -8,6 +8,7 @@ import { buildDocHref, buildFeatureHref, buildIssueHref } from "./router.js";
 import { validateBranchName } from "./state.js";
 import {
   esc,
+  stripInlineMarks,
   githubIssueUrl,
   ICONS,
   renderBadge,
@@ -220,7 +221,7 @@ function renderHomeTrackCard(track, state, ctx) {
     `<a class="track-card${mine ? " is-mine" : ""}" href="${buildFeatureHref(track.id)}">`,
     `<div class="track-card-top">${renderBadge(track.roleLabel, "accent")}${renderOwnerChip(track)}${mine ? renderBadge("내 담당", "ok") : ""}<span>${issueTags}</span></div>`,
     `<h3>${esc(track.title)}</h3>`,
-    `<p>${esc(track.purpose).slice(0, 115)}…</p>`,
+    `<p>${esc(stripInlineMarks(track.purpose).slice(0, 115))}…</p>`,
     `<div class="track-card-foot"><span>${esc(liveText)}</span><span>${esc(footRight)}</span></div>`,
     "</a>",
   ].join("");

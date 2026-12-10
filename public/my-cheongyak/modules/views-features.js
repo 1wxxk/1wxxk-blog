@@ -62,7 +62,7 @@ export function renderFeaturesListView(portalData, state, ctx = null) {
         `<article class="feature-list-card${isFollowup ? " is-followup" : ""}">`,
         `<div class="track-card-top">${renderBadge(track.stage, badgeVariant)}${renderBadge(track.statusBadge)}</div>`,
         `<h2><a href="${buildFeatureHref(track.id)}">${esc(track.title)}</a></h2>`,
-        `<p>${esc(track.purpose)}</p>`,
+        `<p>${formatInlineCode(track.purpose)}</p>`,
         `<div class="issue-chip-row">${subIssueLinks}</div>`,
         `<div class="track-card-foot"><span>담당: ${esc(track.roleLabel)}${esc(ownerSuffix(track))} · 리뷰: ${esc(track.reviewerRole)}</span><span>${esc(liveFoot)}</span></div>`,
         "</article>",
@@ -155,7 +155,7 @@ function renderOverviewTab(portalData, track, state, ctx) {
     const prLink = pr
       ? `<div><a href="${esc(portalData.sourceRepo)}/pull/${esc(pr.number)}" target="_blank" rel="noreferrer">PR #${esc(pr.number)} ${ICONS.external}</a></div>`
       : "";
-    const prereq = prerequisite ? `<div class="muted">${esc(prerequisite)}</div>` : "";
+    const prereq = prerequisite ? `<div class="muted">${formatInlineCode(prerequisite)}</div>` : "";
     return [
       `<a href="${buildIssueHref(number)}"><strong>#${esc(number)}</strong> 작업대 ${ICONS.arrowRight}</a>`,
       tag ? `<code>${esc(tag)}</code>` : "-",
@@ -302,7 +302,7 @@ export function renderFeatureDetailView(portalData, state, featureId, activeTab 
     '<header class="page-header">',
     `<div class="hero-status-row">${renderBadge(track.stage, "accent")}${renderBadge(track.statusBadge || "")}${roleBadge}${parentHtml}</div>`,
     `<h1>${esc(track.title)}</h1>`,
-    `<p>${esc(track.purpose)}</p>`,
+    `<p>${formatInlineCode(track.purpose)}</p>`,
     "</header>",
     staleBanner,
     `<div class="mode-tabs"><div class="tablist" role="tablist" aria-label="기능 가이드 섹션">${tabButtons}</div></div>`,

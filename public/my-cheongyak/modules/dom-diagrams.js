@@ -279,11 +279,28 @@ function buildDiagramStageLayer(scroll, info, mode, onPick) {
       width: `${w / 10}%`,
       height: `${h / 10}%`,
     });
+    if (/[?？]\s*$/.test(node.label || "")) {
+      btn.classList.add("is-decision");
+      btn.append(makeDecisionShape(ns));
+    }
     btn.addEventListener("click", () => onPick(rect.id));
     stage.append(btn);
     buttons.push(btn);
   }
   return { paths, buttons };
+}
+
+function makeDecisionShape(ns) {
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("diagram-hit-shape");
+  const poly = document.createElementNS(ns, "polygon");
+  poly.setAttribute("points", "50,1 99,50 50,99 1,50");
+  poly.setAttribute("vector-effect", "non-scaling-stroke");
+  svg.append(poly);
+  return svg;
 }
 
 function collectRelatedDiagramIds(edges, current) {
