@@ -133,7 +133,7 @@ export const DESIGN_DECISIONS = [
       "src/main/java/kr/co/mycheongyak/eligibility/application/EligibilityService.java",
     ],
     trackIds: ["announcement-api", "eligibility"],
-    issues: [62, 71],
+    issues: [62, 69, 71],
   },
   {
     id: "same-snapshot-read",
@@ -168,7 +168,7 @@ export const DESIGN_DECISIONS = [
     tradeoffs: [
       {
         gain: "판정에 쓴 revision과 하위 데이터가 같은 시점임을 보장합니다.",
-        cost: "읽기 트랜잭션이 길어지면 DB 자원을 오래 잡고, 바깥 트랜잭션으로 감싸면 격리 수준이 의도대로 적용되는지 확인해야 합니다(EligibilityService 주석).",
+        cost: "읽기 트랜잭션이 길어지면 DB 자원을 오래 잡고, 호출하는 쪽이 바깥 트랜잭션으로 감싸면 격리 수준이 의도대로 적용되는지 확인해야 합니다. 현재 EligibilityService는 별도 트랜잭션 없이 공고 조회를 호출합니다.",
       },
     ],
     revisit: [
@@ -280,6 +280,10 @@ export const DESIGN_DECISIONS = [
         text: "CORS 허용이나 SameSite만으로 변경 요청을 승인하지 않고, 쿠키를 쓰는 POST·PUT·DELETE는 Origin을 서버 설정 출처와 비교합니다.",
         basis: DOC,
       },
+      {
+        text: "구현(#66)은 32바이트 난수 토큰의 SHA-256 해시만 저장하고, 쿠키는 HttpOnly·Secure·SameSite=Lax·Path=/api/v1로 발급하며 만료는 168시간입니다. 교체(PUT)·삭제(DELETE)는 아직 501입니다.",
+        basis: DOC,
+      },
     ],
     alternatives: [
       {
@@ -367,7 +371,7 @@ export const DESIGN_DECISIONS = [
     tradeoffs: [
       {
         gain: "미완성·내부 경로가 우연히 노출되지 않습니다.",
-        cost: "새 API마다 허용 등록을 빠뜨리면 404가 납니다(학습 가이드의 '새 API 체크리스트'). 시연용 노출 목록은 이슈 #107에서 따로 정리합니다.",
+        cost: "새 API마다 허용 등록을 빠뜨리면 404가 납니다(학습 가이드의 '새 API 체크리스트'). 시연(demo)에는 구현이 끝난 API도 승인 목록(demo.operationIds)에 넣기 전에는 나오지 않고, ScaffoldingProfileIntegrationTest가 문서와 실제 접근 범위의 일치를 검사합니다(#107).",
       },
     ],
     revisit: [

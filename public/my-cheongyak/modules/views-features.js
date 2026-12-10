@@ -1,3 +1,4 @@
+import { ownerNameOf } from "./team-roster.js";
 import {
   blockersOf,
   deriveIssueStatus,
@@ -27,6 +28,11 @@ const FEATURE_TABS = [
   { id: "verification", label: "테스트 · 트러블슈팅" },
   { id: "prompts", label: "AI 학습 프롬프트" },
 ];
+
+function ownerSuffix(track) {
+  const name = ownerNameOf(track);
+  return name ? " · " + name : "";
+}
 
 export function renderFeaturesListView(portalData, state, ctx = null) {
   const tracks = portalData.features || [];
@@ -58,7 +64,7 @@ export function renderFeaturesListView(portalData, state, ctx = null) {
         `<h2><a href="${buildFeatureHref(track.id)}">${esc(track.title)}</a></h2>`,
         `<p>${esc(track.purpose)}</p>`,
         `<div class="issue-chip-row">${subIssueLinks}</div>`,
-        `<div class="track-card-foot"><span>담당: ${esc(track.roleLabel)} · 리뷰: ${esc(track.reviewerRole)}</span><span>${esc(liveFoot)}</span></div>`,
+        `<div class="track-card-foot"><span>담당: ${esc(track.roleLabel)}${esc(ownerSuffix(track))} · 리뷰: ${esc(track.reviewerRole)}</span><span>${esc(liveFoot)}</span></div>`,
         "</article>",
       ].join("");
     })
@@ -74,7 +80,6 @@ export function renderFeaturesListView(portalData, state, ctx = null) {
   return [
     '<div class="page-wrap">',
     '<header class="page-header">',
-    renderBadge("12/09 병렬 개발 기준 · 정답 코드 대신 개념·계약·검증 안내", "accent"),
     "<h1>담당 기능별 개발 가이드</h1>",
     "<p>각 트랙은 최신 백엔드 스켈레톤에서 자동 추출한 담당 파일·메서드·TODO와 GitHub 하위 이슈(#61~#71)에 직접 연결되어 있습니다.</p>",
     "</header>",
@@ -287,7 +292,7 @@ export function renderFeatureDetailView(portalData, state, featureId, activeTab 
     ? `<a class="btn sm ghost" href="${esc(githubIssueUrl(repo, track.parentIssue.number))}" target="_blank" rel="noreferrer">상위 이슈 #${esc(track.parentIssue.number)} ${ICONS.external}</a>`
     : "";
 
-  const roleBadge = renderBadge(`담당: ${track.roleLabel} · 리뷰: ${track.reviewerRole}`);
+  const roleBadge = renderBadge(`담당: ${track.roleLabel}${ownerSuffix(track)} · 리뷰: ${track.reviewerRole}`);
 
   return [
     '<div class="page-wrap">',

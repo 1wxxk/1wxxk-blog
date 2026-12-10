@@ -1,4 +1,9 @@
 import { buildDocHref, parseRoute } from "./router.js";
+import { enhanceCodeBlocks, renderSectionOutline } from "./doc-enhance.js";
+import { navIcon } from "./nav-icons.js";
+import { docIdsOf, renderDocRelated } from "./reading-order.js";
+import { matchesAllTokens } from "./search-glossary.js";
+import { highlight } from "./search-ui.js";
 import {
   esc,
   ICONS,
@@ -73,30 +78,43 @@ const STATUS_SIMPLE = {
 export function renderCatalogItemsHtml(documents, filters = {}) {
   const imp = filters.imp || "전체";
   const cat = filters.cat || "전체";
-  const q = String(filters.q || "").trim().toLowerCase();
+  const q = String(filters.q || "").trim();
+  const mineIds = filters.mine && Array.isArray(filters.docIds) ? new Set(filters.docIds) : null;
+  const total = (documents || []).length;
 
   const list = (documents || []).filter((doc) => {
     if (imp !== "전체" && doc.importance !== imp) return false;
     if (cat !== "전체" && doc.category !== cat) return false;
-    if (q && !`${doc.title} ${doc.path} ${doc.summary} ${doc.searchText}`.toLowerCase().includes(q)) {
-      return false;
-    }
-    return true;
+    if (mineIds && !mineIds.has(doc.id)) return false;
+    return matchesAllTokens(`${doc.title} ${doc.path} ${doc.summary} ${doc.searchText}`, q);
   });
 
+  const active = imp !== "전체" || cat !== "전체" || q || mineIds;
+  const reset = active
+    ? ' · <button type="button" class="text-link" data-catalog-reset>필터 초기화</button>'
+    : "";
+  const count = `<p class="result-count" aria-live="polite">총 ${total}건 중 ${list.length}건${reset}</p>`;
+
   if (!list.length) {
-    return '<p class="empty-state">선택한 필터 조건과 일치하는 문서가 없습니다.</p>';
+    return count + '<p class="empty-state">선택한 필터 조건과 일치하는 문서가 없습니다.</p>';
   }
 
-  return list
+  const cards = list
     .map(
       (doc) =>
-        `<a class="catalog-card" href="${buildDocHref(doc.id)}"><div class="track-card-top">${renderBadge(doc.importance, importanceBadgeClass(doc.importance))}${renderBadge(doc.category)}<code>${esc(doc.path)}</code></div><h3>${esc(doc.title)}</h3><p>${esc(doc.summary)}</p></a>`,
+        `<a class="catalog-card" href="${buildDocHref(doc.id)}"><div class="track-card-top">${renderBadge(doc.importance, importanceBadgeClass(doc.importance))}${renderBadge(doc.category)}<code>${esc(doc.path)}</code></div><h3>${highlight(doc.title, q)}</h3><p>${highlight(doc.summary, q)}</p></a>`,
     )
     .join("");
+  return `${count}<div class="catalog-grid">${cards}</div>`;
 }
 
-export function renderCatalogView(portalData, filters = {}) {
+/** "내 담당 문서" 필터가 켜져 있을 때 현재 담당의 문서 id 목록을 필터에 실어 줍니다. */
+export function withMineScope(portalData, state, filters) {
+  const track = (portalData.features || []).find((t) => t.id === state?.myTrack && t.ownerRole);
+  return { ...filters, docIds: track ? docIdsOf(track) : null };
+}
+
+export function renderCatalogView(portalData, filters = {}, state = {}) {
   const docs = portalData.documents || [];
   const imp = filters.imp || "전체";
   const cat = filters.cat || "전체";
@@ -108,6 +126,11 @@ export function renderCatalogView(portalData, filters = {}) {
     return `<button type="button" class="chip" data-filter-imp="${esc(level)}" aria-pressed="${imp === level}">${esc(level)} (${count})</button>`;
   }).join("");
 
+  const myTrack = (portalData.features || []).find((t) => t.id === state?.myTrack && t.ownerRole);
+  const mineChip = myTrack
+    ? `<button type="button" class="chip" data-filter-mine aria-pressed="${Boolean(filters.mine)}">${navIcon("user", 13)}내 담당 문서 (${docIdsOf(myTrack).length})</button>`
+    : "";
+
   const catOptions = categories
     .map((c) => `<option value="${esc(c)}"${c === cat ? " selected" : ""}>${esc(c === "전체" ? "모든 분류" : c)}</option>`)
     .join("");
@@ -115,18 +138,17 @@ export function renderCatalogView(portalData, filters = {}) {
   return [
     '<div class="page-wrap">',
     '<header class="page-header">',
-    renderBadge(`총 ${docs.length}건 · 백엔드 추적 문서 자동 동기화`, "accent"),
     "<h1>설계 · 학습 · 운영 문서 카탈로그</h1>",
-    "<p>모든 문서는 용어 설명과 코드 접기가 제공되는 '쉽게 읽기'와 커밋 해시가 검증된 '원본 문서' 두 모드로 열람할 수 있습니다.</p>",
+    `<p>총 ${docs.length}건. 모든 문서는 용어 설명과 코드 접기가 제공되는 '쉽게 읽기'와 커밋 해시가 검증된 '원본 문서' 두 모드로 열람할 수 있습니다.</p>`,
     "</header>",
     '<div class="catalog-controls">',
-    `<div class="chip-row" role="group" aria-label="문서 중요도 필터">${impChips}</div>`,
+    `<div class="chip-row" role="group" aria-label="문서 필터">${mineChip}${impChips}</div>`,
     '<div class="catalog-inputs">',
     `<label for="catalog-cat-select" class="sr-only">문서 종류 선택</label><select id="catalog-cat-select">${catOptions}</select>`,
     `<label for="catalog-search-input" class="sr-only">문서 제목·본문 검색</label><input type="search" id="catalog-search-input" autocomplete="off" placeholder="문서 제목·경로·키워드 필터…" value="${esc(q)}">`,
     "</div>",
     "</div>",
-    `<div id="catalog-results" class="catalog-grid">${renderCatalogItemsHtml(docs, filters)}</div>`,
+    `<div id="catalog-results">${renderCatalogItemsHtml(docs, withMineScope(portalData, state, filters))}</div>`,
     "</div>",
   ].join("");
 }
@@ -314,10 +336,7 @@ function renderReadableOpenApi(doc, docChunk) {
 
 function transformReadableMarkdownHtml(docId, rawHtml) {
   let html = String(rawHtml || "").replace(/<h1>[\s\S]*?<\/h1>/i, "");
-  html = html.replace(
-    /<div class="code-block">([\s\S]*?)<\/div>/g,
-    '<details class="fold easy-reference"><summary>원본 코드 보기</summary><div class="code-block">$1</div></details>',
-  );
+  html = enhanceCodeBlocks(html);
   const fixedMap = {
     architecture: "system",
     "erd-schema": "supply",
@@ -335,7 +354,8 @@ function transformReadableMarkdownHtml(docId, rawHtml) {
       html = renderErdDataExample() + html;
     }
   }
-  return `<div class="prose plain-prose readable-document">${html}</div>`;
+  const outline = renderSectionOutline(html, (id) => buildDocHref(docId, "beginner", id));
+  return `<div class="prose plain-prose readable-document">${outline}${html}</div>`;
 }
 
 /**
@@ -391,6 +411,7 @@ export function renderDocDetailView(portalData, doc, docChunk, state, tab = "beg
     `<h1>${esc(doc.title)}</h1>`,
     `<p class="doc-summary">${esc(doc.summary || "")}</p>`,
     metaOriginal,
+    renderDocRelated(portalData, doc.id),
     "</header>",
     '<div class="mode-tabs"><div class="tablist" role="tablist" aria-label="문서 열람 모드">',
     `<button type="button" class="tab-btn" role="tab" id="tab-beginner" aria-selected="${!isOriginal}" data-switch-tab="beginner">${ICONS.book} 쉽게 읽기</button>`,
@@ -426,23 +447,36 @@ export function renderCheongyakView(portalData) {
 }
 
 export function renderGlossaryItemsHtml(glossary, rawQuery = "") {
-  const q = String(rawQuery || "").trim().toLowerCase();
-  const filtered = (glossary || []).filter((g) => {
-    if (!q) return true;
+  const q = String(rawQuery || "").trim();
+  const all = glossary || [];
+  const lowerQ = q.toLowerCase();
+  const filtered = all.filter((g) => {
     const aliases = (g.aliases || []).join(" ");
-    return `${g.term} ${g.en || ""} ${aliases} ${g.simple || ""}`.toLowerCase().includes(q);
+    return matchesAllTokens(`${g.term} ${g.en || ""} ${aliases} ${g.simple || ""}`, q);
   });
-  const shown = filtered.slice(0, 180);
-  if (!shown.length) return '<p class="empty-state">일치하는 용어가 없습니다.</p>';
-  return shown
+  // 용어명이 검색어로 시작·일치하는 항목을 위로 올린다(원래 순서는 유지).
+  const rank = (g) => {
+    const term = String(g.term).toLowerCase();
+    if (!lowerQ) return 2;
+    return term === lowerQ ? 0 : term.startsWith(lowerQ) ? 1 : 2;
+  };
+  const sorted = filtered.map((g, i) => [g, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([g]) => g);
+  const limit = 180;
+  const shown = sorted.slice(0, limit);
+  if (!shown.length) return '<p class="empty-state">일치하는 용어가 없습니다. 영문 약어나 필드명으로도 찾아 보세요.</p>';
+  const note = filtered.length > shown.length ? ` · 앞의 ${shown.length}개 표시 (검색어를 더 입력하면 좁혀집니다)` : "";
+  const label = q ? "용어 " + filtered.length + "개 일치" : "용어 " + all.length + "개";
+  const count = `<p class="result-count" aria-live="polite">${label}${note}</p>`;
+  const cards = shown
     .map((g) => {
-      const enHtml = g.en && g.en !== g.term ? `<span class="muted">${esc(g.en)}</span>` : "";
+      const enHtml = g.en && g.en !== g.term ? `<span class="muted">${highlight(g.en, q)}</span>` : "";
       const docLink = g.sourceDocId
         ? `<a class="text-link" href="${buildDocHref(g.sourceDocId, "beginner", g.sourceAnchor || null)}">관련 문서 보기 →</a>`
         : "";
-      return `<article class="glossary-card" id="${esc(g.id)}"><div class="glossary-card-head"><strong>${esc(g.term)}</strong>${enHtml}</div><p>${esc(g.simple || "")}</p>${docLink}</article>`;
+      return `<article class="glossary-card" id="${esc(g.id)}"><div class="glossary-card-head"><strong>${highlight(g.term, q)}</strong>${enHtml}</div><p>${highlight(g.simple || "", q)}</p>${docLink}</article>`;
     })
     .join("");
+  return `${count}<div class="glossary-grid">${cards}</div>`;
 }
 
 export function renderGlossaryView(portalData, query = "") {
@@ -450,14 +484,13 @@ export function renderGlossaryView(portalData, query = "") {
   return [
     '<div class="page-wrap">',
     '<header class="page-header">',
-    renderBadge(`총 ${glossary.length.toLocaleString("ko-KR")}개 용어 · 한글 조사 경계 매칭`, "accent"),
     "<h1>청약 · 백엔드 · API 용어 사전</h1>",
-    "<p>문서 '쉽게 읽기' 모드에서 밑줄 표시된 용어를 클릭하면 본문을 떠나지 않고 즉시 팝오버로 뜻을 확인할 수 있습니다.</p>",
+    `<p>총 ${glossary.length.toLocaleString("ko-KR")}개 용어. 문서 '쉽게 읽기' 모드에서 밑줄 표시된 용어를 클릭하면 본문을 떠나지 않고 즉시 팝오버로 뜻을 확인할 수 있습니다.</p>`,
     "</header>",
     '<div class="catalog-controls">',
     `<label for="glossary-search-input" class="sr-only">용어 검색</label><input type="search" id="glossary-search-input" autocomplete="off" placeholder="용어명, 영문 약어, OpenAPI 필드명 검색…" value="${esc(query)}">`,
     "</div>",
-    `<div id="glossary-results" class="glossary-grid">${renderGlossaryItemsHtml(glossary, query)}</div>`,
+    `<div id="glossary-results">${renderGlossaryItemsHtml(glossary, query)}</div>`,
     "</div>",
   ].join("");
 }

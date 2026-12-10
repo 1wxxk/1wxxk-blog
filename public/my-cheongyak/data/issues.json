@@ -1,13 +1,13 @@
 {
  "schema": 1,
  "repo": "kt-techup-back1/my-cheongyak",
- "digest": "6cd1d5923a8e47e879d321e3e94b6b40aa9f7e9ec8d00b9e1a7d96002accd23c",
+ "digest": "639e154f508d1c936a8e3aab3677a20a12643690b65b11d7d03985d71db581bd",
  "counts": {
-  "issues": 66,
-  "open": 28,
-  "closed": 38,
-  "pulls": 41,
-  "openPulls": 2
+  "issues": 68,
+  "open": 21,
+  "closed": 47,
+  "pulls": 50,
+  "openPulls": 3
  },
  "milestones": [
   {
@@ -781,8 +781,8 @@
   {
    "number": 57,
    "title": "[상위] 공고 목록·자격용 공고 조회",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발",
     "우선순위: 높음",
@@ -803,15 +803,15 @@
    ],
    "hasAssignee": true,
    "prs": [],
-   "updatedAt": "2026-12-09",
-   "closedAt": null,
+   "updatedAt": "2026-12-10",
+   "closedAt": "2026-12-10",
    "summary": "공고 목록 API와 자격 분석이 사용할 공고 조회 계약을 완성합니다. 하위 이슈의 크기나 순서는 담당자가 리뷰어와 합의해 조정할 수 있습니다.",
    "reviewer": "공고 수집 담당",
    "blockedBy": [],
    "blockedByText": "없음",
    "tasks": [
     {
-     "done": false,
+     "done": true,
      "text": "하위 이슈를 순서대로 구현·병합"
     }
    ],
@@ -1099,8 +1099,10 @@
     "공고 수집 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-09",
+   "prs": [
+    115
+   ],
+   "updatedAt": "2026-12-10",
    "closedAt": null,
    "summary": "원천 응답을 읽어 완전성 증거가 있는 `AnnouncementBatch`로 바꿉니다. `[수집 1]` TODO 범위입니다.",
    "reviewer": "공통 기반 담당",
@@ -1112,7 +1114,7 @@
      "text": "**착수 전 결정**: ERD는 규제·택지 원천값(`speculative_overheated`, `adjustment_area`, `large_scale_site`, `metro_private_public_site`)을 문자열로 보존한다고 하고 V1에 컬럼도 있지만, `AnnouncementImportService.Notice`와 `Announcement` 매핑에는 없습니다. `housingAreaCodes`도 `Notice`에 없습니다. 지금 계약에 추가할지 ERD를 후속 범위로 고칠지 리뷰어와 정해 이 이슈에 기록"
     },
     {
-     "done": false,
+     "done": true,
      "text": "`CheongyakHomeClient`·`CheongyakHomeMapper`·`AnnouncementSyncJob` 구현"
     },
     {
@@ -1120,7 +1122,7 @@
      "text": "실행 주기와 중복 실행 방지는 팀 합의 후 연결"
     },
     {
-     "done": false,
+     "done": true,
      "text": "페이지 실패·중복·누락 필드를 `CheongyakHomeFlowTest`에서 검증"
     }
    ],
@@ -1246,8 +1248,8 @@
   {
    "number": 66,
    "title": "비회원 임시 답변 생성·조회",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발",
     "우선순위: 높음",
@@ -1267,8 +1269,8 @@
    "prs": [
     106
    ],
-   "updatedAt": "2026-12-09",
-   "closedAt": null,
+   "updatedAt": "2026-12-10",
+   "closedAt": "2026-12-10",
    "summary": "답변을 저장하고 같은 브라우저에서 복원합니다. `[임시 1]`·`[임시 2]` TODO 범위입니다.",
    "reviewer": "공통 기반 담당",
    "blockedBy": [],
@@ -1324,8 +1326,10 @@
     "임시 입력 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-09",
+   "prs": [
+    118
+   ],
+   "updatedAt": "2026-12-10",
    "closedAt": null,
    "summary": "답변 전체를 교체하고 삭제할 수 있게 합니다. `[임시 3]`·`[임시 4]` TODO 범위입니다.",
    "reviewer": "공통 기반 담당",
@@ -1418,8 +1422,8 @@
   {
    "number": 69,
    "title": "자격 분석 요청의 초안·공급 소속 확인",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발",
     "우선순위: 높음",
@@ -1435,9 +1439,11 @@
     "자격 분석 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-09",
-   "closedAt": null,
+   "prs": [
+    108
+   ],
+   "updatedAt": "2026-12-10",
+   "closedAt": "2026-12-10",
    "summary": "개인 입력을 먼저 확인한 뒤 공고·공급 소속을 검사합니다. `[자격 1]` TODO 범위입니다.",
    "reviewer": "공통 기반 담당",
    "blockedBy": [
@@ -1492,7 +1498,7 @@
    ],
    "hasAssignee": true,
    "prs": [],
-   "updatedAt": "2026-12-09",
+   "updatedAt": "2026-12-10",
    "closedAt": null,
    "summary": "검증된 법령과 공고 근거로 조건별 결과를 만듭니다. `EligibilityEvaluator`·`RuleSetCatalog`의 `[자격 2]` TODO 범위입니다.",
    "reviewer": "공통 기반 담당",
@@ -1500,15 +1506,15 @@
    "blockedByText": "없음",
    "tasks": [
     {
-     "done": true,
+     "done": false,
      "text": "문래 S03 기대 결과를 리뷰어와 확인"
     },
     {
-     "done": true,
+     "done": false,
      "text": "`RuleSetCatalog.select`, `EligibilityEvaluator.evaluate` 구현"
     },
     {
-     "done": true,
+     "done": false,
      "text": "`EligibilityEvaluatorTest` 시나리오 4개 작성"
     }
    ],
@@ -1694,8 +1700,8 @@
   {
    "number": 75,
    "title": "공통 구현 규칙 확정: 제약 위반 오류와 응답 계약 테스트",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "문서 작성",
     "테스트",
@@ -1711,40 +1717,17 @@
     "공통 기반 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-09",
-   "closedAt": null,
-   "summary": "네 담당자의 구현 방식이 갈라지지 않게, 기능 PR이 쌓이기 전에 두 가지를 정합니다.",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "없음",
-   "tasks": [
-    {
-     "done": false,
-     "text": "DB 제약 위반(중복 저장 등)을 어느 계층에서 어떤 계약 오류 코드로 바꾸는지 정하기"
-    },
-    {
-     "done": false,
-     "text": "API를 완성하는 PR에 승인 예시와 실제 응답을 비교하는 테스트를 요구할지 정하기"
-    },
-    {
-     "done": false,
-     "text": "정한 내용을 협업 가이드나 학습 가이드에 반영하기"
-    }
+   "prs": [
+    109
    ],
-   "criteria": [
-    "팀원이 문서 한 곳에서 두 규칙을 확인할 수 있습니다."
-   ],
-   "references": [],
-   "branch": "docs/공통/75-공통구현규칙",
-   "prTitle": "docs: 공통 구현 규칙 정리",
-   "kind": "문서 작성 (기획·설계 포함)"
+   "updatedAt": "2026-12-10",
+   "closedAt": "2026-12-10"
   },
   {
    "number": 76,
    "title": "500 오류 로그 보강과 DB 대기 시간 상한 설정",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "환경 설정",
     "우선순위: 보통",
@@ -1763,30 +1746,8 @@
    "prs": [
     105
    ],
-   "updatedAt": "2026-12-09",
-   "closedAt": null,
-   "summary": "통합 중 장애가 났을 때 어느 요청의 어떤 원인인지 로그로 찾을 수 있게 하고, DB 응답이 없을 때 요청이 오래 묶이지 않게 합니다.",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "없음",
-   "tasks": [
-    {
-     "done": false,
-     "text": "500 로그에 요청 메서드·경로와 근본 원인 예외 타입 남기기(예외 메시지와 입력값은 남기지 않기)"
-    },
-    {
-     "done": false,
-     "text": "DB 연결 획득·문장 실행의 대기 상한 정하고 설정하기(수집 배치에 필요한 시간 확인)"
-    }
-   ],
-   "criteria": [
-    "설정과 로그 내용을 확인하는 테스트가 있습니다.",
-    "`./gradlew clean check assemble`이 통과합니다."
-   ],
-   "references": [],
-   "branch": "chore/공통/76-오류로그DB대기",
-   "prTitle": "chore: 오류 로그와 DB 대기 시간 설정",
-   "kind": "환경 설정"
+   "updatedAt": "2026-12-10",
+   "closedAt": "2026-12-10"
   },
   {
    "number": 77,
@@ -1925,8 +1886,8 @@
   {
    "number": 80,
    "title": "회원 인증·인가 계약과 구조 확정",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "문서 작성",
     "우선순위: 높음",
@@ -1944,38 +1905,11 @@
     "공통 기반 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-09",
-   "closedAt": null,
-   "summary": "JWT 구현 전에 아직 정해지지 않은 기준과 기존 비회원 보안 정책과의 경계를 정합니다. 보안 요구사항 문서에 검토안으로 남은 항목이 대상입니다.",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "없음",
-   "tasks": [
-    {
-     "done": false,
-     "text": "토큰 만료값과 동시 재발급 처리 기준 정하기"
-    },
-    {
-     "done": false,
-     "text": "Access는 Bearer 헤더, Refresh는 서버 발행 쿠키라는 검토안 확정하기"
-    },
-    {
-     "done": false,
-     "text": "`ApiSecurity`의 401·403, CSRF·Origin 처리가 비회원 경로와 어떻게 나뉘는지 정하기"
-    },
-    {
-     "done": false,
-     "text": "12/24까지 만들 인증 API 범위와 담당 분담 정하기(임시 입력 담당 협의)"
-    }
+   "prs": [
+    110
    ],
-   "criteria": [
-    "결정이 `산출물/02_설계문서/03_보안요구사항.md`와 OpenAPI에 반영돼 있고 팀 리뷰를 받았습니다."
-   ],
-   "references": [],
-   "branch": "docs/회원/80-인증인가계약",
-   "prTitle": "docs: 회원 인증과 인가 계약 정리",
-   "kind": "문서 작성 (기획·설계 포함)"
+   "updatedAt": "2026-12-10",
+   "closedAt": "2026-12-10"
   },
   {
    "number": 81,
@@ -2169,7 +2103,7 @@
    ],
    "hasAssignee": true,
    "prs": [],
-   "updatedAt": "2026-12-09",
+   "updatedAt": "2026-12-10",
    "closedAt": "2026-12-08"
   },
   {
@@ -2453,8 +2387,8 @@
   {
    "number": 104,
    "title": "서버 오류 로그에 남는 SQL 문장과 DB 오류 메시지 정리",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "환경 설정",
     "우선순위: 보통",
@@ -2470,46 +2404,17 @@
     "공통 기반 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-09",
-   "closedAt": null,
-   "summary": "#76에서 `ApiErrorController`는 500 로그에 요청 메서드·경로와 예외 **타입**만 남기도록 했습니다(예외 메시지·입력값 제외). 그런데 실제 요청으로 확인해 보니, 이와 **별개로** Spring MVC·Tomcat이 처리되지 않은 예외를 자체 로그로 한 번 더 남기고, 그 로그에는 DB 오류 메시지와 SQL 문장 전체가 들어 있습니다. ``` ERROR ... o.a.c.c.C.[.[.[/].[dispatcherServlet] : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.dao.QueryTimeoutException: JDBC exception executing SQL [ERROR: canceling statement due to user request] [select a1_0.id, ... from announcement a1_0 where a1_0.id=?]; SQL [...]] with root cause ``` - 확인 방법…",
-   "reviewer": "",
-   "blockedBy": [
-    76
+   "prs": [
+    112
    ],
-   "blockedByText": "#76 (병합 후 착수)",
-   "tasks": [
-    {
-     "done": false,
-     "text": "위 로그의 남길 정보·줄일 정보를 정하기(예: 해당 로거 레벨 조정, 메시지 마스킹 패턴, 스택은 유지하고 메시지만 제외하는 방법 등 비교)"
-    },
-    {
-     "done": false,
-     "text": "선택한 방식을 `application.yml` 또는 로깅 설정에 반영하기(비밀값·개인정보가 로그에 남지 않는지 확인)"
-    },
-    {
-     "done": false,
-     "text": "실제 오류 요청으로 로그 내용을 확인하는 테스트 추가하기(`DatabaseStatementTimeoutErrorLogTest`의 출력 캡처 방식 재사용 가능)"
-    }
-   ],
-   "criteria": [
-    "DB 오류 시 서버 로그에 SQL 문장·DB 오류 메시지가 남지 않거나, 남기기로 한 범위가 문서화돼 있습니다.",
-    "장애 원인(근본 원인 타입과 스택 위치)은 계속 로그로 찾을 수 있습니다.",
-    "로그 내용을 확인하는 테스트가 있고 `./gradlew clean check assemble`이 통과합니다."
-   ],
-   "references": [
-    "#76, `common/web/ApiErrorController.java`"
-   ],
-   "branch": "chore/공통/104-서버오류로그정리",
-   "prTitle": "chore: 서버 오류 로그의 SQL·DB 메시지 정리",
-   "kind": "환경 설정"
+   "updatedAt": "2026-12-10",
+   "closedAt": "2026-12-10"
   },
   {
    "number": 107,
    "title": "시연용 OpenAPI 노출 목록 분리와 접근 정책 일치 검증",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "테스트",
     "환경 설정",
@@ -2526,63 +2431,77 @@
     "공통 기반 담당"
    ],
    "hasAssignee": true,
+   "prs": [
+    114
+   ],
+   "updatedAt": "2026-12-10",
+   "closedAt": "2026-12-10"
+  },
+  {
+   "number": 113,
+   "title": "테스트: DatabaseOutageErrorLogTest가 전체 실행에서 간헐적으로 실패",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "버그 수정",
+    "테스트",
+    "우선순위: 보통"
+   ],
+   "priority": "normal",
+   "milestone": 1,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공통 기반 담당"
+   ],
+   "hasAssignee": true,
    "prs": [],
-   "updatedAt": "2026-12-09",
+   "updatedAt": "2026-12-10",
    "closedAt": null,
-   "summary": "#106에서 구현 완료 API와 demo 프로필에서 실제 호출 가능한 API가 달라지면서 Swagger에 공고 상세 경로만 남기는 하드코딩이 추가됐습니다. 구현 완료 여부와 시연 승인 여부를 분리해 관리하고, 향후 시연 API를 추가할 때 경로 하드코딩을 수정하지 않도록 합니다. - 관련 이슈: #66, PR #106 - 담당: 공통 기반 담당(공통 기반 담당) - #106의 기능 작업과 분리하며, 해당 PR 병합 후 변경을 반영해 충돌을 피합니다. 이 개선 자체를 #106 병합 조건으로 삼지 않습니다.",
+   "summary": "",
    "reviewer": "",
    "blockedBy": [],
    "blockedByText": "",
-   "tasks": [
-    {
-     "done": false,
-     "text": "`openapi-first-integration.yaml`의 `x-scaffolding-contract`에 `demo.operationIds` 허용 목록을 추가하고 최초에는 기존 공고 상세 operationId만 등록합니다."
-    },
-    {
-     "done": false,
-     "text": "`DevelopmentDocsController.scaffold`의 경로 하드코딩을 제거하고 HTTP 메서드별 operationId로 필터링합니다. 개발 환경의 기존 501 표시 정책은 유지합니다."
-    },
-    {
-     "done": false,
-     "text": "존재하지 않는 operationId 또는 미구현 API가 demo 허용 목록에 들어가지 않도록 검증합니다. 목록 누락 시 임의로 API를 노출하지 않습니다."
-    },
-    {
-     "done": false,
-     "text": "`ApiSecurity`, `ScaffoldingProfiles`의 기존 접근 제어를 유지하고 Swagger 표시와 실제 호출 가능 범위가 일치하는지 검증합니다."
-    },
-    {
-     "done": false,
-     "text": "단위·통합 테스트와 관련 주석 및 새 API 체크리스트를 갱신합니다."
-    }
-   ],
-   "criteria": [
-    "개발 환경에서는 전체 계약과 미구현 API의 501 응답을 확인할 수 있습니다.",
-    "demo에서는 승인 목록의 구현 완료 API만 Swagger에 표시되고 실제 접근 정책과 일치합니다.",
-    "같은 경로의 여러 HTTP 메서드를 개별적으로 관리할 수 있습니다.",
-    "기본 프로필 및 development+demo의 기존 보안 경계가 유지됩니다.",
-    "`./gradlew clean check assemble`이 통과합니다."
-   ],
-   "references": [
-    "`common/dev/DevelopmentDocsController.java`",
-    "`common/dev/ScaffoldingProfiles.java`",
-    "`common/security/ApiSecurity.java`",
-    "`DevelopmentDocsControllerTest`, `ScaffoldingProfileIntegrationTest`",
-    "`산출물/02_설계문서/openapi-first-integration.yaml`"
-   ],
+   "tasks": [],
+   "criteria": [],
+   "references": [],
    "branch": "",
-   "prTitle": "refactor: 시연용 OpenAPI 노출 목록 분리",
-   "kind": "공통 기반 개선"
+   "prTitle": "",
+   "kind": ""
+  },
+  {
+   "number": 116,
+   "title": "팀 합의 사항의 이슈 기록 절차 정리",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "협업",
+    "일반 작업"
+   ],
+   "priority": null,
+   "milestone": null,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [],
+   "hasAssignee": false,
+   "prs": [
+    117
+   ],
+   "updatedAt": "2026-12-10",
+   "closedAt": "2026-12-10"
   }
  ],
  "pulls": [
   {
-   "number": 106,
-   "title": "feat: 비회원 임시 답변 생성과 조회",
+   "number": 118,
+   "title": "feat: 비회원 임시 답변 교체와 삭제",
    "state": "open",
    "isDraft": false,
-   "head": "feature/회원/66-임시답변생성조회",
+   "head": "feature/회원/67-임시답변교체삭제",
    "closes": [
-    66
+    67
    ],
    "review": "changes_requested",
    "checks": {
@@ -2591,12 +2510,172 @@
     "failed": 1,
     "pending": 0
    },
-   "updatedAt": "2026-12-09"
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "number": 117,
+   "title": "docs: 팀 합의 사항의 이슈 기록 절차 정리",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/common/116-agreement-records",
+   "closes": [
+    116
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 25,
+    "passed": 24,
+    "failed": 1,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "number": 115,
+   "title": "feat: 청약홈 원천 조회와 정규화",
+   "state": "open",
+   "isDraft": false,
+   "head": "feature/공고/63-청약홈조회",
+   "closes": [
+    63
+   ],
+   "review": "changes_requested",
+   "checks": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "number": 114,
+   "title": "refactor: 시연용 OpenAPI 노출 목록 분리",
+   "state": "merged",
+   "isDraft": false,
+   "head": "refactor/공통/107-시연OpenAPI노출목록분리",
+   "closes": [
+    107
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "number": 112,
+   "title": "chore: 서버 오류 로그의 SQL·DB 메시지 정리",
+   "state": "merged",
+   "isDraft": false,
+   "head": "chore/공통/104-서버오류로그정리",
+   "closes": [
+    104
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "number": 111,
+   "title": "chore(deps): 의존성 bump actions/setup-node from 7.1.0 to 7.2.0 in the actions group",
+   "state": "open",
+   "isDraft": false,
+   "head": "dependabot/github_actions/actions-321546ba53",
+   "closes": [],
+   "review": "review_required",
+   "checks": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "number": 110,
+   "title": "docs: 회원 인증과 인가 계약 정리",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/회원/80-인증인가계약",
+   "closes": [
+    80
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "number": 109,
+   "title": "docs: 공통 구현 규칙 정리",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/공통/75-공통구현규칙",
+   "closes": [
+    75
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "number": 108,
+   "title": "feat: 자격 분석 요청의 초안·공급 소속 확인",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/매칭/69-분석요청검증",
+   "closes": [
+    69
+   ],
+   "review": "approved",
+   "checks": {
+    "total": 30,
+    "passed": 28,
+    "failed": 2,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "number": 106,
+   "title": "feat: 비회원 임시 답변 생성과 조회",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/회원/66-임시답변생성조회",
+   "closes": [
+    66
+   ],
+   "review": "approved",
+   "checks": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-10"
   },
   {
    "number": 105,
    "title": "chore: 오류 로그와 DB 대기 시간 설정",
-   "state": "open",
+   "state": "merged",
    "isDraft": false,
    "head": "chore/공통/76-오류로그DB대기",
    "closes": [
@@ -2609,7 +2688,7 @@
     "failed": 0,
     "pending": 0
    },
-   "updatedAt": "2026-12-09"
+   "updatedAt": "2026-12-10"
   },
   {
    "number": 103,
@@ -3305,6 +3384,11 @@
  "consistency": [
   {
    "level": "info",
+   "code": "pr-without-issue",
+   "message": "열린 PR #111에 연결된 이슈(Closes)가 없습니다."
+  },
+  {
+   "level": "info",
    "code": "unlinked-child",
    "issue": 39,
    "message": "이슈 #39은(는) 해설에는 상위 #33의 하위로 적혀 있지만 GitHub에서는 하위 이슈로 연결되어 있지 않습니다."
@@ -3319,8 +3403,8 @@
    "level": "info",
    "code": "untracked-child",
    "issue": 74,
-   "message": "상위 이슈 #74의 열린 하위 이슈 9건(#75, #76, #77, #78, #80, #81, #82, #83, #104)은 트랙 해설 없이 GitHub 정보만 표시합니다."
+   "message": "상위 이슈 #74의 열린 하위 이슈 5건(#77, #78, #81, #82, #83)은 트랙 해설 없이 GitHub 정보만 표시합니다."
   }
  ],
- "fetchedAt": "2026-12-09T18:52:20.767Z"
+ "fetchedAt": "2026-12-10T14:34:27.409Z"
 }

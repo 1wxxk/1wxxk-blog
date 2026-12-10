@@ -77,9 +77,21 @@ export function findGlossaryMatches(
   return candidates;
 }
 
+/** 공백으로 나눈 모든 단어가 들어 있으면 true. 빈 검색어는 항상 true. */
+export function matchesAllTokens(haystack, query) {
+  const tokens = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return true;
+  const lower = String(haystack).toLowerCase();
+  return tokens.every((t) => lower.includes(t));
+}
+
 function scoreMatch(haystack, needle) {
   const lower = String(haystack).toLowerCase();
-  if (!lower.includes(needle)) return 0;
+  if (!lower.includes(needle)) {
+    // 여러 단어를 입력하면 순서·붙어 있음과 무관하게 모든 단어가 들어 있을 때 낮은 점수로 일치시킨다.
+    const tokens = needle.split(/\s+/).filter(Boolean);
+    return tokens.length > 1 && tokens.every((t) => lower.includes(t)) ? 20 : 0;
+  }
   if (lower === needle) return 100;
   if (lower.startsWith(needle)) return 75;
   return 40;
@@ -186,7 +198,7 @@ function collectIssueHits(issuesCtx, needle, hits) {
   }
 }
 
-export function searchPortal(portalData, rawQuery, limit = 20, issuesCtx = null) {
+export function searchPortal(portalData, rawQuery, limit = 400, issuesCtx = null) {
   const needle = String(rawQuery || "").trim().toLowerCase();
   if (!needle) return [];
   const hits = [];

@@ -10,12 +10,14 @@ import {
 import { createIssueLoader } from "./modules/issues-data.js";
 import { buildCodeHref, buildDocHref, parseRoute } from "./modules/router.js";
 import { compileGlossaryIndex, searchPortal } from "./modules/search-glossary.js";
+import { renderSearchBody } from "./modules/search-ui.js";
 import { createPortalStore } from "./modules/state.js";
-import { esc, ICONS, renderBadge } from "./modules/ui-helpers.js";
+import { esc, ICONS } from "./modules/ui-helpers.js";
 import { renderCodeStudioView } from "./modules/views-code.js";
 import {
   renderCatalogItemsHtml,
   renderCatalogView,
+  withMineScope,
   renderCheongyakView,
   renderDocDetailView,
   renderGlossaryItemsHtml,
@@ -28,8 +30,7 @@ import {
 import {
   renderBranchValidatorResult,
   renderHomeView,
-  renderLayoutFooter,
-  renderLayoutHeader,
+  renderPortalFrame,
   renderSearchModalHtml,
   renderStartView,
 } from "./modules/views-home-start.js";
@@ -48,8 +49,9 @@ const uiState = {
   mobileMenuOpen: false,
   searchOpen: false,
   searchQuery: "",
+  searchKind: "전체",
   activeVisualTool: "all",
-  catalogFilters: { imp: "전체", cat: "전체", q: "" },
+  catalogFilters: { imp: "전체", cat: "전체", q: "", mine: false },
   glossaryQuery: "",
   branchDraft: { type: "feature", domain: "공고", issue: "61", slug: "announcement-list" },
 };
@@ -341,32 +343,58 @@ function bindSearchModalEvents() {
     if (e.target === modal) closeSearchModal();
   });
 
+  const box = modal.querySelector(".modal-results");
+  const closeOnPick = () => {
+    uiState.searchOpen = false;
+  };
   const refreshHits = () => {
     uiState.searchQuery = input.value;
-    const hits = searchPortal(DATA, uiState.searchQuery, 20, issuesCtxCache);
-    const box = modal.querySelector(".modal-results");
-    if (!box) return;
-    box.innerHTML =
-      hits.length === 0
-        ? '<p class="empty-state">일치하는 이슈·클래스·TODO·API·문서·설계 근거·용어가 없습니다.</p>'
-        : hits
-            .map(
-              (h) =>
-                `<a class="search-hit" href="${h.href}" data-search-pick><div class="search-hit-top">${renderBadge(h.kind)}<span class="search-hit-title">${esc(h.title)}</span></div><div class="search-hit-sub">${esc(h.sub)}</div></a>`,
-            )
-            .join("");
-    box.querySelectorAll("[data-search-pick]").forEach((a) => {
-      a.addEventListener("click", () => {
-        uiState.searchOpen = false;
-      });
-    });
+    const hits = searchPortal(DATA, uiState.searchQuery, 400, issuesCtxCache);
+    if (box) box.innerHTML = renderSearchBody(uiState.searchQuery, hits, uiState.searchKind);
   };
 
-  input.addEventListener("input", refreshHits);
-  modal.querySelectorAll("[data-search-pick]").forEach((a) => {
-    a.addEventListener("click", () => {
-      uiState.searchOpen = false;
-    });
+  input.addEventListener("input", () => {
+    uiState.searchKind = "전체";
+    refreshHits();
+  });
+  // 결과 영역은 다시 그려지므로 클릭은 위임으로 처리한다.
+  box?.addEventListener("click", (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    const kindBtn = target?.closest("[data-search-kind]");
+    if (kindBtn) {
+      uiState.searchKind = kindBtn.dataset.searchKind;
+      refreshHits();
+      box.querySelector(`[data-search-kind="${CSS.escape(uiState.searchKind)}"]`)?.focus();
+      return;
+    }
+    const suggest = target?.closest("[data-search-suggest]");
+    if (suggest) {
+      input.value = suggest.dataset.searchSuggest;
+      uiState.searchKind = "전체";
+      refreshHits();
+      input.focus();
+      return;
+    }
+    if (target?.closest("[data-search-pick]")) closeOnPick();
+  });
+
+  // 입력창 ↔ 결과 목록을 화살표로 오가고, 입력창에서 Enter로 첫 결과를 연다.
+  modal.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Enter") return;
+    const hits = [...modal.querySelectorAll(".search-hit")];
+    if (!hits.length) return;
+    const at = hits.indexOf(document.activeElement);
+    if (e.key === "Enter") {
+      if (document.activeElement !== input) return;
+      e.preventDefault();
+      closeOnPick();
+      hits[0].click();
+      return;
+    }
+    e.preventDefault();
+    if (e.key === "ArrowDown") (hits[at + 1] || hits[hits.length - 1]).focus();
+    else if (at <= 0) input.focus();
+    else hits[at - 1].focus();
   });
 
   modal.addEventListener("keydown", (e) => {
@@ -403,7 +431,8 @@ function bindPageInteractions(route) {
       try {
         await navigator.clipboard.writeText(text);
         const orig = btn.innerHTML;
-        btn.textContent = "복사됨";
+        if (btn.classList.contains("doc-code-copy")) btn.innerHTML = ICONS.check;
+        else btn.textContent = "복사됨";
         setTimeout(() => {
           btn.innerHTML = orig;
         }, 1400);
@@ -455,9 +484,25 @@ function bindPageInteractions(route) {
     });
   });
 
+  const resetCatalogFilters = () => {
+    uiState.catalogFilters = { imp: "전체", cat: "전체", q: "", mine: false };
+    requestRender();
+  };
+  document.querySelector("[data-catalog-reset]")?.addEventListener("click", resetCatalogFilters);
+  document.querySelector("[data-filter-mine]")?.addEventListener("click", (e) => {
+    uiState.catalogFilters.mine = !uiState.catalogFilters.mine;
+    e.currentTarget.setAttribute("aria-pressed", String(uiState.catalogFilters.mine));
+    refreshCatalogResults();
+  });
   const refreshCatalogResults = () => {
     const container = document.getElementById("catalog-results");
-    if (container) container.innerHTML = renderCatalogItemsHtml(DATA.documents, uiState.catalogFilters);
+    if (container) {
+      container.innerHTML = renderCatalogItemsHtml(
+        DATA.documents,
+        withMineScope(DATA, store.getState(), uiState.catalogFilters),
+      );
+      container.querySelector("[data-catalog-reset]")?.addEventListener("click", resetCatalogFilters);
+    }
   };
   document.querySelectorAll("[data-filter-imp]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -542,17 +587,21 @@ function bindPageInteractions(route) {
 
 async function resolveDocsRouteHtml(route, token) {
   const docId = route.parts[1];
-  if (!docId) return renderCatalogView(DATA, uiState.catalogFilters);
+  if (!docId) return renderCatalogView(DATA, uiState.catalogFilters, store.getState());
   const doc = (DATA.documents || []).find((d) => d.id === docId);
   const tab = route.query.tab === "original" ? "original" : "beginner";
   if (doc && !docChunkCache.has(docId)) {
     const appEl = document.getElementById("app");
     if (appEl) {
-      appEl.innerHTML = [
-        renderLayoutHeader(route, DATA, uiState),
-        `<main id="main" tabindex="-1">${renderDocDetailView(DATA, doc, null, store.getState(), tab, route.anchor)}</main>`,
-        renderLayoutFooter(DATA, store.isUsingMemoryFallback()),
-      ].join("");
+      appEl.innerHTML = renderPortalFrame({
+        route,
+        portalData: DATA,
+        state: store.getState(),
+        ctx: issuesCtxCache,
+        uiState,
+        mainHtml: renderDocDetailView(DATA, doc, null, store.getState(), tab, route.anchor),
+        storageWarning: store.isUsingMemoryFallback(),
+      });
     }
   }
   const chunk = doc ? await ensureDocChunkLoaded(docId) : null;
@@ -618,15 +667,19 @@ async function renderPortal() {
   const app = document.getElementById("app");
   if (!app) return;
   const searchHits = uiState.searchOpen
-    ? searchPortal(DATA, uiState.searchQuery, 20, await issueLoader.load())
+    ? searchPortal(DATA, uiState.searchQuery, 400, await issueLoader.load())
     : [];
 
-  app.innerHTML = [
-    renderLayoutHeader(route, DATA, uiState),
-    `<main id="main" tabindex="-1">${mainHtml}</main>`,
-    renderLayoutFooter(DATA, store.isUsingMemoryFallback()),
-    renderSearchModalHtml(uiState.searchQuery, searchHits, uiState.searchOpen),
-  ].join("");
+  app.innerHTML =
+    renderPortalFrame({
+      route,
+      portalData: DATA,
+      state: store.getState(),
+      ctx: issuesCtxCache,
+      uiState,
+      mainHtml,
+      storageWarning: store.isUsingMemoryFallback(),
+    }) + renderSearchModalHtml(uiState.searchQuery, searchHits, uiState.searchOpen, uiState.searchKind);
 
   app.querySelectorAll("[data-mount-visual]").forEach((el) => {
     mountVisualWidget(el, el.dataset.mountVisual, DATA);
@@ -721,8 +774,15 @@ addEventListener(
 );
 
 addEventListener("resize", clampPopoverPosition);
+let lastRoutePath = location.hash.split("#")[1] || "";
 addEventListener("hashchange", () => {
   uiState.mobileMenuOpen = false;
+  const routePath = location.hash.split("#")[1] || "";
+  if (routePath !== lastRoutePath) {
+    lastRoutePath = routePath;
+    document.documentElement.setAttribute("data-route-enter", "");
+    setTimeout(() => document.documentElement.removeAttribute("data-route-enter"), 500);
+  }
   requestRender();
 });
 

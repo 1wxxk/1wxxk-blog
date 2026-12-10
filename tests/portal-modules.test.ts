@@ -16,6 +16,20 @@ import {
   parseRoute,
 } from "../public/my-cheongyak/modules/router.js";
 import {
+  TEAM_ROSTER,
+  ownerNameOf,
+} from "../public/my-cheongyak/modules/team-roster.js";
+import {
+  SEARCH_ALL,
+  highlight,
+  renderSearchBody,
+} from "../public/my-cheongyak/modules/search-ui.js";
+import {
+  readingOrderOf,
+  relatedTracksOf,
+  renderDocRelated,
+} from "../public/my-cheongyak/modules/reading-order.js";
+import {
   createPortalStore,
   validateBranchName,
 } from "../public/my-cheongyak/modules/state.js";
@@ -23,6 +37,7 @@ import {
   compileGlossaryIndex,
   findGlossaryMatches,
   isReadableBoundary,
+  matchesAllTokens,
   searchPortal,
 } from "../public/my-cheongyak/modules/search-glossary.js";
 import {
@@ -37,6 +52,7 @@ import {
   renderHomeView,
   renderLayoutFooter,
   renderLayoutHeader,
+  renderSideNav,
   renderSearchModalHtml,
   renderStartView,
 } from "../public/my-cheongyak/modules/views-home-start.js";
@@ -46,7 +62,9 @@ import {
 } from "../public/my-cheongyak/modules/views-features.js";
 import { renderCodeStudioView } from "../public/my-cheongyak/modules/views-code.js";
 import {
+  renderCatalogItemsHtml,
   renderCatalogView,
+  withMineScope,
   renderCheongyakView,
   renderDocDetailView,
   renderErdDataExample,
@@ -546,15 +564,31 @@ test("view renderers produce accessible, progressive-disclosure HTML for all rou
 
   const headerHtml = renderLayoutHeader(route, data, { mobileMenuOpen: false });
   assert.match(headerHtml, /1wxxk 블로그 홈/);
+  assert.doesNotMatch(headerHtml, /<nav /);
   assert.match(
-    renderLayoutHeader(parseRoute("#/docs"), {}, { mobileMenuOpen: true }),
-    /is-open/,
+    renderSideNav(parseRoute("#/docs"), {}, {}, null, { mobileMenuOpen: true }),
+    /side-nav is-open/,
+  );
+  const sideHtml = renderSideNav(route, data, {}, null, {});
+  for (const label of ["작업", "이해", "참고"])
+    assert.match(sideHtml, new RegExp(`side-group-label">${label}<`));
+  assert.match(sideHtml, /aria-current="page"[^>]*>.*?<span>홈<\/span>/s);
+  assert.match(sideHtml, /내 담당 선택/);
+  const features = (data.features || []) as {
+    id: string;
+    ownerRole?: string;
+  }[];
+  const pickedTrack = features.find((t) => t.ownerRole);
+  assert.ok(pickedTrack);
+  assert.match(
+    renderSideNav(route, data, { myTrack: pickedTrack.id }, null, {}),
+    /data-set-my-track=""/,
   );
 
   const shortSha = String(data.sourceHeadShort || "develop");
   const homeHtml = renderHomeView(data, st);
   assert.match(homeHtml, new RegExp(shortSha));
-  assert.match(homeHtml, /CI\/CD 운영 기준/);
+  assert.match(homeHtml, /내 작업/);
   assert.match(renderHomeView({}, {}), /develop/);
 
   const startHtml = renderStartView(data, {
@@ -923,4 +957,106 @@ test("vendored DOMPurify matches the pinned npm package and loads before app.js"
   assert.deepEqual(JSON.parse(mapJson ?? "{}"), {
     imports: { dompurify: "./vendor/purify.es.js" },
   });
+});
+
+test("reading order and document-to-track links share one source", () => {
+  const data = loadPortalData() as {
+    features: {
+      id: string;
+      ownerRole?: string;
+      implementationOrder?: { links?: { docId: string }[] }[];
+    }[];
+  };
+  const track = data.features.find(
+    (t) => t.ownerRole && readingOrderOf(t).length > 0,
+  );
+  assert.ok(track, "owned track with linked documents exists");
+  const first = readingOrderOf(track);
+  const keys = new Set(first.map((it) => it.href));
+  assert.equal(keys.size, first.length, "no duplicate reading links");
+  const docId = track.implementationOrder?.flatMap((s) => s.links || [])[0]
+    ?.docId as string;
+  assert.ok(
+    relatedTracksOf(data, docId).some((t: { id: string }) => t.id === track.id),
+  );
+  assert.match(renderDocRelated(data, docId), /doc-related-chip/);
+  assert.equal(renderDocRelated(data, "no-such-doc"), "");
+});
+
+test("team roster covers every owned track while the synced data stays name-free", () => {
+  const data = loadPortalData() as {
+    features: { id: string; ownerRole?: string }[];
+  };
+  const owned = data.features.filter((t) => t.ownerRole);
+  assert.ok(owned.length >= 5);
+  for (const t of owned)
+    assert.ok(ownerNameOf(t), t.ownerRole + " has a roster entry");
+  assert.equal(ownerNameOf(undefined), "");
+  const bundle = JSON.stringify(data);
+  for (const { name } of Object.values(TEAM_ROSTER)) {
+    assert.ok(!bundle.includes(name), "synced data must not contain " + name);
+  }
+});
+
+test("search UI highlights safely, filters by kind, and explains empty states", () => {
+  assert.equal(
+    highlight("<b>공고</b> 목록", "공고"),
+    "&lt;b&gt;<mark>공고</mark>&lt;/b&gt; 목록",
+  );
+  assert.equal(highlight("abc", ""), "abc");
+  const hits = [
+    { score: 3, kind: "문서", title: "공고 문서", sub: "a", href: "#/docs/a" },
+    {
+      score: 2,
+      kind: "이슈 · 완료",
+      title: "#1 공고",
+      sub: "b",
+      href: "#/issues/1",
+    },
+    { score: 1, kind: "이슈", title: "#2 공고", sub: "c", href: "#/issues/2" },
+  ];
+  const all = renderSearchBody("공고", hits);
+  assert.match(all, /data-search-kind="이슈" aria-pressed="false">이슈 2</);
+  assert.equal((all.match(/class="search-hit"/g) || []).length, 3);
+  const onlyIssues = renderSearchBody("공고", hits, "이슈");
+  assert.equal((onlyIssues.match(/class="search-hit"/g) || []).length, 2);
+  assert.match(
+    renderSearchBody("공고", hits, "없는종류"),
+    /aria-pressed="true">전체 3</,
+  );
+  assert.equal(SEARCH_ALL, "전체");
+  assert.match(renderSearchBody("", []), /data-search-suggest/);
+  assert.match(renderSearchBody("zzz<x>", []), /‘zzz&lt;x&gt;’와 일치하는/);
+});
+
+test("multi-word queries match in any order for search, catalog and glossary", () => {
+  assert.equal(matchesAllTokens("첫 통합 OpenAPI 계약", "openapi 첫"), true);
+  assert.equal(matchesAllTokens("첫 통합", "openapi 첫"), false);
+  assert.equal(matchesAllTokens("anything", "  "), true);
+  const data = loadPortalData() as Parameters<typeof searchPortal>[0];
+  const exact = searchPortal(data, "openapi 첫", 60);
+  assert.ok(exact.length > 0);
+});
+
+test("document catalog shows counts, my-track scope and a reset affordance", () => {
+  const data = loadPortalData() as {
+    documents: unknown[];
+    features: { id: string; ownerRole?: string }[];
+  };
+  const total = data.documents.length;
+  const plain = renderCatalogView(data as never);
+  assert.match(plain, new RegExp("총 " + total + "건 중 " + total + "건"));
+  assert.doesNotMatch(plain, /data-catalog-reset/);
+  const filtered = renderCatalogView(data as never, { imp: "필수" });
+  assert.match(filtered, /data-catalog-reset/);
+  const track = data.features.find((t) => t.ownerRole)!;
+  const state = { myTrack: track.id };
+  assert.match(renderCatalogView(data as never, {}, state), /data-filter-mine/);
+  assert.doesNotMatch(plain, /data-filter-mine/);
+  const scoped = renderCatalogItemsHtml(
+    data.documents as never,
+    withMineScope(data as never, state, { mine: true }),
+  );
+  const count = Number(scoped.match(/총 \d+건 중 (\d+)건/)?.[1]);
+  assert.ok(count > 0 && count < total, "my-track scope narrows the list");
 });

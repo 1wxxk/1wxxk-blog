@@ -366,6 +366,7 @@ export function runPortalSync({
     generatedAt: commit.committedDate,
     syncedAt,
     sourceRepo: "https://github.com/kt-techup-back1/my-cheongyak",
+    sourceProjectUrl: "https://github.com/orgs/kt-techup-back1/projects/1",
     sourceRef: ref,
     sourceHeadCommit: commit.sha,
     sourceHeadShort: commit.shortSha,

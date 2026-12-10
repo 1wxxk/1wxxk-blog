@@ -175,10 +175,10 @@ ResponseEntity<ApiException.ApiError> handle(ApiException exception) {
   {
     id: "personal-guard-chain",
     title:
-      "개인화 경로 보안·입력 방어선 해부: POST /api/v1/guest/draft (403 → 400 → 501)",
-    badge: "앞단 보안·검증 구현 완료 · 저장 로직만 501 TODO",
+      "개인화 경로 보안·입력 방어선 해부: POST /api/v1/guest/draft (403 → 400 → 201)",
+    badge: "보안·검증·최초 저장 구현 완료 · 교체·삭제만 501 TODO",
     summary:
-      "비회원 임시 입력과 자격 분석 API는 아직 저장/평가 본문이 501 TODO이지만, 그 앞단의 프로필 차단·Origin CSRF 방어·JSON 크기/중복 키 차단·284개 법정동 코드 검증은 이미 실제 코드로 동작합니다. 팀원이 왜 비즈니스 로직에만 집중할 수 있는지 실제 방어 순서를 확인하세요.",
+      "비회원 임시 입력의 최초 저장·조회는 이제 실제로 동작합니다. 그 앞단의 프로필 차단·Origin CSRF 방어·JSON 크기/중복 키 차단·284개 법정동 코드 검증이 어떤 순서로 요청을 걸러 내는지 확인하세요. 교체(PUT)·삭제(DELETE)와 자격 결과 조립은 아직 501입니다.",
     watchedPaths: [
       "src/main/java/kr/co/mycheongyak/common/security/PersonalRequestFilter.java",
       "src/main/java/kr/co/mycheongyak/member/guest/web/GuestAnswersRequest.java",
@@ -207,13 +207,12 @@ ResponseEntity<ApiException.ApiError> handle(ApiException exception) {
       },
       {
         id: "valid-reaches-todo",
-        label:
-          "정상 입력 통과 → 현재 501 NOT_IMPLEMENTED (이슈 #66 구현 위치!)",
+        label: "정상 입력 통과 → 201 Created + Set-Cookie (이슈 #66 구현 완료)",
         request: "POST /api/v1/guest/draft (Origin 일치, 유효한 답변 JSON)",
-        expectedStatus: 501,
+        expectedStatus: 201,
         activeSteps: [0, 1, 2, 3, 4],
         outcomeSummary:
-          "모든 보안·형식 검증을 통과한 깨끗한 GuestAnswers 객체가 GuestDraftService.create(answers, token)에 도달합니다. #66 담당자는 바로 이 지점부터 구현하면 됩니다!",
+          "모든 보안·형식 검증을 통과한 깨끗한 GuestAnswers 객체가 GuestDraftService.create(answers, token)에 도달해 토큰 해시와 함께 저장되고, 컨트롤러가 HttpOnly 쿠키와 함께 201을 돌려줍니다. 쿠키 원문은 응답 본문에 담기지 않습니다.",
       },
     ],
     steps: [
@@ -273,17 +272,17 @@ if (origins.size() != 1 || !allowedOrigin.equals(origins.getFirst())) {
       },
       {
         order: 5,
-        layer: "Service TODO Entry",
+        layer: "Service Entry",
         file: "src/main/java/kr/co/mycheongyak/member/guest/application/GuestDraftService.java",
         symbol: "GuestDraftService.create ([임시 1] #66)",
-        title: "검증 완료된 GuestAnswers가 담당자 TODO 메서드로 전달됨",
-        why: "앞단 보일러플레이트와 보안 검증이 이미 끝났으므로 담당자는 토큰 해시·만료·트랜잭션 비즈니스 로직만 깔끔하게 구현하면 됩니다.",
+        title:
+          "검증 완료된 GuestAnswers가 서비스에서 해시 저장되고 쿠키가 발급됨",
+        why: "앞단에서 보안·형식 검증이 끝난 입력만 서비스에 도달하므로, 서비스는 토큰 해시·만료·중복 생성(409) 같은 저장 규칙에만 집중할 수 있습니다.",
         detail:
-          "현재는 `ApiException.notImplemented()`(501)를 던지며, 이슈 #66 구현 시 `201 Created`와 `Set-Cookie`로 완성됩니다.",
+          "유효한 기존 초안이 있으면 409, 없거나 만료됐으면 32바이트 난수 토큰을 만들고 SHA-256 해시만 저장합니다. 만료는 최초 저장 + 168시간입니다. 컨트롤러는 HttpOnly·Secure·SameSite=Lax·Path=/api/v1 쿠키를 설정합니다.",
         codeExcerpt: `@Transactional
 public CreatedDraft create(GuestAnswers answers, String currentToken) {
-    // TODO(임시 입력 담당, #66): [임시 1] 유효 쿠키 확인(409), 난수 토큰 발급·해시 저장(168h)
-    throw ApiException.notImplemented();
+    // 유효한 기존 초안이면 409, 아니면 난수 토큰을 만들고 해시만 저장(168h)
 }`,
       },
     ],
@@ -369,16 +368,16 @@ export const MVP_SCOPE_COMPARISON = [
   {
     domain: "비회원 임시 입력",
     skeletonNow:
-      "guest_draft 테이블·인덱스 완료 · Origin/no-store 보안 필터 · 16KB 엄격 JSON 파서 · 284개 법정동/날짜/금액 검증기 구현 완료",
+      "guest_draft 테이블·인덱스 · Origin/no-store 보안 필터 · 16KB 엄격 JSON 파서 · 284개 법정동/날짜/금액 검증기 · 최초 저장(POST)·조회(GET) 구현 완료",
     midtermTarget:
-      "POST/GET/PUT/DELETE /guest/draft 쿠키 토큰 해시 저장·168시간 만료·생략/null 복원·멱등 삭제(#66, #67) + 429 요청 제한(#68)",
+      "POST/GET(#66 구현 완료)·PUT/DELETE(#67 대기) /guest/draft 쿠키 토큰 해시 저장·168시간 만료·생략/null 복원·멱등 삭제 + 429 요청 제한(#68)",
     finalMvpTarget:
       "회원 로그인 직후 Idempotency-Key 기반 비회원 임시 답변 → 회원 프로필 멱등 이관(POST /members/me/profile/import-draft)",
   },
   {
     domain: "청약 자격 · 가점 · 추천",
     skeletonNow:
-      "EligibilityController 입력 가드 및 EligibilityResult / EligibilitySource / ConditionCheck 불변 계약·S03 픽스처 검증 완료",
+      "EligibilityController 입력 가드 · 초안 우선 확인과 공고·공급 소속 검증(#69) · EligibilityResult / EligibilitySource / ConditionCheck 불변 계약 · S03 픽스처 검증 완료",
     midtermTarget:
       "민영 일반공급 성년·신청지역·해당지역 계속 거주·주택형별 예치금 사전점검(POST .../eligibility, NEEDS_REVIEW + 조건별 근거, #69~#71)",
     finalMvpTarget:
@@ -390,7 +389,7 @@ export const MVP_SCOPE_COMPARISON = [
     midtermTarget:
       "중간 발표 범위 제외 (12/17부터 부트캠프 필수 JWT 인증 최우선 착수)",
     finalMvpTarget:
-      "이메일 가입/인증/비밀번호 재설정 · JWT + Refresh 쿠키 회전 · 카카오 OAuth(#33) · 프로필/선호 관리 · 관심 공고 · 인앱/이메일 알림(+22개 API)",
+      "이메일 가입/비밀번호 재설정(이메일 소유 확인 인증은 심화 검토) · JWT + Refresh 쿠키 회전 · 카카오 OAuth(#33) · 프로필/선호 관리 · 관심 공고 · 인앱/이메일 알림(+20개 API)",
   },
   {
     domain: "자금 추정 · 생활환경 · 운영 품질",
