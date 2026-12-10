@@ -10,6 +10,9 @@ const syncMeta = JSON.parse(
     productionClasses: number;
     productionTodos: number;
     documents: number;
+    implementedApis: number;
+    totalMvpApis: number;
+    firstIntegrationApis: number;
   };
 };
 
@@ -26,13 +29,17 @@ test("development and learning portal syncs latest skeleton facts, tracks, code 
   await expect(page.locator(".sync-pill")).toContainText(
     `develop@${syncMeta.backendCommitShort}`,
   );
-  await expect(page.locator(".metric-strip")).toContainText("1 / 7");
-  await expect(page.locator(".metric-strip")).toContainText(
-    `${syncMeta.counts.productionTodos}개`,
+  await expect(page.locator(".home-facts")).toContainText(
+    `${syncMeta.counts.implementedApis} / ${syncMeta.counts.firstIntegrationApis}`,
+  );
+  await expect(page.locator(".home-facts")).toContainText(
+    `코드 TODO ${syncMeta.counts.productionTodos}`,
   );
   await expect(page.locator(".track-card")).toHaveCount(5);
   const homeText = await page.locator("main").innerText();
-  expect(homeText).not.toMatch(/강영훈|김동윤|박상민|심민승|김한욱/);
+  for (const name of ["강영훈", "김동윤", "박상민", "심민승", "김한욱"]) {
+    expect(homeText).toContain(name);
+  }
   expect(homeText).not.toMatch(/약\s*\d+\s*분\s*읽기|\(약\s*\d+\s*분\)/);
   await page.screenshot({ path: "test-results/portal-home-light.png" });
 
@@ -78,9 +85,15 @@ test("development and learning portal syncs latest skeleton facts, tracks, code 
   await expect(page.locator("main")).toContainText("ArchitectureTest.java");
 
   await page.locator("#ctab-scope").click();
-  await expect(page.locator("main")).toContainText("구현 완료 (1)");
-  await expect(page.locator("main")).toContainText("첫 통합 501 스켈레톤 (6)");
-  await expect(page.locator("main")).toContainText("후속 MVP 미구현 초안 (35)");
+  await expect(page.locator("main")).toContainText(
+    `구현 완료 (${syncMeta.counts.implementedApis})`,
+  );
+  await expect(page.locator("main")).toContainText(
+    `첫 통합 501 스켈레톤 (${syncMeta.counts.firstIntegrationApis - syncMeta.counts.implementedApis})`,
+  );
+  await expect(page.locator("main")).toContainText(
+    `후속 MVP 미구현 초안 (${syncMeta.counts.totalMvpApis - syncMeta.counts.firstIntegrationApis})`,
+  );
   await page.screenshot({ path: "test-results/portal-code-studio.png" });
 
   // 4. Local Setup & Branch Validator
@@ -181,6 +194,10 @@ test("portal new views meet WCAG 2AA in light/dark modes and prevent mobile hori
     ]) {
       await page.goto(route);
       await expect(page.locator("main h1").first()).toBeVisible();
+      // 라우트 전환 모션이 끝난 뒤 측정한다.
+      await expect(page.locator("html")).not.toHaveAttribute(
+        "data-route-enter",
+      );
       const axe = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa"])
         .analyze();

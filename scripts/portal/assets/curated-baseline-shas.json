@@ -53,7 +53,7 @@
   },
   {
     "path": "src/main/java/kr/co/mycheongyak/member/guest/web/GuestDraftController.java",
-    "blobSha": "8a802e6f470dccc2a1bb9639b1c79a5a3f62c543"
+    "blobSha": "0d6beccaab4bb9398dfbab808e3add945ce3fcb2"
   },
   {
     "path": "src/main/java/kr/co/mycheongyak/member/guest/web/GuestAnswersRequest.java",
@@ -61,7 +61,7 @@
   },
   {
     "path": "src/main/java/kr/co/mycheongyak/member/guest/application/GuestDraftService.java",
-    "blobSha": "bb06b7407bbea24cd4bf083fa22df2a8f6b5c126"
+    "blobSha": "6a5fa00c7b4f024622c2f311159403a6d55d531e"
   },
   {
     "path": "src/main/java/kr/co/mycheongyak/member/guest/application/GuestAnswersValidator.java",
@@ -73,7 +73,7 @@
   },
   {
     "path": "src/integrationTest/java/kr/co/mycheongyak/GuestDraftApiTest.java",
-    "blobSha": "3a77350925863eeed444cbb937ce83f3d9522e35"
+    "blobSha": "498fe5c8255ab7468c7f6e34f845c22f1bd2993c"
   },
   {
     "path": "src/main/java/kr/co/mycheongyak/eligibility/web/EligibilityController.java",
@@ -81,7 +81,7 @@
   },
   {
     "path": "src/main/java/kr/co/mycheongyak/eligibility/application/EligibilityService.java",
-    "blobSha": "d70f817706a7a93cf11d1160fad385a060822eab"
+    "blobSha": "40860cc967e9bb38b7fa846742ecba300498cfe8"
   },
   {
     "path": "src/main/java/kr/co/mycheongyak/eligibility/application/EligibilityResult.java",
@@ -101,7 +101,7 @@
   },
   {
     "path": "src/integrationTest/java/kr/co/mycheongyak/EligibilityApiTest.java",
-    "blobSha": "43949c9626a7f3764298c36ae3a64247e162b4af"
+    "blobSha": "ac051058769607f602b9913b3f19ccd28049eb99"
   },
   {
     "path": "fixtures/s03.json",
@@ -117,7 +117,7 @@
   },
   {
     "path": "src/main/resources/application.yml",
-    "blobSha": "987edb0e4ae12bc91781d3ff59018f0c39a09d9d"
+    "blobSha": "e1f398754b0f9a1ce96d6b575123c90092e304f5"
   },
   {
     "path": "src/main/java/kr/co/mycheongyak/common/ApiException.java",
@@ -149,11 +149,11 @@
   },
   {
     "path": "산출물/02_설계문서/openapi.yaml",
-    "blobSha": "ad85f178536282b6a50a709fbf037bebc73f9eba"
+    "blobSha": "61399fe4640403cc436e4915f5c51f6c2d1e0239"
   },
   {
     "path": "산출물/02_설계문서/04_MVP_기능정의서.md",
-    "blobSha": "4b318b9ec9fe0e5d7d8d1a8089b7bfac6b9b244a"
+    "blobSha": "f956a5e58930f7c7b35675f0758550ceb1be6343"
   },
   {
     "path": "docs/CI_CD.md",
@@ -173,6 +173,6 @@
   },
   {
     "path": "src/main/java/kr/co/mycheongyak/common/dev/ScaffoldingProfiles.java",
-    "blobSha": "433b0a4f48b7dbcd4e3954db4bf7f219960857fb"
+    "blobSha": "0819d3dacb9b091ac68407fcbc27d67996da02a3"
   }
 ]

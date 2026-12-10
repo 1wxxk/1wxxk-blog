@@ -7,7 +7,6 @@ import {
   formatDday,
   getIssue,
   issueTasks,
-  layoutDependencyGraph,
   milestoneLabel,
   nextAction,
   pullsOf,
@@ -18,6 +17,7 @@ import {
   trackIssueNumbers,
   trackSummary,
 } from "./issues-data.js";
+import { renderMyWorkEmpty } from "./role-picker.js";
 import { buildCodeHref, buildDecisionHref, buildDocHref, buildFeatureHref, buildIssueHref } from "./router.js";
 import {
   esc,
@@ -67,27 +67,6 @@ export function renderSnapshotNotice(portalData, ctx) {
   return `<p class="snapshot-note muted">이슈·PR 상태는 ${esc(at)}(KST)에 동기화한 스냅샷입니다. 실시간이 아니므로 작업 직전에는 <a href="${esc(portalData.sourceRepo)}/issues" target="_blank" rel="noreferrer">GitHub</a>도 확인하세요.</p>`;
 }
 
-export function renderRolePicker(portalData, state) {
-  const tracks = (portalData.features || []).filter((t) => t.ownerRole);
-  const mine = state.myTrack;
-  const chips = tracks
-    .map((t) => {
-      const pressed = t.id === mine;
-      const nums = (t.subIssues || []).map((s) => `#${s.number}`).join(" ");
-      return `<button type="button" class="role-chip" data-set-my-track="${esc(t.id)}" aria-pressed="${pressed}"><strong>${esc(t.ownerRole)}</strong><span>${esc(nums)}</span></button>`;
-    })
-    .join("");
-  const clear = mine
-    ? '<button type="button" class="btn sm ghost" data-set-my-track="">선택 해제</button>'
-    : "";
-  return [
-    '<div class="role-picker" role="group" aria-label="내 담당 선택">',
-    '<p class="role-picker-label"><strong>내 담당을 고르세요.</strong> 이 브라우저에만 기억되며, 홈과 업무 지도 맨 위에 내 이슈가 나옵니다.</p>',
-    `<div class="role-chip-row">${chips}${clear}</div>`,
-    "</div>",
-  ].join("");
-}
-
 function joinNumbers(issues, sep) {
   return issues.map((b) => "#" + b.number).join(sep);
 }
@@ -129,100 +108,11 @@ export function renderMyWorkPanel(portalData, ctx, state) {
     : `이슈 ${summary.total}건`;
   return [
     '<section class="my-work-panel" aria-labelledby="my-work-title">',
-    `<div class="my-work-head"><div><p class="eyebrow">내 업무</p><h2 id="my-work-title">${esc(track.ownerRole)} · ${esc(track.title)}</h2><p class="muted">${esc(head)}</p></div>`,
+    `<div class="my-work-head"><div><h2 id="my-work-title">${esc(track.ownerRole)} · ${esc(track.title)}</h2><p class="muted">${esc(head)}</p></div>`,
     `<a class="btn sm" href="${buildFeatureHref(track.id)}">트랙 전체 가이드 ${ICONS.arrowRight}</a></div>`,
     `<ol class="my-issue-list">${rows}</ol>`,
     "</section>",
   ].join("");
-}
-
-const NODE_W = 168;
-const NODE_H = 52;
-const GAP_X = 64;
-const GAP_Y = 16;
-const PAD = 12;
-
-function truncate(text, max) {
-  const s = String(text || "");
-  return s.length > max ? `${s.slice(0, max - 1)}…` : s;
-}
-
-function renderDependencyGraph(ctx, lanes) {
-  const graph = layoutDependencyGraph(ctx, lanes);
-  if (!graph.nodes.length) return "";
-  const rowTop = [];
-  let y = PAD + 18;
-  graph.rowSlots.forEach((slots, row) => {
-    rowTop[row] = y;
-    y += slots * (NODE_H + GAP_Y) + 14;
-  });
-  const width = PAD * 2 + graph.cols * NODE_W + (graph.cols - 1) * GAP_X;
-  const height = y + PAD;
-  const pos = new Map();
-  for (const node of graph.nodes) {
-    pos.set(node.issue.number, {
-      x: PAD + node.col * (NODE_W + GAP_X),
-      y: rowTop[node.row] + node.slot * (NODE_H + GAP_Y),
-    });
-  }
-  const laneLabels = lanes
-    .map((lane, row) =>
-      graph.nodes.some((n) => n.row === row)
-        ? `<text class="g-lane" x="${PAD}" y="${rowTop[row] - 6}">${esc(lane.label)}</text>`
-        : "",
-    )
-    .join("");
-  const edgeSvg = graph.edges
-    .map((edge) => {
-      const a = pos.get(edge.from);
-      const b = pos.get(edge.to);
-      if (!a || !b) return "";
-      const open = ctx.byNumber.get(edge.from)?.state === "open";
-      const x1 = a.x + NODE_W;
-      const y1 = a.y + NODE_H / 2;
-      const x2 = b.x;
-      const y2 = b.y + NODE_H / 2;
-      const mid = (x1 + x2) / 2;
-      return `<path class="g-edge${open ? " is-open" : ""}" d="M${x1} ${y1} C${mid} ${y1} ${mid} ${y2} ${x2 - 2} ${y2}" marker-end="url(#g-arrow)"><title>#${esc(edge.from)} → #${esc(edge.to)} ${open ? "(선행 미완료)" : "(선행 완료)"}</title></path>`;
-    })
-    .join("");
-  const nodeSvg = graph.nodes
-    .map((node) => {
-      const p = pos.get(node.issue.number);
-      const status = deriveIssueStatus(ctx, node.issue);
-      const label = `#${node.issue.number} ${node.issue.title}, 상태 ${status.label}`;
-      const many = node.manyBlockers ? ` · 선행 ${node.manyBlockers}건` : "";
-      return [
-        `<a class="g-node tone-${status.tone}" href="${buildIssueHref(node.issue.number)}">`,
-        `<title>${esc(label)}${esc(many)}</title>`,
-        `<rect x="${p.x}" y="${p.y}" width="${NODE_W}" height="${NODE_H}" rx="6"/>`,
-        `<text class="g-num" x="${p.x + 10}" y="${p.y + 20}">#${esc(node.issue.number)} · ${esc(status.label)}${esc(many)}</text>`,
-        `<text class="g-title" x="${p.x + 10}" y="${p.y + 39}">${esc(truncate(node.issue.title, 15))}</text>`,
-        "</a>",
-      ].join("");
-    })
-    .join("");
-  return [
-    '<div class="graph-scroll" role="region" aria-label="이슈 의존성 그래프 (가로 스크롤)" tabindex="0">',
-    `<svg class="dep-graph" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="group" aria-label="이슈 선행 관계">`,
-    '<defs><marker id="g-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="g-arrow"/></marker></defs>',
-    laneLabels,
-    edgeSvg,
-    nodeSvg,
-    "</svg></div>",
-  ].join("");
-}
-
-function renderGraphLegend() {
-  const items = [
-    ["ok", "완료·승인"],
-    ["info", "진행·리뷰 중"],
-    ["warn", "수정 요청·CI 실패·선행 대기"],
-    ["muted", "시작 전"],
-  ];
-  return `<ul class="graph-legend" aria-label="상태 색상 안내">${items
-    .map(([tone, label]) => `<li><span class="legend-dot tone-${tone}" aria-hidden="true"></span>${esc(label)}</li>`)
-    .join("")}<li><span class="legend-line" aria-hidden="true"></span>선 = 선행 이슈 → 이후 이슈</li></ul>`;
 }
 
 function renderMilestones(ctx) {
@@ -238,104 +128,61 @@ function renderMilestones(ctx) {
   return `<ul class="milestone-grid">${cards}</ul>`;
 }
 
-function renderPullTable(portalData, ctx) {
-  const open = ctx.snapshot.pulls.filter((p) => p.state === "open");
-  if (!open.length) return '<p class="muted">열린 PR이 없습니다.</p>';
-  const rows = open.map((pull) => {
-    const review = REVIEW_LABELS[pull.review] || "리뷰 전";
-    const checks = checksText(pull) || "검사 없음";
-    const closes = pull.closes.length
-      ? pull.closes.map((n) => `<a href="${buildIssueHref(n)}">#${esc(n)}</a>`).join(" ")
-      : "-";
-    return [
-      `<a href="${esc(repoPullUrl(portalData, pull.number))}" target="_blank" rel="noreferrer">#${esc(pull.number)} ${ICONS.external}</a>`,
-      esc(pull.title),
-      closes,
-      esc(review),
-      esc(checks),
-    ];
-  });
-  return renderPlainTable(["PR", "제목", "연결 이슈", "리뷰", "검사"], rows);
-}
-
-function renderConsistency(portalData, ctx) {
-  const items = ctx.snapshot.consistency || [];
-  const meta = [
-    `백엔드 기준 커밋 <code>${esc(portalData.sourceHeadShort || "")}</code>`,
-    `이슈 스냅샷 ${esc(formatSyncedAt(ctx.snapshot.fetchedAt))}(KST)`,
-    `열린 이슈 ${esc(ctx.snapshot.counts?.open ?? 0)}건 · 열린 PR ${esc(ctx.snapshot.counts?.openPulls ?? 0)}건`,
-  ];
-  const list = items.length
-    ? `<ul class="consistency-list">${items
-        .map(
-          (c) =>
-            `<li class="${esc(c.level)}">${renderBadge(c.level === "warn" ? "확인 필요" : "참고", c.level === "warn" ? "warn" : "")}<span>${esc(c.message)}</span></li>`,
-        )
-        .join("")}</ul>`
-    : '<p class="muted">해설과 GitHub가 어긋나는 지점이 없습니다.</p>';
-  return [
-    `<p class="muted">${meta.join(" · ")}</p>`,
-    list,
-    '<p class="muted">포털의 이슈·PR 정보는 GitHub가 기준이고 해설은 코드 변경 시 재검토 대상으로 표시됩니다. 여기에 나온 항목은 해설을 고치기 전까지 GitHub 정보를 우선하세요.</p>',
-  ].join("");
+function renderWaitingList(ctx, tracks) {
+  const rows = [];
+  for (const track of tracks) {
+    const { curated, extra } = trackIssueNumbers(track, ctx);
+    for (const n of [...curated, ...extra]) {
+      const issue = getIssue(ctx, n);
+      if (!issue || issue.state !== "open") continue;
+      const blockers = blockersOf(ctx, issue);
+      if (!blockers.length) continue;
+      rows.push(
+        `<li><div><a href="${buildIssueHref(issue.number)}"><code>#${esc(issue.number)}</code> ${esc(issue.title)}</a><span class="waiting-owner">${esc(track.ownerRole)}</span></div><p class="waiting-on">기다리는 이슈 ${blockers
+          .map((b) => `<a href="${buildIssueHref(b.number)}">#${esc(b.number)}</a>`)
+          .join(" ")}</p></li>`,
+      );
+    }
+  }
+  if (!rows.length) return '<p class="muted">선행 이슈를 기다리는 일이 없습니다.</p>';
+  return `<ul class="waiting-list">${rows.join("")}</ul>`;
 }
 
 export function renderIssuesOverviewView(portalData, ctx, state) {
   const tracks = (portalData.features || []).filter((t) => t.ownerRole);
-  const myPanel = ctx || state.myTrack ? renderMyWorkPanel(portalData, ctx, state) : "";
-  const body = [];
-  if (ctx) {
-    const lanes = tracks.map((t) => {
-      const { curated, extra } = trackIssueNumbers(t, ctx);
-      return { id: t.id, label: t.ownerRole, numbers: [...curated, ...extra] };
-    });
-    const rowsForTable = lanes.flatMap((lane) =>
-      lane.numbers.map((n) => {
-        const issue = getIssue(ctx, n);
-        if (!issue) return null;
-        const status = deriveIssueStatus(ctx, issue);
-        const pr = pullsOf(ctx, issue).find((p) => p.state === "open");
-        const blockers = blockersOf(ctx, issue);
-        return [
-          esc(lane.label),
-          `<a href="${buildIssueHref(issue.number)}"><strong>#${esc(issue.number)}</strong> ${esc(issue.title)}</a>`,
-          renderStatusBadge(status),
-          pr ? `<a href="${esc(repoPullUrl(portalData, pr.number))}" target="_blank" rel="noreferrer">#${esc(pr.number)} ${ICONS.external}</a>` : "-",
-          blockers.length ? esc(joinNumbers(blockers, ", ")) : "-",
-        ];
-      }),
-    ).filter(Boolean);
-    body.push(
-      '<section class="home-block"><h2>업무 지도 — 누가 무엇을 기다리는가</h2>',
-      '<p class="muted">상자를 누르면 그 이슈의 작업대로 이동합니다. 선은 GitHub 이슈의 "먼저 끝나야 하는 이슈"에서 읽은 선행 관계입니다.</p>',
-      renderGraphLegend(),
-      renderDependencyGraph(ctx, lanes),
-      "</section>",
-      '<section class="home-block"><h2>마일스톤</h2>',
-      renderMilestones(ctx),
-      "</section>",
-      '<section class="home-block"><h2>이슈 목록 (표)</h2>',
-      renderPlainTable(["담당", "이슈", "상태", "열린 PR", "선행 대기"], rowsForTable),
-      "</section>",
-      '<section class="home-block"><h2>열린 Pull Request</h2>',
-      renderPullTable(portalData, ctx),
-      "</section>",
-      '<section class="home-block"><h2>정보 동기화 점검</h2>',
-      renderConsistency(portalData, ctx),
-      "</section>",
-    );
-  }
+  const repoUrl = portalData.sourceRepo || "https://github.com/kt-techup-back1/my-cheongyak";
+  const myTrack = tracks.find((t) => t.id === state.myTrack);
+  const myPanel = myTrack
+    ? renderMyWorkPanel(portalData, ctx, state)
+    : renderMyWorkEmpty(portalData, "내 담당을 고르면 이슈별 다음 할 일이 여기에 나옵니다.");
+  const projectLink = portalData.sourceProjectUrl
+    ? `<a class="btn sm" href="${esc(portalData.sourceProjectUrl)}" target="_blank" rel="noreferrer">GitHub Projects ${ICONS.external}</a>`
+    : "";
+  const body = ctx
+    ? [
+        '<section class="home-block"><h2>선행 대기 목록</h2>',
+        '<p class="muted">앞선 이슈가 끝나야 시작할 수 있는 이슈입니다. 전체 보드와 일정은 GitHub에서 확인하세요.</p>',
+        renderWaitingList(ctx, tracks),
+        "</section>",
+        '<section class="home-block"><h2>마일스톤</h2>',
+        renderMilestones(ctx),
+        "</section>",
+      ].join("")
+    : "";
   return [
     '<div class="page-wrap">',
     '<header class="page-header">',
-    `<div class="hero-status-row">${renderBadge("GitHub 이슈·PR 스냅샷 기준", "accent")}</div>`,
-    "<h1>업무 지도와 진행 상황</h1>",
-    "<p>내 이슈가 무엇이고, 지금 어디까지 왔고, 누구를 기다리는지 한 화면에서 확인합니다. 이슈의 해야 할 일·완료 기준은 GitHub 이슈 본문에서 그대로 가져옵니다.</p>",
+    "<h1>내 업무</h1>",
+    "<p>내 이슈의 다음 할 일과 선행 대기를 확인합니다. 해야 할 일·완료 기준은 GitHub 이슈 본문에서 가져옵니다.</p>",
     "</header>",
     renderSnapshotNotice(portalData, ctx),
-    renderRolePicker(portalData, state),
     myPanel,
-    body.join(""),
+    body,
+    '<section class="home-block home-links" aria-label="GitHub 바로가기">',
+    projectLink,
+    `<a class="btn sm" href="${esc(repoUrl)}/issues" target="_blank" rel="noreferrer">GitHub 이슈 ${ICONS.external}</a>`,
+    `<a class="btn sm" href="${esc(repoUrl)}/pulls" target="_blank" rel="noreferrer">Pull Requests ${ICONS.external}</a>`,
+    "</section>",
     "</div>",
   ].join("");
 }

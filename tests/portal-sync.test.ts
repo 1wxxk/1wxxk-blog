@@ -677,12 +677,12 @@ test("runPortalSync dry-run extracts full backend facts from origin/develop clea
     result.verification.errors.join("; "),
   );
   assert.equal(result.portalData.documents.length, 23);
-  assert.equal(result.portalData.backendFacts.apis.counts.implemented, 1);
+  assert.equal(result.portalData.backendFacts.apis.counts.implemented, 3);
   assert.equal(
     result.portalData.backendFacts.apis.counts.firstIntegrationTotal,
     7,
   );
-  assert.equal(result.portalData.backendFacts.apis.counts.totalMvp, 42);
+  assert.equal(result.portalData.backendFacts.apis.counts.totalMvp, 40);
   assert.equal(result.portalData.backendFacts.database.tables.length, 8);
   assert.ok(
     result.portalData.backendFacts.java.counts.productionClassCount >= 45,

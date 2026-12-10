@@ -374,7 +374,8 @@ export const FEATURE_TRACKS = [
     id: "guest-draft",
     title: "비회원 임시 답변 CRUD 및 보안·요청 제한",
     stage: "첫 통합 · 병렬 트랙 C (12/16 중간 발표 + 429)",
-    statusBadge: "입력 파서·검증기 완료 · 서비스/쿠키 501 TODO",
+    statusBadge:
+      "생성·조회(#66) 구현 완료 · 교체·삭제(#67)·요청 제한(#68) 대기",
     group: "개인화·서비스 그룹",
     roleLabel: "임시 입력 담당",
     ownerRole: "임시 입력 담당",
@@ -417,12 +418,12 @@ export const FEATURE_TRACKS = [
       "회원가입 전 사용자가 입력한 민감한 청약 조건(거주지·예치금·세대주·해외 체류 등)을 브라우저 쿠키로 안전하게 7일(168시간) 동안 저장·복원·교체·삭제하고, 자격 분석 도메인에 유효한 최신 답변을 제공합니다. DB에는 쿠키 토큰 원문 대신 해시만 저장해 DB 유출 시에도 세션을 재사용할 수 없게 보호합니다.",
     quickStart: [
       "이미 완성되어 있는 `PersonalRequestFilter`(Origin 403·`no-store`), `GuestAnswersRequest`(16KB·중복 키 차단), `GuestAnswersValidator`(284개 법정동 코드·생략 vs `null` 보존)와 그 단위 테스트들을 먼저 읽어 내가 다시 짤 필요가 없는 앞단 방어선을 확인합니다.",
-      "IntelliJ `TODO` 창에서 `TODO 임시 입력` Scope를 선택해 `GuestDraftService`와 `GuestDraftController`의 `[임시 1]`~`[임시 5]`를 확인합니다.",
-      "`git switch -c feature/회원/66-guest-draft-create-get` 브랜치에서 `#66`부터 착수합니다.",
+      "`#66`(생성·조회)은 이미 병합되어 있으니 `GuestDraftService.create`·`get`과 `GuestDraftController`의 쿠키 설정을 읽어 해시 저장과 쿠키 속성이 어떻게 연결됐는지 먼저 확인합니다.",
+      "IntelliJ `TODO` 창에서 `TODO 임시 입력` Scope를 선택하면 아직 501인 `[임시 3]`~`[임시 5]`(교체·삭제·요청 제한)가 남아 있습니다. `#67`부터 새 브랜치로 착수합니다.",
     ],
     implementationOrder: [
       {
-        step: "1단계 · 이슈 #66 — 토큰 발급·SHA-256 해시 저장·생성(201/409) 및 쿠키 응답 ([임시 1])",
+        step: "1단계 · 이슈 #66 (구현 완료) — 토큰 발급·SHA-256 해시 저장·생성(201/409) 및 쿠키 응답 ([임시 1])",
         detail:
           "`GuestDraftService.create`에서 현재 쿠키 토큰이 이미 유효(존재 + 미만료)하면 새 행을 만들지 않고 `ApiException.guestDraftExists()`(409)를 던집니다. 쿠키가 없거나 만료됐으면 `SecureRandom` 기반 충분한 엔트로피의 토큰을 생성하고 DB `guest_draft.token_hash`에는 해시만 저장합니다(`expiresAt = createdAt + 168시간`, Flyway CHECK 일치 필수!). `GuestDraftController.created`는 `HttpOnly`, `SameSite=Lax`, `Path=/api/v1`, host-only 쿠키를 설정하고 본문에는 토큰을 절대 넣지 않습니다(로컬 HTTP와 운영 HTTPS의 `Secure` 속성은 프로필 설정으로 리뷰어와 확인).",
         links: [
@@ -441,7 +442,7 @@ export const FEATURE_TRACKS = [
         ],
       },
       {
-        step: "2단계 · 이슈 #66 — 조회(200/404) 및 자격 분석용 requireActiveAnswers ([임시 2])",
+        step: "2단계 · 이슈 #66 (구현 완료) — 조회(200/404) 및 자격 분석용 requireActiveAnswers ([임시 2])",
         detail:
           "`get`과 `requireActiveAnswers`는 주입된 `Clock` 기준으로 `now >= expiresAt`(경계 시각 포함!)이면 만료로 판정합니다. 쿠키 누락·형식 불량·미존재·만료는 이유를 구분해 노출하지 않고 모두 동일하게 `ApiException.guestDraftNotFound()`(404)를 반환합니다. 응답 직렬화 시 사용자가 **아예 생략한 키**와 **`null`로 보낸 키**가 섞이지 않고 원본 그대로 복원되는지 꼭 확인하세요.",
         links: [
@@ -536,7 +537,7 @@ export const FEATURE_TRACKS = [
           "로컬 `http://localhost:8080` 테스트에서 브라우저가 쿠키를 저장·전송하지 않음",
         cause:
           "`Secure` 쿠키 속성이 고정 `true`일 때 환경이나 HTTP 클라이언트에 따라 비-HTTPS 연결에서 쿠키가 거부될 수 있습니다.",
-        fix: "운영 HTTPS에서는 `Secure`를 강제하되 로컬/통합 테스트 HTTP 환경과의 설정 방식을 공통 기반 담당 리뷰어와 맞춰 테스트하세요.",
+        fix: "현재 구현은 `Secure`를 항상 켠 채로 쿠키를 발급합니다. HTTP 환경에서 쿠키가 저장되지 않으면 원인을 `Secure` 속성부터 의심하고, 로컬 확인 방법은 공통 기반 담당 리뷰어와 맞추세요.",
       },
     ],
     aiPrompts: [
@@ -553,8 +554,8 @@ export const FEATURE_TRACKS = [
     ],
     checklist: [
       "PersonalRequestFilter · GuestAnswersRequest · GuestAnswersValidator 기존 구현 및 테스트 숙지",
-      "#66 토큰 생성·SHA-256 해시 저장·168시간 만료·쿠키 응답 및 조회/requireActiveAnswers 구현",
-      "#66 GuestDraftServiceTest · GuestDraftPersistenceTest · GuestDraftApiTest [임시 1·2] 통과",
+      "(완료) #66 토큰 생성·SHA-256 해시 저장·168시간 만료·쿠키 응답 및 조회/requireActiveAnswers 구현",
+      "(완료) #66 GuestDraftServiceTest · GuestDraftPersistenceTest · GuestDraftApiTest [임시 1·2] 통과",
       "#67 PUT 만료 유지 전체 교체 · DELETE 멱등 204 구현 및 [임시 3·4] 통과",
       "#68 429 RATE_LIMITED + Retry-After 합의·구현 및 스캐폴딩 정리 후 check 통과",
     ],
@@ -563,7 +564,8 @@ export const FEATURE_TRACKS = [
     id: "eligibility",
     title: "민영 일반공급 자격 사전점검 엔진",
     stage: "첫 통합 핵심 · 병렬 트랙 D (12/16 중간 발표)",
-    statusBadge: "입출력 계약·테스트 템플릿 완료 · 평가 로직 501 TODO",
+    statusBadge:
+      "초안 우선 확인·소속 검증(#69) 구현 완료 · 평가 로직(#70)·결과 조립(#71) 대기",
     group: "개인화·서비스 그룹",
     roleLabel: "자격 분석 담당",
     ownerRole: "자격 분석 담당",
@@ -609,7 +611,7 @@ export const FEATURE_TRACKS = [
     purpose:
       "공고 조회(#62)나 임시 입력(#66) 팀원의 구현이 끝나기를 기다리지 않고 오늘 바로 병렬 개발할 수 있도록 입력(`EligibilitySource`, `GuestAnswers`) 계약이 이미 분리되어 있습니다. 검증된 법령·공고 근거만으로 성년·신청 가능 지역·해당지역 계속 거주·주택형별 예치금 조건을 평가하고, 미확인 조건이 하나라도 남는 첫 통합 범위에서는 허위 '신청 가능' 대신 `NEEDS_REVIEW`와 조건별 근거를 투명하게 안내합니다.",
     quickStart: [
-      "다른 팀원 작업과 의존성이 전혀 없는 **이슈 #70 (`RuleSetCatalog` · `EligibilityEvaluator` + `fixtures/s03.json`)** 과 **이슈 #69 (`EligibilityServiceTest` 대역 테스트)** 부터 바로 시작할 수 있습니다!",
+      "다른 팀원 작업과 의존성이 전혀 없는 **이슈 #70 (`RuleSetCatalog` · `EligibilityEvaluator` + `fixtures/s03.json`)** 부터 바로 시작할 수 있습니다. #69(초안 우선 확인·소속 검증)는 이미 `EligibilityService.analyze` 앞부분에 구현되어 있으니 호출 순서만 읽어 두세요.",
       "IntelliJ `TODO` 창에서 `TODO 자격 분석` Scope를 열고 `06_청약규칙.md`, `fixtures/s03.json`, `EligibilityEvaluatorTest`의 Given-When-Then 가이드를 함께 펼쳐 둡니다.",
       "문래 S03 기대 결과 세부 조건 코드를 리뷰어와 먼저 대조한 뒤 구현에 들어갑니다.",
     ],
@@ -634,7 +636,7 @@ export const FEATURE_TRACKS = [
         ],
       },
       {
-        step: "2단계 · 이슈 #69 — 초안 우선 확인 및 공고·공급 소속 확인 순서 ([자격 1])",
+        step: "2단계 · 이슈 #69 (구현 완료) — 초안 우선 확인 및 공고·공급 소속 확인 순서 ([자격 1])",
         detail:
           "`EligibilityService.analyze`는 **반드시 ① `drafts.requireActiveAnswers(cookieToken)`을 가장 먼저 호출**해 유효한 쿠키가 없으면 공고 DB를 읽지 않고 즉시 `404 GUEST_DRAFT_NOT_FOUND`를 반환해야 합니다(보안 요구사항 1절). 그 다음 ② `announcements.requireEligibilitySource(announcementId, supplyId, housingModelId)`를 호출해 타 공고 공급/주택형 불일치 시 `404 RESOURCE_NOT_FOUND`를 반환합니다.",
         links: [
@@ -733,7 +735,7 @@ export const FEATURE_TRACKS = [
     checklist: [
       "06_청약규칙.md · fixtures/s03.json 7개 시나리오 검토 및 리뷰어와 기대 결과 확인",
       "#70 RuleSetCatalog.select · EligibilityEvaluator.evaluate 구현 및 단위 테스트 통과",
-      "#69 EligibilityService 초안 우선 확인 순서 구현 및 대역 단위 테스트 통과",
+      "(완료) #69 EligibilityService 초안 우선 확인 순서 구현 및 대역 단위 테스트 통과",
       "#71 공고 상태 분기·EligibilityResult 조립 및 #62·#67 병합 후 EligibilityApiTest 통과",
       "스캐폴딩 501·x-scaffolding-contract·TODO·@Disabled 정리 및 check 통과",
     ],
@@ -777,7 +779,7 @@ export const FEATURE_TRACKS = [
       "네 기능 트랙이 서로 충돌하거나 환경 설정에서 막히지 않도록 Java 21, Spring Boot 4.1.3, PostgreSQL 17.12(포트 15432), Flyway V1·V2, 기본 거부 보안 체인, 한국어 DB 설정 진단기, ArchUnit 5대 계층 규칙, 10개 PR 필수 검사가 이미 구축되어 있습니다.",
     quickStart: [
       "`docker compose up -d --wait db` → `.\\gradlew.bat bootRun` 두 줄만으로 로컬 서버·Flyway V1/V2·`SampleDataLoader`(문래 1024 + 가상 공고 9001~9059 총 60건)가 자동 기동됩니다.",
-      "`http://localhost:8080/dev/verify`에서 상세 200/400/404와 비회원 생성 501을 브라우저에서 즉시 눈으로 확인할 수 있습니다.",
+      "`http://localhost:8080/dev/verify`에서 공고 상세 200/400/404 응답을 브라우저에서 즉시 눈으로 확인할 수 있습니다.",
       "PR을 올리기 전 항상 `.\\gradlew.bat clean check assemble` 한 줄로 단위·통합·Checkstyle·JaCoCo 70%를 로컬에서 먼저 확인합니다.",
     ],
     implementationOrder: [
@@ -797,7 +799,7 @@ export const FEATURE_TRACKS = [
       {
         step: "2단계 · 새 API/기능 완성 시 공통 노출 경계 갱신 방법 이해",
         detail:
-          "`ApiSecurity`는 등록되지 않은 경로를 모두 거부(404/403)하며, `ScaffoldingProfiles`와 `DevelopmentDocsController`는 `openapi-first-integration.yaml`의 `x-scaffolding-contract.notImplemented.operationIds`를 읽어 미완성 API에 501을 표시하고 `demo` 프로필에서 숨깁니다. 담당 API를 완성한 PR에서는 해당 `operationId`를 목록에서 제거해 정식 API로 승격합니다.",
+          "`ApiSecurity`는 등록되지 않은 경로를 모두 거부(404/403)하며, `ScaffoldingProfiles`와 `DevelopmentDocsController`는 `openapi-first-integration.yaml`의 `x-scaffolding-contract`를 읽습니다. 개발 환경에서는 `notImplemented.operationIds`에 있는 API에 501을 표시하고, `demo`(발표 시연)에서는 `demo.operationIds`에 승인한 API만 보여 줍니다. 구현 완료와 시연 승인은 따로 관리하므로, 담당 API를 완성한 PR에서는 `notImplemented` 목록에서 `operationId`를 빼고, 시연에 보여 줄 때만 `demo.operationIds`에 더합니다.",
         links: [
           {
             docId: "learning-guide",
@@ -838,7 +840,7 @@ export const FEATURE_TRACKS = [
         howItWorks:
           "`local` 프로필에서 원격 DB 주소가 감지되면 Flyway가 돌기 전에 즉시 기동을 중단합니다.",
         appliedInProject:
-          "`DatabaseSettingsCheckTest`와 `ServerBindingConfigTest`가 20여 가지 오설정 시나리오를 자동으로 지키고 있습니다.",
+          "`DatabaseSettingsCheckTest`와 `ServerBindingConfigTest`가 20여 가지 오설정 시나리오를 자동으로 지키고 있습니다. DB가 막혔을 때 요청이 오래 매달리지 않도록 연결 대기 5초·쿼리 10초·소켓 읽기 30초 상한을 두었고, 서버 오류 로그에는 SQL 문장과 DB 오류 메시지가 남지 않도록 껐습니다(#76, #104).",
       },
     ],
     prerequisites: [
@@ -892,7 +894,7 @@ export const FEATURE_TRACKS = [
     title:
       "후속 MVP 확장 (회원 JWT · 카카오 OAuth · 자금 · PostGIS 생활환경 · 알림)",
     stage: "12/16 중간 발표 이후 ~ 01/07 최종 발표 (현재 미구현 · 설계 초안)",
-    statusBadge: "후속 설계 범위 (35개 API 미구현 · NO-GO 대기)",
+    statusBadge: "후속 설계 범위 (33개 API 미구현 · NO-GO 대기)",
     group: "전체 팀 (첫 통합 완주 및 외부 API 조사 #33 완료 후 착수)",
     roleLabel: "전체 5인 팀 후속 확장",
     reviewerRole: "멘토·코드오너 교차 리뷰",
@@ -924,9 +926,9 @@ export const FEATURE_TRACKS = [
       "docs/CI_CD.md",
     ],
     purpose:
-      "주의: 이 영역의 35개 API는 현재 백엔드 코드에 구현되어 있지 않은 후속 목표 범위입니다(`TEAM_PREPARATION.md` 기준 전체 MVP 일괄 개발 NO-GO). 첫 통합 7개 API가 12/16 중간 발표에서 안정적으로 검증되고 #33 외부 API 조사가 완료된 뒤, 12/17~12/24 구간에 부트캠프 필수 과업인 JWT 회원 인증·인가부터 우선순위에 따라 단계적으로 확장합니다.",
+      "주의: 이 영역의 33개 API는 현재 백엔드 코드에 구현되어 있지 않은 후속 목표 범위입니다(`TEAM_PREPARATION.md` 기준 전체 MVP 일괄 개발 NO-GO). 첫 통합 7개 API가 12/16 중간 발표에서 안정적으로 검증되고 #33 외부 API 조사가 완료된 뒤, 12/17~12/24 구간에 부트캠프 필수 과업인 JWT 회원 인증·인가부터 우선순위에 따라 단계적으로 확장합니다.",
     quickStart: [
-      "12/16 중간 발표 전까지는 후속 35개 API 코드를 미리 작성하지 않고 첫 통합 7개 API 완성에 집중합니다 (#33 외부 데이터 사전 조사는 문서·PoC로만 별도 진행).",
+      "12/16 중간 발표 전까지는 후속 33개 API 코드를 미리 작성하지 않고 첫 통합 7개 API 완성에 집중합니다 (#33 외부 데이터 사전 조사는 문서·PoC로만 별도 진행).",
       "12/17 이후 최우선 착수 대상은 부트캠프 필수 과업인 **실제 JWT 인증·인가 + 비회원 임시 답변 회원 이관(`importGuestDraft`) + 본인 관심 공고**입니다.",
       "성능(k6)과 컨테이너 배포(Docker·GitHub Actions) 등 KT 선택 과업 6개는 `docs/CI_CD.md`의 측정·완료 기준을 따릅니다.",
     ],
@@ -934,13 +936,13 @@ export const FEATURE_TRACKS = [
       {
         step: "1순위 (12/17~12/24) · JWT 회원 인증·카카오 OAuth·비회원 초안 이관·관심 공고",
         detail:
-          "Access Token + `HttpOnly` Refresh 쿠키(`mycheongyak_refresh`) 회전, 비밀번호 해시, 본인 리소스 인가, `Idempotency-Key` 기반 비회원 답변→회원 프로필 멱등 이관을 먼저 완성합니다.",
+          "Access Token + `HttpOnly` Refresh 쿠키(`mycheongyak_refresh`) 회전, 비밀번호 해시(이메일 소유 확인 인증은 이번 범위에서 빼고 심화로 검토), 본인 리소스 인가, `Idempotency-Key` 기반 비회원 답변→회원 프로필 멱등 이관을 먼저 완성합니다.",
         links: [
           {
             docId: "openapi-full",
             anchor: null,
             badge: "전체 OpenAPI",
-            label: "42개 API 초안",
+            label: "40개 API 초안",
           },
           {
             docId: "security",
@@ -979,16 +981,16 @@ export const FEATURE_TRACKS = [
     ],
     concepts: [
       {
-        title: "왜 42개 API를 한 번에 만들지 않고 첫 통합 7개부터 끊어서 갈까?",
-        why: "외부 공공·지도 API의 필드 누락이나 호출 한도, 팀원 간 계층 결합 문제를 42개 API 스캐폴딩 뒤에 발견하면 전체 테이블과 계약을 다 뜯어고쳐야 합니다.",
+        title: "왜 40개 API를 한 번에 만들지 않고 첫 통합 7개부터 끊어서 갈까?",
+        why: "외부 공공·지도 API의 필드 누락이나 호출 한도, 팀원 간 계층 결합 문제를 40개 API 스캐폴딩 뒤에 발견하면 전체 테이블과 계약을 다 뜯어고쳐야 합니다.",
         problem:
-          "설계서에만 있는 42개 API를 코드 껍데기로 미리 깔아 두면 테스트 유지비와 충돌만 늘어나고 실제 동작하는 핵심 가치가 늦어집니다.",
+          "설계서에만 있는 40개 API를 코드 껍데기로 미리 깔아 두면 테스트 유지비와 충돌만 늘어나고 실제 동작하는 핵심 가치가 늦어집니다.",
         solution:
           "공고 수집 → 목록/상세 → 비회원 입력 → 자격 사전점검으로 이어지는 7개 핵심 수직 슬라이스(Vertical Slice)를 먼저 끝까지 관통해 DB·보안·테스트 기반을 증명한 뒤 수평 확장합니다.",
         howItWorks:
           "`openapi-first-integration.yaml`(중간 발표 계약)과 `openapi.yaml`(전체 MVP 초안)을 분리해 Redocly CI로 두 문서의 문법과 호환성을 동시에 관리합니다.",
         appliedInProject:
-          "포털의 모든 화면에서도 '구현 완료(1)' · '스켈레톤 501(6)' · '후속 설계 초안(35)'을 명확히 구분해 착시를 방지합니다.",
+          "포털의 모든 화면에서도 '구현 완료' · '스켈레톤 501' · '후속 설계 초안'을 현재 동기화된 개수로 명확히 구분해 착시를 방지합니다.",
       },
     ],
     prerequisites: [

@@ -12,7 +12,6 @@ import {
   getIssue,
   indexSnapshot,
   issueTasks,
-  layoutDependencyGraph,
   milestoneLabel,
   nextAction,
   pullsOf,
@@ -30,7 +29,6 @@ import {
   renderIssueDetailView,
   renderIssuesOverviewView,
   renderMyWorkPanel,
-  renderRolePicker,
   renderSnapshotNotice,
   renderStatusBadge,
 } from "../public/my-cheongyak/modules/views-issues.js";
@@ -210,25 +208,6 @@ test("마일스톤 D-day와 의존성 그래프 레이아웃은 순환·다수 �
   assert.equal(milestoneLabel(c, issue({ milestone: 9 })).dueOn, null);
   const noDue = makeCtx([issue()], [], [{ number: 1, title: "M" }]);
   assert.equal(milestoneLabel(noDue, getIssue(noDue, 900)).dday, null);
-
-  const cycle = makeCtx([
-    issue({ number: 1, blockedBy: [2] }),
-    issue({ number: 2, blockedBy: [1] }),
-    issue({ number: 3, blockedBy: [1, 2, 4, 5, 6] }),
-    issue({ number: 4 }),
-    issue({ number: 5 }),
-    issue({ number: 6 }),
-  ]);
-  const graph = layoutDependencyGraph(cycle, [
-    { id: "a", label: "A", numbers: [1, 2, 3, 4, 5, 6, 99] },
-  ]);
-  assert.equal(graph.nodes.length, 6);
-  assert.ok(graph.cols >= 1 && graph.cols <= 5);
-  assert.equal(
-    graph.nodes.find((n: any) => n.issue.number === 3).manyBlockers,
-    5,
-  );
-  assert.ok(graph.edges.every((e: any) => e.to !== 3));
 });
 
 test("트랙·이슈 연결 선택자가 해설 데이터와 일관되다", () => {
@@ -312,60 +291,33 @@ test("작업대는 스냅샷 없음·알 수 없는 이슈·트랙 밖 이슈도
   }
 });
 
-test("업무 지도·내 업무 패널·역할 선택·스냅샷 안내가 상태에 따라 달라진다", () => {
+test("내 업무 화면·내 업무 패널·스냅샷 안내가 상태에 따라 달라진다", () => {
   const overview = renderIssuesOverviewView(
     portal,
     ctx,
     baseState(roleTracks[0].id),
   );
-  for (const marker of [
-    "업무 지도",
-    "dep-graph",
-    "마일스톤",
-    "열린 Pull Request",
-    "정보 동기화 점검",
-    "my-work-panel",
-    'aria-pressed="true"',
-  ]) {
+  for (const marker of ["선행 대기 목록", "마일스톤", "my-work-panel"]) {
     assert.ok(overview.includes(marker), marker);
   }
+  assert.ok(
+    overview.includes(
+      'href="https://github.com/orgs/kt-techup-back1/projects/1"',
+    ),
+    "GitHub Projects 링크",
+  );
   const offline = renderIssuesOverviewView(portal, null, baseState());
   assert.ok(offline.includes("불러오지 못했습니다"));
-  assert.ok(!offline.includes("dep-graph"));
+  assert.ok(!offline.includes("선행 대기 목록"));
   assert.equal(renderMyWorkPanel(portal, ctx, baseState()), "");
   assert.ok(
     renderMyWorkPanel(portal, null, baseState(roleTracks[0].id)).includes(
       "my-issue-row",
     ),
   );
-  const picker = renderRolePicker(portal, baseState());
-  assert.equal(
-    (picker.match(/data-set-my-track=/g) || []).length,
-    roleTracks.length,
-  );
-  assert.ok(!picker.includes('data-set-my-track=""'));
-  assert.ok(
-    renderRolePicker(portal, baseState(roleTracks[0].id)).includes(
-      'data-set-my-track=""',
-    ),
-  );
   assert.ok(renderSnapshotNotice(portal, ctx).includes("스냅샷"));
   assert.ok(
     renderSnapshotNotice(portal, { snapshot: {} }).includes("시각 미상"),
-  );
-  const noPr = { ...rawSnapshot, pulls: [] };
-  assert.ok(
-    renderIssuesOverviewView(portal, indexSnapshot(noPr), baseState()).includes(
-      "열린 PR이 없습니다",
-    ),
-  );
-  const clean = { ...rawSnapshot, consistency: [] };
-  assert.ok(
-    renderIssuesOverviewView(
-      portal,
-      indexSnapshot(clean),
-      baseState(),
-    ).includes("어긋나는 지점이 없습니다"),
   );
 });
 
@@ -424,10 +376,10 @@ test("설계 근거 목록·상세는 근거 종류를 구분하고 잘못된 �
 test("홈·업무 가이드·검색은 이슈 스냅샷이 있을 때와 없을 때 모두 동작한다", () => {
   const mine = roleTracks[1].id;
   const home = renderHomeView(portal, baseState(mine), ctx);
-  assert.ok(home.includes("home-my-work"));
+  assert.ok(home.includes("home-work"));
   assert.ok(home.includes("is-mine"));
   const homeOffline = renderHomeView(portal, baseState(), null);
-  assert.ok(!homeOffline.includes("my-work-panel"));
+  assert.ok(!homeOffline.includes("my-issue-row"));
   assert.ok(
     renderFeaturesListView(portal, baseState(mine), ctx).includes("issue-chip"),
   );
@@ -528,7 +480,7 @@ test("선택 항목이 비거나 극단적인 이슈·PR·근거 데이터에서
       c,
       baseState(roleTracks[2].id),
     );
-    assert.ok(overview.includes("업무 지도"));
+    assert.equal(overview.includes("선행 대기 목록"), c !== null);
     assert.ok(
       renderHomeView(portal, baseState(roleTracks[2].id), c).length > 500,
     );
@@ -541,9 +493,6 @@ test("선택 항목이 비거나 극단적인 이슈·PR·근거 데이터에서
     renderIssueDetailView(portal, busy, baseState(), openIssue.number).includes(
       "PR #703",
     ),
-  );
-  assert.ok(
-    renderIssuesOverviewView(portal, busy, baseState()).includes("수정 요청"),
   );
 
   const minimal = {

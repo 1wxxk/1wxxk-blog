@@ -50,9 +50,8 @@ test("내 담당 선택은 새로고침 후에도 유지되고 스크롤 위치�
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/my-cheongyak/#/issues");
   const track = tracks[1];
-  const chip = page.locator(`[data-set-my-track="${track.id}"]`).first();
-  await chip.click();
-  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await page.locator(`.side-role[data-set-my-track="${track.id}"]`).click();
+  await expect(page.locator(".side-my-role")).toContainText(track.ownerRole);
   await expect(page.locator(".my-work-panel h2")).toContainText(
     track.ownerRole,
   );
@@ -61,39 +60,36 @@ test("내 담당 선택은 새로고침 후에도 유지되고 스크롤 위치�
   );
 
   await page.reload();
-  await expect(
-    page.locator(`[data-set-my-track="${track.id}"]`).first(),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".side-my-role")).toContainText(track.ownerRole);
 
   await page.goto("/my-cheongyak/#/");
-  await expect(page.locator(".home-my-work .my-work-panel")).toBeVisible();
+  await expect(page.locator(".home-work .my-work-panel")).toBeVisible();
 
   // 선택 변경이 페이지 맨 위로 튀지 않아야 한다.
   await page.goto("/my-cheongyak/#/issues");
   await page.mouse.wheel(0, 180);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(150);
   const before = await page.evaluate(() => scrollY);
-  const other = page.locator(`[data-set-my-track="${tracks[2].id}"]`).first();
-  await other.click();
-  await expect(other).toHaveAttribute("aria-pressed", "true");
+  await page.locator(".side-change").click();
+  await page.locator(`.side-role[data-set-my-track="${tracks[2].id}"]`).click();
+  await expect(page.locator(".side-my-role")).toContainText(
+    tracks[2].ownerRole,
+  );
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before - 40);
-  await expect(other).toBeFocused();
 });
 
-test("업무 지도 그래프·뒤로 가기·해시 직접 접근이 동작한다", async ({
-  page,
-}) => {
+test("선행 대기 목록·뒤로 가기·해시 직접 접근이 동작한다", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/my-cheongyak/#/issues");
-  const node = page.locator("a.g-node").first();
-  await expect(node).toBeVisible();
-  const href = await node.getAttribute("href");
-  await node.click();
+  const link = page.locator(".waiting-list li > div > a").first();
+  await expect(link).toBeVisible();
+  const href = await link.getAttribute("href");
+  await link.click();
   await expect(page).toHaveURL(new RegExp(`${href}$`));
   await expect(page.locator("main h1")).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/#\/issues$/);
-  await expect(page.locator("main h1")).toContainText("업무 지도");
+  await expect(page.locator("main h1")).toContainText("내 업무");
   await page.goForward();
   await expect(page).toHaveURL(new RegExp(`${href}$`));
 
@@ -160,6 +156,10 @@ test("이슈 화면은 라이트·다크·모바일에서 접근성 위반과 �
     for (const route of routes) {
       await page.goto(`/my-cheongyak/${route}`);
       await expect(page.locator("main h1").first()).toBeVisible();
+      // 라우트 전환 모션이 끝난 뒤 측정한다.
+      await expect(page.locator("html")).not.toHaveAttribute(
+        "data-route-enter",
+      );
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - innerWidth,
       );

@@ -7,9 +7,10 @@ test("CI/CD guide exposes both source and visual reading modes", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/my-cheongyak/#/");
+  await page.goto("/my-cheongyak/#/docs");
   await page
-    .getByRole("link", { name: "CI/CD 운영 기준", exact: true })
+    .getByRole("link", { name: /CI\/CD 운영 기준/ })
+    .first()
     .click();
   await expect(page.locator(".readable-document")).toBeVisible();
   await expect(page.locator(".ci-summary > div")).toHaveCount(3);

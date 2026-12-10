@@ -12,7 +12,7 @@ const CODE_TABS = [
   { id: "trace", label: "대표 API 실행 흐름 추적" },
   { id: "explorer", label: "패키지 · 클래스 · 의존성 탐색기" },
   { id: "common", label: "공통 설정 · 보안 · 예외 · 테스트" },
-  { id: "scope", label: "구현 현황 vs 전체 MVP 42 API" },
+  { id: "scope", label: "구현 현황 vs 전체 MVP API" },
 ];
 
 const ARCH_RULE_DESCRIPTIONS = {
@@ -270,6 +270,7 @@ function renderScopeTab(portalData, query) {
   ]);
 
   const ops = portalData.backendFacts?.apis?.operations || [];
+  const apiCounts = portalData.backendFacts?.apis?.counts || {};
   const stageFilter = query.stage || "all";
   const visibleOps = ops.filter((o) => stageFilter === "all" || o.status === stageFilter);
 
@@ -290,20 +291,20 @@ function renderScopeTab(portalData, query) {
 
   return [
     '<section class="detail-block">',
-    '<div class="callout info"><div class="callout-title">구현 상태 정직성 원칙</div><p>설계 문서(전체 OpenAPI 42개)에 존재한다고 해서 현재 서버에서 동작하는 기능이 아닙니다. 아래 표는 실제 백엔드 코드와 <code>x-scaffolding-contract</code>에서 기계적으로 대조한 현재 사실입니다.</p></div>',
+    `<div class="callout info"><div class="callout-title">구현 상태 정직성 원칙</div><p>설계 문서(전체 OpenAPI ${apiCounts.totalMvp ?? ops.length}개)에 존재한다고 해서 현재 서버에서 동작하는 기능이 아닙니다. 아래 표는 실제 백엔드 코드와 <code>x-scaffolding-contract</code>에서 기계적으로 대조한 현재 사실입니다.</p></div>`,
     "<h2>도메인별 현재 스켈레톤 vs 중간 발표(12/16) vs 최종 MVP(01/07)</h2>",
     renderPlainTable(
-      ["도메인", `현재 스켈레톤 완료 (${portalData.sourceHeadShort || "latest"})`, "12/16 중간 발표 목표 (첫 통합 7 API)", "01/07 최종 발표 목표 (전체 42 API + 선택 6개)"],
+      ["도메인", `현재 스켈레톤 완료 (${portalData.sourceHeadShort || "latest"})`, "12/16 중간 발표 목표 (첫 통합 7 API)", `01/07 최종 발표 목표 (전체 ${apiCounts.totalMvp ?? ops.length} API + 선택 6개)`],
       scopeRows,
     ),
     "</section>",
     '<section class="detail-block">',
-    `<h2>전체 42개 OpenAPI 엔드포인트 구현 상태 전수 대조</h2>`,
+    `<h2>전체 ${apiCounts.totalMvp ?? ops.length}개 OpenAPI 엔드포인트 구현 상태 전수 대조</h2>`,
     '<div class="chip-row" role="group" aria-label="API 구현 단계 필터">',
     `<a class="chip"${stageFilter === "all" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "all" })}">전체 (${ops.length})</a>`,
-    `<a class="chip"${stageFilter === "implemented" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "implemented" })}">구현 완료 (1)</a>`,
-    `<a class="chip"${stageFilter === "skeleton-guarded" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "skeleton-guarded" })}">첫 통합 501 스켈레톤 (6)</a>`,
-    `<a class="chip"${stageFilter === "planned-mvp" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "planned-mvp" })}">후속 MVP 미구현 초안 (35)</a>`,
+    `<a class="chip"${stageFilter === "implemented" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "implemented" })}">구현 완료 (${apiCounts.implemented ?? 0})</a>`,
+    `<a class="chip"${stageFilter === "skeleton-guarded" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "skeleton-guarded" })}">첫 통합 501 스켈레톤 (${apiCounts.skeletonGuarded ?? 0})</a>`,
+    `<a class="chip"${stageFilter === "planned-mvp" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "planned-mvp" })}">후속 MVP 미구현 초안 (${apiCounts.plannedMvp ?? 0})</a>`,
     "</div>",
     renderPlainTable(["엔드포인트", "operationId", "역할", "현재 코드 상태"], apiRows),
     "</section>",
@@ -328,7 +329,7 @@ export function renderCodeStudioView(portalData, query = {}) {
     '<header class="page-header">',
     renderBadge(`실제 백엔드 소스 연결 · develop@${portalData.sourceHeadShort || "latest"}`, "accent"),
     "<h1>실제 스켈레톤 코드 · 요청 흐름 학습 스튜디오</h1>",
-    `<p>구현된 대표 API의 7단계 실행 경로를 코드와 함께 재생하고, ${portalData.backendFacts?.java?.counts?.productionClassCount || 55}개 프로덕션 클래스·의존성·ArchUnit 규칙과 42개 API의 실제 구현 상태를 탐색합니다.</p>`,
+    `<p>구현된 대표 API의 7단계 실행 경로를 코드와 함께 재생하고, ${portalData.backendFacts?.java?.counts?.productionClassCount || 55}개 프로덕션 클래스·의존성·ArchUnit 규칙과 ${portalData.backendFacts?.apis?.counts?.totalMvp ?? "전체"}개 API의 실제 구현 상태를 탐색합니다.</p>`,
     "</header>",
     `<div class="mode-tabs"><div class="tablist" role="tablist" aria-label="코드 학습 보기 전환">${tabHtml}</div></div>`,
     `<div role="tabpanel" aria-labelledby="ctab-${activeTab}">${bodyHtml}</div>`,
