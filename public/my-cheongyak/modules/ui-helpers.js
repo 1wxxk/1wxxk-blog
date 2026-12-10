@@ -7,8 +7,34 @@ export function esc(value) {
     .replaceAll("'", "&#39;");
 }
 
+const CODE_MARK = "\u0000";
+
+/**
+ * 짧은 인라인 마크다운(`코드`, **굵게**, [글](https://…))만 안전하게 HTML로 바꾼다.
+ * 먼저 전부 이스케이프하므로 입력의 HTML은 실행되지 않는다.
+ * 코드 안의 `**`가 굵게로 오인되지 않도록 코드 조각은 잠시 치환해 둔다.
+ */
 export function formatInlineCode(value) {
-  return esc(value).replace(/`([^`]+)`/g, "<code>$1</code>");
+  const codes = [];
+  const text = esc(value)
+    .replace(/`([^`]+)`/g, (_m, code) => {
+      codes.push(`<code>${code}</code>`);
+      return `${CODE_MARK}${codes.length - 1}${CODE_MARK}`;
+    })
+    .replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, "<strong>$1</strong>")
+    .replace(
+      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noreferrer">$1</a>',
+    );
+  return text.replace(
+    new RegExp(`${CODE_MARK}(\\d+)${CODE_MARK}`, "g"),
+    (_m, index) => codes[Number(index)],
+  );
+}
+
+/** 글자 수로 자르는 미리보기용: 마크다운 기호(백틱·**)를 걷어낸 평문. */
+export function stripInlineMarks(value) {
+  return String(value ?? "").replace(/`([^`]*)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1");
 }
 
 export const ICONS = {

@@ -1060,3 +1060,31 @@ test("document catalog shows counts, my-track scope and a reset affordance", () 
   const count = Number(scoped.match(/총 \d+건 중 (\d+)건/)?.[1]);
   assert.ok(count > 0 && count < total, "my-track scope narrows the list");
 });
+
+test("formatInlineCode는 코드·굵게·https 링크만 변환하고 HTML은 이스케이프한다", async () => {
+  const { formatInlineCode, stripInlineMarks } =
+    await import("../public/my-cheongyak/modules/ui-helpers.js");
+  assert.equal(
+    formatInlineCode("**착수 전 결정**(`A` 확인)"),
+    "<strong>착수 전 결정</strong>(<code>A</code> 확인)",
+  );
+  assert.equal(
+    formatInlineCode("`db/migration/**` 와 `x`"),
+    "<code>db/migration/**</code> 와 <code>x</code>",
+  );
+  assert.equal(
+    formatInlineCode("**굵게 `코드`**"),
+    "<strong>굵게 <code>코드</code></strong>",
+  );
+  assert.equal(formatInlineCode("a ** b"), "a ** b");
+  assert.match(
+    formatInlineCode("[문서](https://example.com/a?b=1&c=2)"),
+    /<a href="https:\/\/example.com\/a\?b=1&amp;c=2" target="_blank" rel="noreferrer">문서<\/a>/,
+  );
+  assert.equal(
+    formatInlineCode("[x](javascript:alert(1))"),
+    "[x](javascript:alert(1))",
+  );
+  assert.ok(!formatInlineCode("<img onerror=1>").includes("<img"));
+  assert.equal(stripInlineMarks("**a** `b`"), "a b");
+});

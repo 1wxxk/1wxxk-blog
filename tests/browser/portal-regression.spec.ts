@@ -49,7 +49,7 @@ test("portal theme matches blog across navigation and tabs", async ({
   await expect(page.locator("html")).toHaveClass(/dark/);
   // 포털은 블로그와 독립된 모던 토큰을 쓴다: 다크 배경과 강조색이 포털 값으로 적용되어야 한다.
   expect(dark).not.toEqual(await tokens());
-  expect((await tokens())[0]).toBe("#0b0b0e");
+  expect((await tokens())[0]).toBe("#1f2422");
   const btn = page.locator("#theme-toggle-btn");
   await expect(btn.locator(".sun")).toBeVisible();
   await expect(btn.locator(".moon")).toBeHidden();
@@ -71,7 +71,7 @@ test("portal theme matches blog across navigation and tabs", async ({
     "data-theme-transition",
     /./,
   );
-  expect((await tokens())[0]).toBe("#f5f6f9");
+  expect((await tokens())[0]).toBe("#f8f9f9");
   expect(light).not.toEqual(await tokens());
   await expect(btn.locator(".moon")).toBeVisible();
   await expect(btn.locator(".sun")).toBeHidden();
@@ -591,12 +591,13 @@ test("portal toggles share blog theme tokens and preserve behavior", async ({
         const probe = document.createElement("span");
         probe.style.color = "var(--accent)";
         probe.style.backgroundColor = "var(--accent-soft)";
+        probe.style.borderTop = "1px solid var(--accent-line)";
         el.append(probe);
         const ps = getComputedStyle(probe);
         const ok =
           cs.color === ps.color &&
           cs.backgroundColor === ps.backgroundColor &&
-          cs.borderTopColor === ps.color;
+          cs.borderTopColor === ps.borderTopColor;
         probe.remove();
         return ok;
       }),
