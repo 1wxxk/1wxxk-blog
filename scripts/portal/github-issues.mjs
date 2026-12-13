@@ -506,6 +506,13 @@ export function fetchGithubRaw(repo, runGh = defaultRunGh) {
     `repos/${repo}/issues?state=all&per_page=100`,
   ]);
   const rawIssues = pages.flat();
+  if (!rawIssues.some((raw) => !raw.pull_request)) {
+    // 토큰에 이슈 읽기 권한이 없으면 PR만 섞인 빈 목록이 돌아온다. 빈 스냅샷으로
+    // 기존 파일을 덮어쓰지 않도록 실패로 처리해 호출자가 기존 스냅샷을 유지하게 한다.
+    throw new Error(
+      `${repo} 이슈 목록이 비어 있습니다. 토큰의 issues: read 권한을 확인하세요.`,
+    );
+  }
   const rawMilestones = json([
     "api",
     "--paginate",

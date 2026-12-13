@@ -33,6 +33,10 @@ jobs:
   check-upstream:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      # GitHub 이슈 스냅샷 조회용. 없으면 이슈 목록이 비어서 돌아온다.
+      issues: read
     outputs:
       should_sync: ${{ steps.compare.outputs.should_sync }}
       remote_sha: ${{ steps.compare.outputs.remote_sha }}
@@ -95,6 +99,8 @@ jobs:
       # sync branch (GITHUB_TOKEN-created PRs do not trigger pull_request CI).
       actions: write
       contents: write
+      # GitHub 이슈 스냅샷 조회용. 없으면 이슈 목록이 비어서 돌아온다.
+      issues: read
       pull-requests: write
     env:
       NEXT_PUBLIC_SITE_URL: https://1wxxk.com
@@ -145,7 +151,7 @@ jobs:
             exit 0
           fi
           short_sha="${REMOTE_SHA:0:7}"
-          branch="chore/portal-sync-${short_sha}-${ISSUES_DIGEST:0:7}"
+          branch="chore/portal-sync"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"

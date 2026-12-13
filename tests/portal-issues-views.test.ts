@@ -54,8 +54,11 @@ function loadPortal(): any {
   return sandbox.window.__PORTAL_DATA__;
 }
 const portal = loadPortal();
+// 동기화 워크플로는 테스트 직전에 GitHub 이슈 스냅샷을 새로 받아 덮어씁니다.
+// 실데이터에 따라 결과가 흔들리지 않도록 고정 픽스처로 검증하고,
+// 실데이터의 안전성은 `npm run portal:verify`가 따로 검사합니다.
 const rawSnapshot = JSON.parse(
-  fs.readFileSync("public/my-cheongyak/data/issues.json", "utf8"),
+  fs.readFileSync("tests/fixtures/portal-issues-snapshot.json", "utf8"),
 );
 const ctx: any = indexSnapshot(rawSnapshot);
 const memoryStorage = () => {
