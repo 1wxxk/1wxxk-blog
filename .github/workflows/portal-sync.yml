@@ -145,7 +145,7 @@ jobs:
             exit 0
           fi
           short_sha="${REMOTE_SHA:0:7}"
-          branch="chore/portal-sync-${short_sha}-${ISSUES_DIGEST:0:7}"
+          branch="chore/portal-sync"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
