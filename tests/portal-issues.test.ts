@@ -343,6 +343,18 @@ test("fetchGithubRaw composes gh calls and walks sub-issues of parents only", ()
   );
 });
 
+test("fetchGithubRaw rejects an issue list with no issues so the old snapshot is kept", () => {
+  assert.throws(
+    () =>
+      fetchGithubRaw("org/repo", (args: string[]) =>
+        args.join(" ").includes("/issues?")
+          ? JSON.stringify([[{ number: 9, pull_request: {} }]])
+          : JSON.stringify([[]]),
+      ),
+    /issues: read/,
+  );
+});
+
 test("parseIssueRefs expands ranges, de-duplicates and ignores oversized spans", () => {
   assert.deepEqual(parseIssueRefs("#61~#63, #62, #70"), [61, 62, 63, 70]);
   assert.deepEqual(parseIssueRefs("없음"), []);
