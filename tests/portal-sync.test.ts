@@ -492,6 +492,50 @@ test("buildMarkdownDocument drops script-capable link schemes from backend Markd
   }
 });
 
+test("public portal normalizes the exact signup and login sample email without weakening privacy checks", () => {
+  const sample = '{"email":"me@example.test"}';
+  const cleaned = sanitizePortalText(sample, "public");
+  assert.equal(cleaned, '{"email":"me@example.com"}');
+  assert.equal(sanitizePortalText(sample, "internal"), sample);
+  assert.equal(
+    verifyPortalSafety({ textPayloads: [cleaned] }, "public").ok,
+    true,
+  );
+
+  const markdown = ["# 개발 환경 설정", "~~~sh", sample, sample, "~~~"].join(
+    "\n",
+  );
+  const meta = {
+    id: "local-setup",
+    title: "개발 환경 설정",
+    path: "docs/LOCAL_SETUP.md",
+    importance: "필수",
+    category: "개발 준비",
+  };
+  for (const mode of ["public", "internal"]) {
+    const doc = buildMarkdownDocument({ meta, markdown, mode });
+    const expected = mode === "public" ? "me@example.com" : "me@example.test";
+    for (const html of [doc.easyHtml, doc.originalHtml]) {
+      assert.equal(html.split(expected).length - 1, 2);
+      assert.equal(verifyPortalSafety({ textPayloads: [html] }, mode).ok, true);
+    }
+  }
+
+  for (const other of [
+    "other@example.test",
+    "someone.me@example.test",
+    "me@example.test.co.kr",
+    "sample@private-mail.test",
+  ]) {
+    assert.equal(sanitizePortalText(other, "public"), other);
+    assert.ok(
+      verifyPortalSafety({ textPayloads: [other] }, "public").violations.some(
+        (violation) => violation.ruleId === "personal-email",
+      ),
+    );
+  }
+});
+
 test("verifyPortalSafety rejects personal contact details in public payloads", () => {
   for (const [payload, ruleId] of [
     ["문의: 010-1234-5678", "personal-phone"],

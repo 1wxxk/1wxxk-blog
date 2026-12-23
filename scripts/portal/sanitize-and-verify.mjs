@@ -28,6 +28,12 @@ export function sanitizePortalText(input, mode = "public") {
     result = result.replace(pattern, replacement);
   }
   if (mode === "public") {
+    // Keep the documented signup/login sample runnable in public copies.
+    // The privacy verifier stays unchanged; only this exact dummy address is normalized.
+    result = result.replace(
+      /(?<![\w.%+-])me@example\.test(?![\w.-])/g,
+      "me@example.com",
+    );
     for (const [pattern, replacement] of PUBLIC_NAME_REPLACEMENTS) {
       result = result.replace(pattern, replacement);
     }
