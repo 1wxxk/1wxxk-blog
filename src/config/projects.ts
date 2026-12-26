@@ -7,7 +7,7 @@ export const projects = [
     korean: "개인 맞춤형 청약 및 주거환경 탐색",
     tagline: "복잡한 청약 자격과 근거를, 한눈에.",
     description:
-      "KT cloud TECH UP 5인 백엔드 팀 프로젝트. 서울·경기 청약 공고, 설명 가능한 자격 분석, 필요 자금·주거환경을 하나의 흐름으로 설계하고 팀원용 인터랙티브 설계문서 포털을 구축했습니다.",
+      "KT cloud TECH UP 5인 백엔드 팀 프로젝트. 서울·경기 청약 공고 조회와 설명 가능한 자격 분석 서비스를 설계·배포하고, 팀원용 인터랙티브 설계문서 포털을 구축했습니다.",
     role: "팀 프로젝트 · 백엔드 설계 및 멘토",
     stack: [
       "Java 21",
@@ -18,7 +18,8 @@ export const projects = [
       "OpenAPI 3.0",
     ],
     github: "https://github.com/kt-techup-back1/my-cheongyak",
-    service: "/my-cheongyak/",
+    service: "https://mycheongyak.1wxxk.com",
+    portal: "/my-cheongyak/",
     diagram:
       "flowchart TD\n C[웹·Swagger·Postman] --> A[Spring Security / REST API]\n A --> H[공고·주택형 housing]\n A --> G[비회원 임시입력 member.guest]\n A --> E[자격 분석 eligibility]\n S[수집 Scheduler integration] --> H\n H --> DB[(PostgreSQL + PostGIS)]\n G --> DB\n P[청약홈 공공 API] --> S",
     diagramNote:

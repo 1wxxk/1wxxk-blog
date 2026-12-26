@@ -8,7 +8,6 @@ type ProjectArtwork = {
   role: string;
   icon: string;
   summary: string;
-  portalHref?: string;
 };
 
 const artwork: Record<(typeof projects)[number]["slug"], ProjectArtwork> = {
@@ -37,8 +36,7 @@ const artwork: Record<(typeof projects)[number]["slug"], ProjectArtwork> = {
     role: "Backend · Team",
     icon: "/images/projects/my-cheongyak.png",
     summary:
-      "개인 맞춤형 청약 자격 분석·주거환경 탐색 백엔드 설계와 인터랙티브 설계문서 포털.",
-    portalHref: "/my-cheongyak/",
+      "서울·경기 청약 공고 탐색·설명 가능한 자격 분석 서비스와 인터랙티브 설계문서 포털.",
   },
 };
 
@@ -47,7 +45,8 @@ export function ProjectGrid() {
     <div className="portfolio-grid">
       {projects.map((project) => {
         const art = artwork[project.slug];
-        if (art.portalHref) {
+        const portalHref = "portal" in project ? project.portal : undefined;
+        if (portalHref) {
           return (
             <article className="portfolio-card" key={project.slug}>
               <div className="portfolio-card-link">
@@ -87,10 +86,21 @@ export function ProjectGrid() {
                     >
                       프로젝트 보기 <ArrowRight size={15} aria-hidden="true" />
                     </Link>
-                    <a className="portfolio-sub-link" href={art.portalHref}>
-                      문서 포털 열기{" "}
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
+                    <div className="portfolio-sub-links">
+                      {project.service && (
+                        <a
+                          className="portfolio-sub-link"
+                          href={project.service}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          서비스 <ArrowUpRight size={14} aria-hidden="true" />
+                        </a>
+                      )}
+                      <a className="portfolio-sub-link" href={portalHref}>
+                        문서 포털 <ArrowUpRight size={14} aria-hidden="true" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
