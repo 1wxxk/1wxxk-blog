@@ -2,8 +2,8 @@ export const FEATURE_TRACKS = [
   {
     id: "announcement-api",
     title: "공고 목록·상세 API 및 자격용 조회 계약",
-    stage: "첫 통합 · 병렬 트랙 A (12/16 중간 발표)",
-    statusBadge: "상세 구현 완료 · 목록/자격계약 501 TODO",
+    stage: "첫 통합 완료 · 전체 MVP 지도/자금 확장 진행",
+    statusBadge: "첫 통합 2 API·자격 계약 완료 · 지도/자금 501 확장 중",
     group: "데이터·외부 연동 그룹",
     roleLabel: "공고 조회 담당",
     ownerRole: "공고 조회 담당",
@@ -36,7 +36,7 @@ export const FEATURE_TRACKS = [
       "src/integrationTest/java/kr/co/mycheongyak/AnnouncementListTest.java",
     ],
     purpose:
-      "사용자가 서울·경기 청약 공고 목록을 취소 공고 없이 안정적인 순서로 탐색하게 하고, 자격 분석 도메인이 공고·공급·주택형·일정을 반드시 '같은 개정(revision) 스냅샷'으로 읽도록 보장합니다. 상세 조회(getAnnouncement)는 이미 완전 구현된 대표 예제로 제공되므로 같은 클래스의 패턴을 그대로 참고해 목록과 자격 조회 계약을 완성합니다.",
+      "사용자가 서울·경기 청약 공고 목록을 취소 공고 없이 안정적인 순서로 탐색하게 하고, 자격 분석·추천 도메인이 공고·공급·주택형·일정을 반드시 '같은 개정(revision) 스냅샷'으로 읽도록 보장합니다. 첫 통합 범위인 목록(#61)·상세·자격용 조회 계약(#62)은 모두 구현 완료됐으며, 후속 지도 핀(#193)·필요 자금 계산(#188)·조회 성능 검증(#141)으로 확장 중입니다.",
     quickStart: [
       "`git switch develop && git pull` 후 `git switch -c feature/공고/61-announcement-list` 브랜치를 만듭니다.",
       "IntelliJ `TODO` 도구 창 → `Scope Based` 탭에서 `TODO 공고 조회`를 선택해 `[공고 1]`·`[공고 2]` 위치를 확인합니다.",
@@ -194,9 +194,9 @@ export const FEATURE_TRACKS = [
   },
   {
     id: "announcement-sync",
-    title: "청약홈 공고 수집·정규화 및 상태 전이",
-    stage: "첫 통합 · 병렬 트랙 B (12/16 중간 발표)",
-    statusBadge: "엔티티·V1/V2 완료 · 수집/저장 501 TODO",
+    title: "청약홈·LH 공고 수집·정규화 및 상태 전이",
+    stage: "첫 통합 완료 · LH 일반/사전청약·수동 수집 확장",
+    statusBadge: "청약홈·LH 수집 및 관리자 수동 수집·취소 확정 완료",
     group: "데이터·외부 연동 그룹",
     roleLabel: "공고 수집 담당 (멘토)",
     ownerRole: "공고 수집 담당",
@@ -238,7 +238,7 @@ export const FEATURE_TRACKS = [
       "src/integrationTest/java/kr/co/mycheongyak/AnnouncementSyncTest.java",
     ],
     purpose:
-      "공공데이터포털 청약홈 APT 원천 데이터를 수집·정규화해 저장하되, 외부 API 일부 페이지가 실패했을 때 정상 공고를 '사라진 공고'로 오판하지 않고, 반복 수집에서도 내부 PK와 유효 개정(revision)을 보존하며 공식 확인된 전체 취소만 취소 상태로 전환합니다.",
+      "청약홈 본청약(규제지역 포함)과 LH 일반·사전청약 원천 데이터를 수집·정규화해 저장하되, 외부 API 일부 페이지가 실패했을 때 정상 공고를 '사라진 공고'로 오판하지 않고, 반복 수집에서도 내부 PK와 유효 개정(revision)을 보존하며 공식 확인된 전체 취소만 취소 상태로 전환합니다. #63~#65 첫 통합 수집과 #189 관리자 수동 수집·#235 취소 확정이 구현 완료됐으며, 정정 사건 감지(#236)·주소 좌표 보강(#256)·잔여세대 수집(#297)으로 확장 중입니다.",
     quickStart: [
       "이슈 #63 본문의 **착수 전 결정**(V1 테이블의 규제 4개 컬럼 및 `housingAreaCodes`를 지금 `Notice`/`Announcement` 매핑에 포함할지 후속 범위로 둘지)부터 리뷰어와 합의합니다.",
       "IntelliJ `TODO` 창에서 `TODO 공고 수집` Scope를 열고 `integration.cheongyakhome` 패키지(`package-info.java` 포함)와 `AnnouncementImportService`를 순서대로 확인합니다.",
@@ -373,9 +373,8 @@ export const FEATURE_TRACKS = [
   {
     id: "guest-draft",
     title: "비회원 임시 답변 CRUD 및 보안·요청 제한",
-    stage: "첫 통합 · 병렬 트랙 C (12/16 중간 발표 + 429)",
-    statusBadge:
-      "생성·조회(#66) 구현 완료 · 교체·삭제(#67)·요청 제한(#68) 대기",
+    stage: "첫 통합 완료 · 회원 프로필 이관 연동 완료",
+    statusBadge: "임시 답변 4 API + 429 요청 제한 + 회원 이관 구현 완료",
     group: "개인화·서비스 그룹",
     roleLabel: "임시 입력 담당",
     ownerRole: "임시 입력 담당",
@@ -415,7 +414,7 @@ export const FEATURE_TRACKS = [
       "src/integrationTest/java/kr/co/mycheongyak/GuestDraftApiTest.java",
     ],
     purpose:
-      "회원가입 전 사용자가 입력한 민감한 청약 조건(거주지·예치금·세대주·해외 체류 등)을 브라우저 쿠키로 안전하게 7일(168시간) 동안 저장·복원·교체·삭제하고, 자격 분석 도메인에 유효한 최신 답변을 제공합니다. DB에는 쿠키 토큰 원문 대신 해시만 저장해 DB 유출 시에도 세션을 재사용할 수 없게 보호합니다.",
+      "회원가입 전 사용자가 입력한 민감한 청약 조건(거주지·예치금·세대주·해외 체류 등)을 브라우저 쿠키로 안전하게 7일(168시간) 동안 저장·복원·교체·삭제하고, 자격 분석 도메인에 유효한 최신 답변을 제공합니다. 생성·조회(#66), 교체·삭제(#67), Bucket4j·Caffeine IP별 요청 제한 429(#68), 로그인 후 회원 프로필 이관(#184)까지 구현이 완료됐습니다.",
     quickStart: [
       "이미 완성되어 있는 `PersonalRequestFilter`(Origin 403·`no-store`), `GuestAnswersRequest`(16KB·중복 키 차단), `GuestAnswersValidator`(284개 법정동 코드·생략 vs `null` 보존)와 그 단위 테스트들을 먼저 읽어 내가 다시 짤 필요가 없는 앞단 방어선을 확인합니다.",
       "`#66`(생성·조회)은 이미 병합되어 있으니 `GuestDraftService.create`·`get`과 `GuestDraftController`의 쿠키 설정을 읽어 해시 저장과 쿠키 속성이 어떻게 연결됐는지 먼저 확인합니다.",
@@ -562,10 +561,9 @@ export const FEATURE_TRACKS = [
   },
   {
     id: "eligibility",
-    title: "민영 일반공급 자격 사전점검 엔진",
-    stage: "첫 통합 핵심 · 병렬 트랙 D (12/16 중간 발표)",
-    statusBadge:
-      "초안 우선 확인·소속 검증(#69) 구현 완료 · 평가 로직(#70)·결과 조립(#71) 대기",
+    title: "민영 일반공급 자격 사전점검 · 요약 · 가점 엔진",
+    stage: "첫 통합 완료 · 회원 분석·자격 요약·가점 구현 완료",
+    statusBadge: "자격 분석·요약·가점 구현 완료 · 수집 공고 공통 규칙 확장 중",
     group: "개인화·서비스 그룹",
     roleLabel: "자격 분석 담당",
     ownerRole: "자격 분석 담당",
@@ -609,7 +607,7 @@ export const FEATURE_TRACKS = [
       "fixtures/s03.json",
     ],
     purpose:
-      "공고 조회(#62)나 임시 입력(#66) 팀원의 구현이 끝나기를 기다리지 않고 오늘 바로 병렬 개발할 수 있도록 입력(`EligibilitySource`, `GuestAnswers`) 계약이 이미 분리되어 있습니다. 검증된 법령·공고 근거만으로 성년·신청 가능 지역·해당지역 계속 거주·주택형별 예치금 조건을 평가하고, 미확인 조건이 하나라도 남는 첫 통합 범위에서는 허위 '신청 가능' 대신 `NEEDS_REVIEW`와 조건별 근거를 투명하게 안내합니다.",
+      "검증된 법령·공고 근거만으로 성년·신청 가능 지역·해당지역 계속 거주·주택형별 예치금 조건을 평가하고, 미확인 조건이 남으면 허위 '신청 가능' 대신 `NEEDS_REVIEW`와 조건별 근거를 투명하게 안내합니다. 첫 통합(#69~#71)에 더해 회원 자격 분석(#192), 다공고 자격 요약·가점(#191)이 구현 완료됐으며, 현재 문래 표본 규칙 적용 상태에서 수집 공고 공통 규칙(#331·#332)과 잔여세대 판정(#215)으로 확장 중입니다.",
     quickStart: [
       "다른 팀원 작업과 의존성이 전혀 없는 **이슈 #70 (`RuleSetCatalog` · `EligibilityEvaluator` + `fixtures/s03.json`)** 부터 바로 시작할 수 있습니다. #69(초안 우선 확인·소속 검증)는 이미 `EligibilityService.analyze` 앞부분에 구현되어 있으니 호출 순서만 읽어 두세요.",
       "IntelliJ `TODO` 창에서 `TODO 자격 분석` Scope를 열고 `06_청약규칙.md`, `fixtures/s03.json`, `EligibilityEvaluatorTest`의 Given-When-Then 가이드를 함께 펼쳐 둡니다.",
@@ -776,7 +774,7 @@ export const FEATURE_TRACKS = [
       "src/test/java/kr/co/mycheongyak/ArchitectureTest.java",
     ],
     purpose:
-      "네 기능 트랙이 서로 충돌하거나 환경 설정에서 막히지 않도록 Java 21, Spring Boot 4.1.3, PostgreSQL 17.12(포트 15432), Flyway V1·V2, 기본 거부 보안 체인, 한국어 DB 설정 진단기, ArchUnit 5대 계층 규칙, 10개 PR 필수 검사가 이미 구축되어 있습니다.",
+      "모든 기능 트랙이 서로 충돌하거나 환경 설정에서 막히지 않도록 Java 21, Spring Boot 4.1.4, PostgreSQL 17.12(포트 15432), Flyway V1~V9(34개 테이블), 기본 거부 보안 체인·JWT·Bucket4j 요청 제한, 한국어 DB 설정 진단기, ArchUnit 13개 계층·보안 규칙, PR 필수 검사 및 ARM64 자동 배포 체계가 구축되어 있습니다.",
     quickStart: [
       "`docker compose up -d --wait db` → `.\\gradlew.bat bootRun` 두 줄만으로 로컬 서버·Flyway V1/V2·`SampleDataLoader`(문래 1024 + 가상 공고 9001~9059 총 60건)가 자동 기동됩니다.",
       "`http://localhost:8080/dev/verify`에서 공고 상세 200/400/404 응답을 브라우저에서 즉시 눈으로 확인할 수 있습니다.",
@@ -892,11 +890,12 @@ export const FEATURE_TRACKS = [
   {
     id: "followup-mvp",
     title:
-      "후속 MVP 확장 (회원 JWT · 카카오 OAuth · 자금 · PostGIS 생활환경 · 알림)",
-    stage: "12/16 중간 발표 이후 ~ 01/07 최종 발표 (현재 미구현 · 설계 초안)",
-    statusBadge: "후속 설계 범위 (33개 API 미구현 · NO-GO 대기)",
-    group: "전체 팀 (첫 통합 완주 및 외부 API 조사 #33 완료 후 착수)",
-    roleLabel: "전체 5인 팀 후속 확장",
+      "전체 MVP 확장 (회원 JWT · 카카오 OAuth · 추천 · 생활환경 · 알림 · 배포)",
+    stage:
+      "중간 발표 이후 ~ 01/07 최종 발표 (전체 43 API 중 38개 구현 · 5개 501)",
+    statusBadge: "38/43 API 구현 완료 · 지도/자금/달력/대시보드 5개 501",
+    group: "전체 팀 (전체 MVP 완성 및 01/07 최종 발표 검증)",
+    roleLabel: "전체 5인 팀 MVP 확장",
     reviewerRole: "멘토·코드오너 교차 리뷰",
     parentIssue: {
       number: 33,
@@ -923,10 +922,12 @@ export const FEATURE_TRACKS = [
     watchedPaths: [
       "산출물/02_설계문서/openapi.yaml",
       "산출물/02_설계문서/04_MVP_기능정의서.md",
+      "산출물/02_설계문서/07_MVP_구현명세_및_인수기준.md",
       "docs/CI_CD.md",
+      "docs/DEPLOYMENT.md",
     ],
     purpose:
-      "주의: 이 영역의 33개 API는 현재 백엔드 코드에 구현되어 있지 않은 후속 목표 범위입니다(`TEAM_PREPARATION.md` 기준 전체 MVP 일괄 개발 NO-GO). 첫 통합 7개 API가 12/16 중간 발표에서 안정적으로 검증되고 #33 외부 API 조사가 완료된 뒤, 12/17~12/24 구간에 부트캠프 필수 과업인 JWT 회원 인증·인가부터 우선순위에 따라 단계적으로 확장합니다.",
+      "전체 MVP 43개 API 중 38개가 구현됐습니다(첫 통합 7개, 가입·로그인·세션 4개, 이메일 확인·비밀번호 재설정 4개, 카카오 로그인·연결 3개, 회원 탈퇴 1개, 프로필·선호 4개, 비회원 입력 이관 1개, 관심 공고 3개, 알림·수신 설정 4개, 자격 요약·가점 2개, 맞춤 추천 1개, 주변 시설·도보 경로 2개, 관리자 2개). 남은 5개(지도 핀, 필요 자금 계산, 청약 달력 2개, 대시보드)는 앞단 검증과 보안이 연결된 501 스켈레톤 상태이며, 위치 검색은 PostGIS 대신 위·경도 열과 거리 계산으로 처리합니다.",
     quickStart: [
       "12/16 중간 발표 전까지는 후속 33개 API 코드를 미리 작성하지 않고 첫 통합 7개 API 완성에 집중합니다 (#33 외부 데이터 사전 조사는 문서·PoC로만 별도 진행).",
       "12/17 이후 최우선 착수 대상은 부트캠프 필수 과업인 **실제 JWT 인증·인가 + 비회원 임시 답변 회원 이관(`importGuestDraft`) + 본인 관심 공고**입니다.",

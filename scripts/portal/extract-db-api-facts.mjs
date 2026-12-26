@@ -188,6 +188,13 @@ export function classifyApiOperations(firstYaml, fullYaml) {
   const notImplementedSet = new Set(
     firstDoc?.["x-scaffolding-contract"]?.notImplemented?.operationIds || [],
   );
+  const fullScaffolding = fullDoc?.["x-scaffolding-contract"];
+  const hasFullContract = Array.isArray(
+    fullScaffolding?.notImplemented?.operationIds,
+  );
+  const fullNotImplementedSet = new Set(
+    hasFullContract ? fullScaffolding.notImplemented.operationIds : [],
+  );
   const firstOps = collectOperations(firstDoc);
   const firstIds = new Set(firstOps.map((o) => o.operationId));
   const fullOps = collectOperations(fullDoc);
@@ -204,10 +211,16 @@ export function classifyApiOperations(firstYaml, fullYaml) {
   }
   for (const op of fullOps) {
     if (firstIds.has(op.operationId)) continue;
+    let status = "planned-mvp";
+    if (hasFullContract) {
+      status = fullNotImplementedSet.has(op.operationId)
+        ? "skeleton-guarded"
+        : "implemented";
+    }
     operations.push({
       ...op,
       stage: "followup-mvp",
-      status: "planned-mvp",
+      status,
     });
   }
 

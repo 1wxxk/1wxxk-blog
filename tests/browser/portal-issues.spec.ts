@@ -78,7 +78,18 @@ test("내 담당 선택은 새로고침 후에도 유지되고 스크롤 위치�
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before - 40);
 });
 
+const fixtureIssuesJson = fs.readFileSync(
+  "tests/fixtures/portal-issues-snapshot.json",
+  "utf8",
+);
+
 test("선행 대기 목록·뒤로 가기·해시 직접 접근이 동작한다", async ({ page }) => {
+  await page.route("**/my-cheongyak/data/issues.json", (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: fixtureIssuesJson,
+    }),
+  );
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/my-cheongyak/#/issues");
   const link = page.locator(".waiting-list li > div > a").first();

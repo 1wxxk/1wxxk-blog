@@ -176,9 +176,9 @@ ResponseEntity<ApiException.ApiError> handle(ApiException exception) {
     id: "personal-guard-chain",
     title:
       "개인화 경로 보안·입력 방어선 해부: POST /api/v1/guest/draft (403 → 400 → 201)",
-    badge: "보안·검증·최초 저장 구현 완료 · 교체·삭제만 501 TODO",
+    badge: "보안·검증·임시 답변 4 API + 429 요청 제한 구현 완료",
     summary:
-      "비회원 임시 입력의 최초 저장·조회는 이제 실제로 동작합니다. 그 앞단의 프로필 차단·Origin CSRF 방어·JSON 크기/중복 키 차단·284개 법정동 코드 검증이 어떤 순서로 요청을 걸러 내는지 확인하세요. 교체(PUT)·삭제(DELETE)와 자격 결과 조립은 아직 501입니다.",
+      "비회원 임시 입력(POST·GET·PUT·DELETE)과 IP별 요청 제한(429)이 모두 동작합니다. 앞단의 기능 플래그(`my-cheongyak.guest.api-enabled`)·Origin CSRF 방어·JSON 크기/중복 키 차단·284개 법정동 코드 검증이 어떤 순서로 요청을 걸러 내는지 확인하세요.",
     watchedPaths: [
       "src/main/java/kr/co/mycheongyak/common/security/PersonalRequestFilter.java",
       "src/main/java/kr/co/mycheongyak/member/guest/web/GuestAnswersRequest.java",
@@ -207,25 +207,27 @@ ResponseEntity<ApiException.ApiError> handle(ApiException exception) {
       },
       {
         id: "valid-reaches-todo",
-        label: "정상 입력 통과 → 201 Created + Set-Cookie (이슈 #66 구현 완료)",
+        label:
+          "정상 입력 통과 → 201 Created + Set-Cookie (임시 답변 CRUD 완료)",
         request: "POST /api/v1/guest/draft (Origin 일치, 유효한 답변 JSON)",
         expectedStatus: 201,
         activeSteps: [0, 1, 2, 3, 4],
         outcomeSummary:
-          "모든 보안·형식 검증을 통과한 깨끗한 GuestAnswers 객체가 GuestDraftService.create(answers, token)에 도달해 토큰 해시와 함께 저장되고, 컨트롤러가 HttpOnly 쿠키와 함께 201을 돌려줍니다. 쿠키 원문은 응답 본문에 담기지 않습니다.",
+          "모든 보안·형식 검증과 IP 요청 제한(30회/분)을 통과한 GuestAnswers 객체가 GuestDraftService.create(answers, token)에 도달해 SHA-256 토큰 해시와 함께 저장되고, 컨트롤러가 SecureCookie.header로 HttpOnly 쿠키와 함께 201을 돌려줍니다.",
       },
     ],
     steps: [
       {
         order: 1,
-        layer: "Profile Gate",
+        layer: "Profile / Feature Gate",
         file: "src/main/java/kr/co/mycheongyak/common/dev/ScaffoldingProfiles.java",
-        symbol: "ScaffoldingProfiles.DEVELOPMENT",
-        title: "개발 프로필에서만 미완성 API 개방 (demo/운영 기본은 403 차단)",
-        why: "아직 구현 중인 501 엔드포인트가 발표(`demo`)나 운영 기본 프로필에 노출되지 않도록 프로필 조건으로 이중 잠금합니다.",
+        symbol: "ScaffoldingProfiles & my-cheongyak.guest.api-enabled",
+        title: "기능 플래그·프로필 이중 게이트로 공개 범위 통제",
+        why: "아직 검증 중인 API나 비회원 경로가 운영 기본 프로필에 실수로 열리지 않도록 프로필과 설정 플래그로 이중 잠금합니다.",
         detail:
-          "`(local | shared-dev | development | test) & !demo` 조건일 때만 컨트롤러 빈과 Security 경로가 열립니다.",
-        codeExcerpt: `public static final String DEVELOPMENT = "(local | shared-dev | development | test) & !demo";`,
+          "`GuestDraftController`는 `my-cheongyak.guest.api-enabled=true`(개발·`demo` 기본 켜짐, 운영 기본 꺼짐)일 때만 등록되고, 미완성 501 API는 `ScaffoldingProfiles.DEVELOPMENT` 조건으로만 열립니다.",
+        codeExcerpt: `public static final String DEVELOPMENT = "(local | shared-dev | development | test) & !demo";
+public static final String GUEST_ANALYSIS = "(" + DEVELOPMENT + ") | demo";`,
       },
       {
         order: 2,
@@ -339,19 +341,19 @@ export const COMMON_PILLARS = [
   },
   {
     id: "archunit-and-testing",
-    title: "ArchUnit 계층 보호와 2단계 테스트·커버리지 게이트",
+    title: "ArchUnit 13개 계층·보안 규칙과 2단계 테스트·커버리지 게이트",
     classes: [
       "ArchitectureTest",
       "FirstIntegrationTest",
       "GuidedFixtureContractTest",
     ],
-    why: "5명이 동시에 코드를 합칠 때 한 도메인이 다른 도메인의 `Repository`나 `Entity`를 직접 호출하기 시작하면 스키마 변경 시 연쇄 충돌이 일어납니다.",
+    why: "5명이 동시에 6개 도메인 구역을 합칠 때 한 도메인이 다른 도메인의 `Repository`나 `Entity`를 직접 호출하거나 요청 본문으로 `memberId`를 받기 시작하면 보안 결함과 연쇄 충돌이 일어납니다.",
     problem:
-      "코드 리뷰만으로는 패키지 import 경계 위반이나 0건 실행된 테스트, 낮아진 커버리지를 매번 놓치기 쉽습니다.",
+      "코드 리뷰만으로는 패키지 import 경계 위반, 하위 모듈 순환 의존, SecurityContext 직접 접근이나 낮아진 커버리지를 매번 놓치기 쉽습니다.",
     solution:
-      "`./gradlew test`(Docker 없이 단위 + `ArchitectureTest` 5대 규칙)와 `./gradlew integrationTest`(Testcontainers PostgreSQL 17.12 + Flyway V1·V2 + 공용 Fixture 계약), 그리고 합산 JaCoCo LINE 70%+ 이중 검증 스크립트를 CI 필수 게이트로 묶었습니다.",
+      "`./gradlew test`(Docker 없이 단위 + `ArchitectureTest` 13개 규칙)와 `./gradlew integrationTest`(Testcontainers PostgreSQL 17.12 + Flyway V1~V9 + 공용 Fixture 계약), 그리고 합산 JaCoCo LINE 70%+ 이중 검증 스크립트를 CI 필수 게이트로 묶었습니다.",
     howItWorks:
-      "미구현 테스트 30개에는 메서드 단위 `@Disabled`와 `준비(Given)·실행(When)·확인(Then)` 작성 가이드가 적혀 있어 담당 이슈 단위로 하나씩 켜며 TDD로 완성할 수 있습니다.",
+      "도메인·하위 모듈(`member`, `integration`) 경계, `@Entity`/`Repository` 위치, `@AuthenticationPrincipal` 강제, `ApiInput` 경유 규칙이 매 PR 빌드에서 자동으로 검증됩니다.",
   },
 ];
 
@@ -359,45 +361,46 @@ export const MVP_SCOPE_COMPARISON = [
   {
     domain: "공고 수집 · 탐색",
     skeletonNow:
-      "Flyway V1·V2 7개 공고 테이블 & JPA 엔티티 완료 · GET /announcements/{id} 상세 조회 완전 구현(200/400/404)",
+      "Flyway V1~V9 34개 테이블 완료 · 공고 상세·목록(GET /announcements) · 청약홈 본청약(규제지역 포함) & LH 일반·사전청약 수집 · 관리자 수동 수집(202/409)·취소 확정 구현 완료 (지도 핀·자금 2개 501)",
     midtermTarget:
-      "청약홈 서울·경기 APT 수집·개정·누락/취소(S06, #63~#65) + GET /announcements 지역·정렬·페이징 목록(#61) + 자격용 스냅샷 조회 계약(#62)",
+      "첫 통합 완료 — 청약홈 서울·경기 APT 수집·개정·누락/취소(S06, #63~#65) + 공고 목록(#61) + 자격용 스냅샷 계약(#62)",
     finalMvpTarget:
-      "8개 주택 유형 확장 검토(#33/#39) · 지도 bbox 핀 조회 · 월별/일별 청약 캘린더 · 신청 방법 안내 · 관리자 수동 수집 트리거(+5개 API)",
+      "지도 핀(#193)·필요 자금 추정(#188)·잔여세대 수집(#297)·주소 좌표 변환(#256)·정정 사건 감지(#236) 완성",
   },
   {
     domain: "비회원 임시 입력",
     skeletonNow:
-      "guest_draft 테이블·인덱스 · Origin/no-store 보안 필터 · 16KB 엄격 JSON 파서 · 284개 법정동/날짜/금액 검증기 · 최초 저장(POST)·조회(GET) 구현 완료",
+      "POST/GET/PUT/DELETE /guest/draft 4개 API 구현 완료 · SHA-256 토큰 해시·168h 만료 · Origin/no-store · Bucket4j IP별 요청 제한 429 + 회원 로그인 후 이관(import-draft) 구현 완료",
     midtermTarget:
-      "POST/GET(#66 구현 완료)·PUT/DELETE(#67 대기) /guest/draft 쿠키 토큰 해시 저장·168시간 만료·생략/null 복원·멱등 삭제 + 429 요청 제한(#68)",
+      "첫 통합 완료 — 비회원 임시 답변 4 API(#66·#67) + 429 요청 제한(#68)",
     finalMvpTarget:
-      "회원 로그인 직후 Idempotency-Key 기반 비회원 임시 답변 → 회원 프로필 멱등 이관(POST /members/me/profile/import-draft)",
+      "초기·확장 검증기 판정 일치 보강(#250) 및 운영 공개 전 쿠키·파기 주기 최종 검증",
   },
   {
     domain: "청약 자격 · 가점 · 추천",
     skeletonNow:
-      "EligibilityController 입력 가드 · 초안 우선 확인과 공고·공급 소속 검증(#69) · EligibilityResult / EligibilitySource / ConditionCheck 불변 계약 · S03 픽스처 검증 완료",
+      "비회원·회원 자격 분석(#60·#192) · 다공고 자격 요약 & 가점 계산(#191) · 맞춤 추천(#195, districtCode 필터만 501) 구현 완료 (문래 표본 규칙 적용, 수집 공고는 안전하게 보류)",
     midtermTarget:
-      "민영 일반공급 성년·신청지역·해당지역 계속 거주·주택형별 예치금 사전점검(POST .../eligibility, NEEDS_REVIEW + 조건별 근거, #69~#71)",
+      "첫 통합 완료 — 민영 일반공급 사전점검(POST .../eligibility, NEEDS_REVIEW + 조건별 근거, #69~#71)",
     finalMvpTarget:
-      "일반공급 순위·가점 계산 · 특별공급(생애최초·신혼부부 등) 확장 · 다공고 자격 요약 · 맞춤 추천 검색 · 개인화 대시보드(+4개 API)",
+      "수집된 민영 APT 일반·특별공급 공통 법령 규칙(#331·#332) · 잔여세대 판정(#215) · 시군구 필터(#354) · 달력/대시보드(3개 501)",
   },
   {
     domain: "회원 · 인증 · 관심 · 알림",
-    skeletonNow: "미구현 (후속 설계 초안 — 중간 발표 전 코드 미작성)",
+    skeletonNow:
+      "이메일 가입·로그인·재발급·로그아웃(PBKDF2·JWT·Refresh 회전) · 이메일 확인·비밀번호 재설정 · 카카오 로그인·연결 · 회원 탈퇴 · 프로필·선호 4 API · 관심 공고 3 API · 알림·수신 설정 4 API 구현 완료",
     midtermTarget:
-      "중간 발표 범위 제외 (12/17부터 부트캠프 필수 JWT 인증 최우선 착수)",
+      "중간 발표 범위 제외 (12/17부터 부트캠프 필수 JWT 인증 최우선 착수 → 구현 완료)",
     finalMvpTarget:
-      "이메일 가입/비밀번호 재설정(이메일 소유 확인 인증은 심화 검토) · JWT + Refresh 쿠키 회전 · 카카오 OAuth(#33) · 프로필/선호 관리 · 관심 공고 · 인앱/이메일 알림(+20개 API)",
+      "메일 발송 작업자·도메인 인증(#308) · 실제 카카오/메일 연동 검증 · 탈퇴 접속기록 분리 보관(#352) · 프로필 삭제(#281)",
   },
   {
-    domain: "자금 추정 · 생활환경 · 운영 품질",
+    domain: "생활환경 · 성능 · 운영 품질",
     skeletonNow:
-      "10개 PR 필수 CI · Checkstyle · ArchUnit · Testcontainers · JaCoCo 70%+ · SonarQube Cloud · /dev/verify 검증 패널",
+      "주변 시설·도보 경로 2 API 구현 완료(위·경도 거리 계산, PostGIS 미사용) · k6 1,200/12,000건 인덱스 개선 전후 부하 측정(#212) · ARM64 이미지 출처 검증 + 맥미니 자동 배포/롤백 스크립트(#374) · ArchUnit 13규칙·JaCoCo 70%+·SonarCloud",
     midtermTarget:
-      "첫 통합 7개 API E2E 시연 흐름 완주(12/14 통합 고정, 12/16 중간 발표) 및 커버리지/Sonar 게이트 확정(#72)",
+      "첫 통합 7개 API E2E 시연 완주 및 커버리지/Sonar 게이트 확정(#72)",
     finalMvpTarget:
-      "주택형별 필요 자금 추정 · PostGIS 후보 + 도보 10분 생활시설 10종 경로(+3개 API) · k6 1만 건 전후 성능 비교 · Docker 배포/롤백 검증(KT 선택 과업 6개)",
+      "기본 시설 공공데이터 적재(#257) · 필요 자금 계산(#188) · 맥미니 자동 배포 외부 공개 검증(#213) · 01/07 최종 발표",
   },
 ];

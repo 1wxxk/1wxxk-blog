@@ -200,6 +200,27 @@ test("buildIssueSnapshot links pull requests to the issues they close with check
   const issue66 = snap.issues.find((i: { number: number }) => i.number === 66);
   assert.deepEqual(issue66.prs, [106]);
   assert.equal(JSON.stringify(snap).includes("author"), false);
+
+  const nullRollup = snapshot({
+    rawPulls: [
+      {
+        number: 107,
+        title: "chore: no checks",
+        state: "MERGED",
+        mergedAt: "2026-12-20T00:00:00Z",
+        headRefName: "chore/공통/107-test",
+        closingIssuesReferences: [],
+        statusCheckRollup: null,
+        author: { login: "alice" },
+      },
+    ],
+  });
+  assert.deepEqual(nullRollup.pulls[0].checks, {
+    total: 0,
+    passed: 0,
+    failed: 0,
+    pending: 0,
+  });
 });
 
 test("buildIssueSnapshot reports drift between curated tracks and GitHub", () => {
@@ -332,11 +353,20 @@ test("fetchGithubRaw composes gh calls and walks sub-issues of parents only", ()
         ],
       ]);
     }
+    if (joined.includes("--state open")) {
+      return JSON.stringify([
+        {
+          number: 106,
+          statusCheckRollup: [{ status: "COMPLETED", conclusion: "SUCCESS" }],
+        },
+      ]);
+    }
     return JSON.stringify([{ number: 106 }]);
   });
   assert.deepEqual(result.subIssues, { 57: [61, 62] });
   assert.equal(result.rawIssues.length, 3);
   assert.equal(result.rawPulls.length, 1);
+  assert.equal(result.rawPulls[0].statusCheckRollup.length, 1);
   assert.equal(
     calls.filter((c) => c.join(" ").includes("/sub_issues")).length,
     1,

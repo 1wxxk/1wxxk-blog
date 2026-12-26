@@ -269,9 +269,16 @@ export function renderHomeView(portalData, state, ctx = null) {
   const myPanel = myTrack
     ? renderMyWorkPanel(portalData, ctx, state)
     : renderMyWorkEmpty(portalData, "내 담당을 고르면 이슈·막힌 일·읽을 문서가 여기에 나옵니다.");
+  const firstTotal = apiCounts.firstIntegrationTotal ?? 7;
+  const totalMvp = apiCounts.totalMvp ?? 0;
+  const implemented = apiCounts.implemented ?? 0;
+  const apiSummary =
+    totalMvp > 0 && implemented > firstTotal
+      ? `구현 API <strong>${esc(implemented)} / ${esc(totalMvp)}</strong> (첫 통합 ${esc(firstTotal)}/${esc(firstTotal)} 완료)`
+      : `구현 API <strong>${esc(implemented)} / ${esc(firstTotal)}</strong> (전체 ${esc(totalMvp)})`;
   const facts1 = [
     `<span>${navIcon("commit", 14)}기준 <code>develop@${esc(portalData.sourceHeadShort || "latest")}</code></span>`,
-    `<span>${navIcon("plug", 14)}구현 API <strong>${esc(apiCounts.implemented ?? 0)} / ${esc(apiCounts.firstIntegrationTotal ?? 7)}</strong> (전체 ${esc(apiCounts.totalMvp ?? 0)})</span>`,
+    `<span>${navIcon("plug", 14)}${apiSummary}</span>`,
     `<span>${navIcon("todo", 14)}코드 TODO <strong>${esc(javaCounts.productionTodoCount ?? 0)}</strong></span>`,
     ctx
       ? `<span>${navIcon("issue", 14)}열린 이슈 <strong>${esc(ctx.snapshot.counts.open)}</strong> · PR <strong>${esc(ctx.snapshot.counts.openPulls)}</strong></span>`
@@ -377,7 +384,7 @@ export function renderStartView(portalData, branchDraft = {}) {
     '<section class="home-block">',
     "<h2>1. 5분 로컬 실행 (Windows PowerShell / macOS·WSL 공통)</h2>",
     '<div class="step-cards">',
-    '<div class="panel-box"><h3>① Docker DB(15432) + 서버 기동</h3><pre tabindex="0"><code>docker compose up -d --wait db\n.\\gradlew.bat bootRun   # macOS/WSL: ./gradlew bootRun</code></pre><p class="muted">프로필 미지정 시 자동으로 <code>local</code> 프로필·Flyway V1/V2·<code>SampleDataLoader</code>(표본 60건)가 적용됩니다.</p></div>',
+    '<div class="panel-box"><h3>① Docker DB(15432) + 서버 기동</h3><pre tabindex="0"><code>docker compose up -d --wait db\n.\\gradlew.bat bootRun   # macOS/WSL: ./gradlew bootRun</code></pre><p class="muted">프로필 미지정 시 자동으로 <code>local</code> 프로필·Flyway 마이그레이션·<code>SampleDataLoader</code>(표본 60건)가 적용됩니다.</p></div>',
     '<div class="panel-box"><h3>② 자동 적재된 표본(1024 · 9001~9059) 호출</h3><pre tabindex="0"><code>curl.exe http://localhost:8080/api/v1/announcements/1024\n# 빈 DB로 확인하려면: --args="--my-cheongyak.sample-data.enabled=false"</code></pre><p class="muted">문래 실공고 표본(<code>1024</code>)과 가상 공고(<code>9001~9059</code>)가 자동 적재되며 <code>http://localhost:8080/dev/verify</code> 및 <code>/swagger-ui.html</code>에서 바로 검증할 수 있습니다.</p></div>',
     `<div class="panel-box"><h3>③ PR 제출 전 로컬 전체 검증</h3><pre tabindex="0"><code>.\\gradlew.bat test              # Docker 없이 단위 + ArchUnit\n.\\gradlew.bat integrationTest   # Testcontainers PostgreSQL 17.12\n.\\gradlew.bat clean check assemble</code></pre><p class="muted">단위·통합 합산 JaCoCo LINE ${esc(env.jacocoLineMinimum || "70%")} 이상과 Checkstyle을 한 번에 확인합니다.</p></div>`,
     "</div>",

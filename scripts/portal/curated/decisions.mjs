@@ -281,7 +281,7 @@ export const DESIGN_DECISIONS = [
         basis: DOC,
       },
       {
-        text: "구현(#66)은 32바이트 난수 토큰의 SHA-256 해시만 저장하고, 쿠키는 HttpOnly·Secure·SameSite=Lax·Path=/api/v1로 발급하며 만료는 168시간입니다. 교체(PUT)·삭제(DELETE)는 아직 501입니다.",
+        text: "생성·조회(#66), 교체·삭제(#67), IP별 429 요청 제한(#68)이 모두 구현되어 32바이트 난수 토큰의 SHA-256 해시만 저장하고 SecureCookie로 HttpOnly·Secure·SameSite=Lax·Path=/api/v1 쿠키를 168시간 만료로 발급합니다.",
         basis: DOC,
       },
     ],
@@ -371,7 +371,7 @@ export const DESIGN_DECISIONS = [
     tradeoffs: [
       {
         gain: "미완성·내부 경로가 우연히 노출되지 않습니다.",
-        cost: "새 API마다 허용 등록을 빠뜨리면 404가 납니다(학습 가이드의 '새 API 체크리스트'). 시연(demo)에는 구현이 끝난 API도 승인 목록(demo.operationIds)에 넣기 전에는 나오지 않고, ScaffoldingProfileIntegrationTest가 문서와 실제 접근 범위의 일치를 검사합니다(#107).",
+        cost: "새 API마다 허용 등록을 빠뜨리면 404가 납니다(학습 가이드의 '새 API 체크리스트'). 프로필(ScaffoldingProfiles)과 기능 플래그(GUEST_API_ENABLED, SIGN_IN_ENABLED, ALERT_API_ENABLED, EMAIL_AUTH_ENABLED)를 함께 관리하고 ScaffoldingProfileIntegrationTest가 문서와 실제 접근 범위의 일치를 검사합니다(#107).",
       },
     ],
     revisit: [
@@ -436,7 +436,7 @@ export const DESIGN_DECISIONS = [
     ],
     revisit: [
       {
-        text: "공용 DB에는 Flyway를 켜지 않고 스키마 담당자만 적용합니다(이슈 #77에서 적용 확인).",
+        text: "현재 Flyway V1~V9(34개 테이블)까지 확장되었으며, 배포 환경에서는 마이그레이션 전용 계정으로 적용하고 앱은 검증(validate)만 수행합니다.",
         basis: DOC,
       },
     ],
@@ -558,11 +558,7 @@ export const DESIGN_DECISIONS = [
     ],
     revisit: [
       {
-        text: "발표 이후 일반공급 전체 판정·순위·가점을 우선 완성하고 특별공급 유형으로 확장합니다.",
-        basis: DOC,
-      },
-      {
-        text: "순위·가점은 각각 검증된 규칙이 확보되면 같은 기준 정보로 별도 계산합니다.",
+        text: "현재 회원·비회원 자격 분석, 다공고 자격 요약, 가점 계산(#191·#192)까지 확장되었으며, 문래 표본 규칙 외 수집된 민영 APT 일반·특별공급 공통 법령 규칙(#331·#332)과 잔여세대 판정(#215)으로 확장 중입니다.",
         basis: DOC,
       },
     ],
