@@ -1,9 +1,9 @@
-import { javaTrack } from "./tracks/java";
-import { springWebTrack } from "./tracks/spring-web";
-import { databaseTrack } from "./tracks/database";
-import { springDbTrack } from "./tracks/spring-db";
-import { jpaTrack } from "./tracks/jpa";
-import { advancedTrack } from "./tracks/advanced";
+import javaTrack from "./tracks/java.json";
+import springWebTrack from "./tracks/spring-web.json";
+import databaseTrack from "./tracks/database.json";
+import springDbTrack from "./tracks/spring-db.json";
+import jpaTrack from "./tracks/jpa.json";
+import advancedTrack from "./tracks/advanced.json";
 import type { Lesson, Series, Track } from "./types";
 
 export type { Lesson, Series, Track };

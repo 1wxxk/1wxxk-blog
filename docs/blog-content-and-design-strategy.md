@@ -99,6 +99,6 @@
 
 ## Learn 3계층 로드맵 개편 및 SVG 회귀 테스트 (2026-12-26)
 
-- 앞으로 대규모 백엔드 학습 로드맵(6단계 · 26개 시리즈)을 수용할 수 있도록 카탈로그를 `Track → Series → Lesson` 3계층으로 재구성하고, `src/features/learn/tracks/{java,spring-web,database,spring-db,jpa,advanced}.ts`로 트랙별 분리 후 `catalog.ts`에서 조합하도록 변경했다.
+- 앞으로 대규모 백엔드 학습 로드맵(6단계 · 26개 시리즈)을 수용할 수 있도록 카탈로그를 `Track → Series → Lesson` 3계층으로 재구성하고, `src/features/learn/tracks/{java,spring-web,database,spring-db,jpa,advanced}.json`으로 트랙별 분리 후 `catalog.ts`에서 조합하도록 변경했다.
 - `/learn`은 6단계 트랙 점프 칩과 2열 시리즈 카드 그리드의 로드맵 허브로 개편하고, 각 공개 시리즈의 레슨 목차는 전용 페이지 `/learn/[series]`(`src/app/learn/[series]/page.tsx`)로 분리했다. 기존 레슨 URL(`/learn/java-basics/...`, `/learn/java-intermediate-1/...`)은 그대로 유지한다. 홈(`/`)의 학습 시리즈 섹션은 트랙 6개 카드로 요약 표시하고, 푸터 Topics 링크도 트랙 앵커(`/learn#java` 등)와 동기화했다.
 - `tests/browser/learn-diagram-layout.spec.ts`에 Playwright 기반 SVG 기하학 충돌 검사(텍스트↔텍스트, 텍스트↔테두리, 텍스트↔화살표 경로, viewBox 이탈)를 추가해 앞으로 추가되는 모든 Learn 다이어그램의 겹침 회귀를 CI에서 자동 차단한다.
