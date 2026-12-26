@@ -458,17 +458,17 @@ export function NestedAndInnerClass05() {
           힙 영역 · 독립적인 객체
         </SText>
 
-        <SBox x={36} y={194} w={274} h={238} r={10} />
-        <SText x={173} y={224} anchor="middle" size={17} bold>
+        <SBox x={28} y={194} w={254} h={238} r={10} />
+        <SText x={155} y={224} anchor="middle" size={17} bold>
           NestedOuter 객체
         </SText>
-        <SText x={173} y={246} anchor="middle" size={13} muted mono>
+        <SText x={155} y={246} anchor="middle" size={13} muted mono>
           outer · x001
         </SText>
         <SCard
-          x={54}
+          x={44}
           y={266}
-          w={238}
+          w={222}
           h={74}
           tone="red"
           top={30}
@@ -478,19 +478,19 @@ export function NestedAndInnerClass05() {
             { text: "2", size: 20, bold: true },
           ]}
         />
-        <SText x={173} y={396} anchor="middle" size={13} muted>
+        <SText x={155} y={396} anchor="middle" size={13} muted>
           생성하지 않아도 됨
         </SText>
 
-        <SBox x={350} y={194} w={334} h={238} r={10} tone="green" />
-        <SText x={517} y={224} anchor="middle" size={17} bold>
+        <SBox x={378} y={194} w={314} h={238} r={10} tone="green" />
+        <SText x={535} y={224} anchor="middle" size={17} bold>
           Nested 객체
         </SText>
-        <SText x={517} y={246} anchor="middle" size={13} muted mono>
+        <SText x={535} y={246} anchor="middle" size={13} muted mono>
           nested · x002
         </SText>
         <SCard
-          x={404}
+          x={422}
           y={266}
           w={226}
           h={66}
@@ -499,9 +499,9 @@ export function NestedAndInnerClass05() {
           lines={[{ text: "print()", size: 20, bold: true, mono: true }]}
         />
         <SCard
-          x={372}
+          x={396}
           y={366}
-          w={290}
+          w={278}
           h={50}
           tone="green"
           top={31}
@@ -509,24 +509,24 @@ export function NestedAndInnerClass05() {
         />
 
         {/* Upward arrow placed cleanly to the right of Nested 객체 title */}
-        <SLine d="M604 266 V118" tone="green" bold head="open" />
-        <SText x={614} y={144} size={12} bold tone="green">
+        <SLine d="M614 266 V118" tone="green" bold head="open" />
+        <SText x={624} y={144} size={12} bold tone="green">
           ✓ static 접근 가능
         </SText>
 
         {/* Downward arrow to own instance field */}
-        <SLine d="M517 332 V364" tone="green" bold head="open" />
-        <SText x={528} y={354} size={12} bold tone="green">
+        <SLine d="M535 332 V364" tone="green" bold head="open" />
+        <SText x={546} y={354} size={12} bold tone="green">
           ✓ 접근 가능
         </SText>
 
         {/* Blocked access to outer instance field */}
-        <SLine d="M292 300 H402" tone="red" dashed bold />
-        <circle className="ld-s-badge" cx={347} cy={300} r={14} />
-        <SText x={347} y={306} anchor="middle" size={15} bold tone="red">
+        <SLine d="M266 300 H420" tone="red" dashed bold />
+        <circle className="ld-s-badge" cx={330} cy={300} r={14} />
+        <SText x={330} y={306} anchor="middle" size={15} bold tone="red">
           ✕
         </SText>
-        <SText x={347} y={348} anchor="middle" size={13} bold tone="red">
+        <SText x={330} y={338} anchor="middle" size={12} bold tone="red">
           직접 접근 불가
         </SText>
       </Svg>
@@ -897,8 +897,8 @@ export function NestedAndInnerClass09() {
         <SText x={544} y={234} anchor="middle" size={15} bold mono>
           x001 (outer)
         </SText>
-        <SLine d="M544 244 V300" tone="blue" bold head="open" />
-        <SText x={556} y={276} size={13} mono>
+        <SLine d="M506 244 V300" tone="blue" bold head="open" />
+        <SText x={518} y={276} size={12} mono>
           ② outer.new Inner()
         </SText>
         <SCard
@@ -939,7 +939,7 @@ export function NestedAndInnerClass10() {
         <Panel
           x={20}
           y={114}
-          w={680}
+          w={638}
           h={302}
           title="InnerOuter 인스턴스"
           titleTone="blue"
@@ -950,7 +950,7 @@ export function NestedAndInnerClass10() {
           <SCard
             x={148}
             y={160}
-            w={468}
+            w={442}
             h={52}
             tone="blue"
             top={32}
@@ -966,7 +966,7 @@ export function NestedAndInnerClass10() {
           <Panel
             x={182}
             y={242}
-            w={450}
+            w={426}
             h={152}
             title="Inner 인스턴스"
             titleTone="green"
@@ -974,11 +974,11 @@ export function NestedAndInnerClass10() {
             rightTone="green"
             tone="green"
           >
-            <SText x={407} y={302} anchor="middle" size={15} bold mono>
+            <SText x={395} y={302} anchor="middle" size={15} bold mono>
               innerInstanceValue = 1
             </SText>
             <SCard
-              x={318}
+              x={306}
               y={332}
               w={178}
               h={46}
@@ -986,19 +986,19 @@ export function NestedAndInnerClass10() {
               top={29}
               lines={[{ text: "print()", size: 16, bold: true, mono: true }]}
             />
-            <SLine d="M407 332 V312" tone="green" bold head="open" />
+            <SLine d="M395 332 V312" tone="green" bold head="open" />
           </Panel>
         </Panel>
 
         {/* Blue path from print() to outInstanceValue */}
-        <SLine d="M318 355 H96 V186 H146" tone="blue" bold head="open" />
+        <SLine d="M306 355 H96 V186 H146" tone="blue" bold head="open" />
         <SText x={106} y={232} size={13} bold tone="blue">
           바깥 멤버 접근
         </SText>
 
-        {/* Purple dashed path from print() to outClassValue */}
+        {/* Purple dashed path from print() to outClassValue outside x001 label */}
         <SLine
-          d="M496 355 H674 V62 H564"
+          d="M484 355 H684 V62 H564"
           tone="purple"
           dashed
           bold
