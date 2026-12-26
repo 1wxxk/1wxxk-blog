@@ -214,28 +214,28 @@ function LayeredPropagationDiagram({ checked }: { checked: boolean }) {
   const propTone: SvgTone = checked ? "red" : "green";
   const clients = [
     {
-      y: 34,
+      y: 36,
       ex: "NetworkException",
       name: "NetworkClient",
       sub: "외부 API 및 네트워크 통신",
-      callD: "M392 146 L494 74",
-      propD: "M496 48 Q432 42 392 124",
+      callD: "M392 168 L494 78",
+      propD: "M496 54 Q432 48 392 146",
     },
     {
-      y: 128,
+      y: 148,
       ex: "DatabaseException",
       name: "DatabaseClient",
       sub: "DB 접근 및 데이터 처리",
-      callD: "M392 164 H494",
-      propD: "M496 146 Q444 124 396 146",
+      callD: "M392 185 H494",
+      propD: "M496 164 Q444 140 394 166",
     },
     {
-      y: 222,
+      y: 260,
       ex: "XxxException",
       name: "XxxClient",
       sub: "기타 외부 시스템 및 라이브러리",
-      callD: "M392 182 L494 256",
-      propD: "M496 276 Q410 284 352 204",
+      callD: "M392 202 L494 294",
+      propD: "M496 312 Q416 322 356 226",
     },
   ];
   return (
@@ -246,39 +246,39 @@ function LayeredPropagationDiagram({ checked }: { checked: boolean }) {
           : "실선: 메서드 호출 · 초록 점선: 언체크 예외 전파 — 중간 Service는 throws를 생략하고 최상위에서 공통 처리합니다."
       }
     >
-      <Svg width={720} height={checked ? 314 : 386}>
+      <Svg width={720} height={checked ? 352 : 432}>
         <SCard
           x={18}
-          y={126}
+          y={148}
           w={146}
-          h={76}
+          h={74}
           lines={[
             { text: "Main", size: 18, bold: true },
             { text: "프로그램 시작", size: 13, muted: true },
           ]}
-          top={34}
+          top={33}
           gap={24}
         />
         <SCard
           x={228}
-          y={126}
+          y={148}
           w={164}
-          h={76}
+          h={74}
           tone="blue"
           lines={[
             { text: "Service", size: 18, bold: true },
             { text: "비즈니스 로직", size: 13, muted: true },
           ]}
-          top={34}
+          top={33}
           gap={24}
         />
-        <SLine d="M164 164 H226" head="open" />
+        <SLine d="M164 185 H226" head="open" />
 
         {clients.map((c) => (
           <g key={c.name}>
             <SText
               x={599}
-              y={c.y - 10}
+              y={c.y - 12}
               anchor="middle"
               size={13}
               bold
@@ -309,7 +309,7 @@ function LayeredPropagationDiagram({ checked }: { checked: boolean }) {
             <SCard
               key={`badge-${c.ex}`}
               x={228}
-              y={22 + idx * 32}
+              y={36 + idx * 32}
               w={164}
               h={26}
               r={6}
@@ -322,34 +322,34 @@ function LayeredPropagationDiagram({ checked }: { checked: boolean }) {
           ))
         ) : (
           <g>
-            <SText x={310} y={108} anchor="middle" size={13} bold tone="green">
+            <SText x={310} y={128} anchor="middle" size={13} bold tone="green">
               불필요한 throws 선언 생략
             </SText>
             <SLine
-              d="M228 134 Q196 110 166 136"
+              d="M228 156 Q196 132 166 158"
               tone="green"
               dashed
               head="open"
             />
-            <SLine d="M91 202 V244" tone="green" dashed head="open" />
-            <SBox x={18} y={246} w={196} h={126} r={10} tone="green" />
-            <SText x={116} y={272} anchor="middle" size={15} bold tone="green">
+            <SLine d="M91 222 V262" tone="green" dashed head="open" />
+            <SBox x={18} y={264} w={196} h={154} r={10} tone="green" />
+            <SText x={116} y={290} anchor="middle" size={15} bold tone="green">
               공통 예외 처리
             </SText>
-            <SText x={116} y={291} anchor="middle" size={12} muted>
+            <SText x={116} y={310} anchor="middle" size={12} muted>
               로그 기록 및 오류 안내
             </SText>
             {clients.map((c, idx) => (
               <SCard
                 key={`common-${c.ex}`}
                 x={32}
-                y={302 + idx * 22}
+                y={324 + idx * 30}
                 w={168}
-                h={18}
-                r={4}
+                h={24}
+                r={5}
                 tone="green"
                 lines={[{ text: c.ex, size: 11, mono: true, tone: "green" }]}
-                top={13}
+                top={16}
               />
             ))}
           </g>
@@ -455,8 +455,8 @@ export function ExceptionHandling01() {
   ];
   return (
     <Diagram title="네트워크 프로그램 구성도">
-      <Svg width={720} height={316}>
-        <SBox x={16} y={12} w={536} h={188} r={14} dashed />
+      <Svg width={720} height={322}>
+        <SBox x={16} y={12} w={530} h={188} r={14} dashed />
         <SText x={32} y={36} size={13} muted bold>
           Java 애플리케이션
         </SText>
@@ -487,9 +487,9 @@ export function ExceptionHandling01() {
           gap={24}
         />
         <SCard
-          x={416}
+          x={414}
           y={96}
-          w={122}
+          w={120}
           h={76}
           tone="teal"
           lines={[
@@ -500,9 +500,9 @@ export function ExceptionHandling01() {
           gap={24}
         />
         <SCard
-          x={594}
+          x={598}
           y={96}
-          w={110}
+          w={108}
           h={76}
           tone="purple"
           lines={[
@@ -514,39 +514,39 @@ export function ExceptionHandling01() {
         />
         <SCard
           x={32}
-          y={242}
+          y={248}
           w={130}
           h={58}
           lines={[{ text: "사용자 입력", size: 15, bold: true }]}
           top={36}
         />
 
-        <SLine d="M97 242 V174" head="open" />
-        <SText x={108} y={214} size={13} bold mono>
+        <SLine d="M97 248 V174" head="open" />
+        <SText x={108} y={226} size={13} bold mono>
           data
         </SText>
 
         <SLine d="M162 134 H214" head="open" />
-        <SText x={188} y={70} anchor="middle" size={12} mono tone="blue">
+        <SText x={188} y={66} anchor="middle" size={12} mono tone="blue">
           sendMessage
         </SText>
-        <SText x={188} y={86} anchor="middle" size={12} mono tone="blue">
+        <SText x={188} y={84} anchor="middle" size={12} mono tone="blue">
           (data)
         </SText>
 
-        <SLine d="M366 134 H414" head="open" />
-        <SText x={390} y={50} anchor="middle" size={12} mono tone="teal">
+        <SLine d="M366 134 H412" head="open" />
+        <SText x={389} y={50} anchor="middle" size={12} mono tone="teal">
           connect()
         </SText>
-        <SText x={390} y={67} anchor="middle" size={12} mono tone="teal">
+        <SText x={389} y={67} anchor="middle" size={12} mono tone="teal">
           send(data)
         </SText>
-        <SText x={390} y={84} anchor="middle" size={12} mono tone="teal">
+        <SText x={389} y={84} anchor="middle" size={12} mono tone="teal">
           disconnect()
         </SText>
 
-        <SLine d="M538 134 H592" dashed head="open" />
-        <SText x={565} y={124} anchor="middle" size={12} bold mono>
+        <SLine d="M534 134 H596" dashed head="open" />
+        <SText x={572} y={124} anchor="middle" size={12} bold mono>
           data
         </SText>
       </Svg>
@@ -697,7 +697,7 @@ export function ExceptionHandling03() {
         <SBox x={110} y={76} w={16} h={264} r={4} tone="blue" />
         <SBox x={352} y={110} w={16} h={200} r={4} tone="purple" />
 
-        <SText x={238} y={88} anchor="middle" size={13} bold>
+        <SText x={238} y={84} anchor="middle" size={13} bold>
           입력: &quot;hello&quot;
         </SText>
         <SText x={238} y={104} anchor="middle" size={13} bold mono>
