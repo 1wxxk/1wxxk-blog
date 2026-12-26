@@ -23,10 +23,11 @@ test("shared footer exposes the same Explore, Topics and General destinations", 
     "/projects",
     "/about",
     "/rss.xml",
-    "/learn#java-basics",
-    "/learn#spring-boot",
+    "/learn#java",
+    "/learn#spring-web",
     "/learn#database",
-    "/learn#cs",
+    "/learn#jpa",
+    "/learn#advanced",
   ])
     assert.ok(html.includes(`href="${href}"`), href);
   assert.ok(html.includes('href="https://github.com/1wxxk"'));
@@ -43,7 +44,7 @@ test("private preview routes internal footer links through the local public site
       resolveHref: (href) => new URL(href, origin).href,
     }),
   );
-  assert.ok(html.includes(`href="${origin}/learn#java-basics"`));
+  assert.ok(html.includes(`href="${origin}/learn#java"`));
   assert.ok(html.includes(`href="${origin}/rss.xml"`));
   assert.ok(html.includes('href="https://github.com/1wxxk"'));
 });

@@ -2,88 +2,167 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageIntro } from "@/components/ui";
-import { getLearnCatalog } from "@/lib/learn";
-import { lessonHref } from "@/features/learn/catalog";
+import { getLearnTracks } from "@/lib/learn";
+import { lessonHref, seriesHref } from "@/features/learn/catalog";
 
 export const metadata: Metadata = {
   title: "Learn",
   description:
-    "Java, Spring Boot, Database, CS를 순서대로 이해하는 백엔드 학습 경로.",
+    "실전 자바부터 스프링 웹, 데이터베이스, JPA, 실무 심화까지 6단계 백엔드 학습 로드맵.",
   alternates: { canonical: "/learn" },
 };
 
+type LoadedTracks = Awaited<ReturnType<typeof getLearnTracks>>;
+type LoadedSeries = LoadedTracks[number]["series"][number];
+
+function SeriesTile({ series }: { series: LoadedSeries }) {
+  const publishedLessons = series.lessons.filter((lesson) => lesson.published);
+  const firstPublished = publishedLessons[0];
+  const isPublished = publishedLessons.length > 0;
+
+  return (
+    <article
+      id={series.slug}
+      className={`learn-series-tile${isPublished ? " is-published" : " is-upcoming"}`}
+    >
+      <div className="learn-series-tile-top">
+        <span className="mono learn-series-topic">{series.topic}</span>
+        <span
+          className={`mono learn-series-state${isPublished ? " is-published" : ""}`}
+        >
+          {isPublished ? `${publishedLessons.length}강 공개` : "준비 중"}
+        </span>
+      </div>
+      <h3>
+        {isPublished ? (
+          <Link href={seriesHref(series)}>{series.title}</Link>
+        ) : (
+          series.title
+        )}
+      </h3>
+      <p className="muted">{series.description}</p>
+      <div className="tags">
+        {series.keywords.map((keyword) => (
+          <span key={keyword} className="tag">
+            {keyword}
+          </span>
+        ))}
+      </div>
+      {isPublished && firstPublished && (
+        <div className="learn-series-actions">
+          <Link className="text-link" href={seriesHref(series)}>
+            시리즈 목차 보기 <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+          <Link
+            className="text-link learn-series-start"
+            href={lessonHref(series, firstPublished)}
+          >
+            1강 바로 읽기
+          </Link>
+        </div>
+      )}
+    </article>
+  );
+}
+
 export default async function LearnPage() {
-  const catalog = await getLearnCatalog();
+  const tracks = await getLearnTracks();
+  const allSeries = tracks.flatMap((track) => track.series);
+  const publishedSeriesCount = allSeries.filter((series) =>
+    series.lessons.some((lesson) => lesson.published),
+  ).length;
+  const publishedLessonCount = allSeries.reduce(
+    (sum, series) =>
+      sum + series.lessons.filter((lesson) => lesson.published).length,
+    0,
+  );
+
   return (
     <div className="wrap">
-      <PageIntro eyebrow="LEARN / LEARNING PATHS" title="기초부터 차근차근">
+      <PageIntro
+        eyebrow="LEARN / BACKEND ROADMAP"
+        title="기초부터 실무 심화까지"
+      >
         <p>
           단편적인 암기보다 연결된 원리를 이해합니다.
           <br />
-          개념을 배우고, 코드로 확인하고, 실제 문제에 적용하는 학습 지도.
+          자바 언어 기초에서 스프링 웹, 데이터베이스, JPA, 실무 심화까지
+          이어지는 6단계 학습 지도.
         </p>
       </PageIntro>
-      <nav className="learn-topics" aria-label="학습 주제">
-        {catalog.map((series) => (
+
+      <div className="learn-roadmap-summary">
+        <span className="mono">
+          {publishedSeriesCount}/{allSeries.length} 시리즈 공개 ·{" "}
+          {publishedLessonCount}개 학습 글
+        </span>
+        <span className="small muted">{tracks.length}단계 백엔드 로드맵</span>
+      </div>
+
+      <nav className="learn-topics" aria-label="학습 트랙">
+        {tracks.map((track) => (
           <Link
             className="filter-chip"
-            key={series.slug}
-            href={`#${series.slug}`}
+            key={track.slug}
+            href={`#${track.slug}`}
           >
-            {series.slug === "cs" ? series.topic : series.title}
+            <span className="mono">{track.stage}</span> {track.title}
           </Link>
         ))}
       </nav>
-      <div className="learn-series-list">
-        {catalog.map((series) => (
-          <section
-            key={series.slug}
-            id={series.slug}
-            className="learn-series-card"
-          >
-            <header>
-              <p className="eyebrow">{series.topic}</p>
-              <h2>{series.title}</h2>
-              <p className="muted">{series.description}</p>
-              <span className="small muted">
-                {series.lessons.length
-                  ? `${series.lessons.filter((l) => l.published).length}/${series.lessons.length} 공개`
-                  : "커리큘럼 준비 중"}
-              </span>
-            </header>
-            {series.lessons.length > 0 && (
-              <ol className="lesson-list">
-                {series.lessons.map((lesson, index) => (
-                  <li key={lesson.slug}>
-                    <Link href={lessonHref(series, lesson)}>
-                      <span className="mono lesson-number">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span>
-                        <strong>{lesson.title}</strong>
-                        <small>{lesson.description}</small>
-                      </span>
-                      <span className="lesson-status">
-                        {lesson.published ? "읽기" : "준비 중"}
-                        <ArrowRight size={14} aria-hidden="true" />
-                      </span>
+
+      <div className="learn-track-list">
+        {tracks.map((track) => {
+          const trackPublishedSeries = track.series.filter((series) =>
+            series.lessons.some((lesson) => lesson.published),
+          ).length;
+          const trackPublishedLessons = track.series.reduce(
+            (sum, series) =>
+              sum + series.lessons.filter((lesson) => lesson.published).length,
+            0,
+          );
+          const progressPercent = Math.round(
+            (trackPublishedSeries / track.series.length) * 100,
+          );
+
+          return (
+            <section
+              key={track.slug}
+              id={track.slug}
+              className="learn-track-section"
+            >
+              <header className="learn-track-header">
+                <div className="learn-track-copy">
+                  <p className="eyebrow">STAGE {track.stage}</p>
+                  <h2>{track.title}</h2>
+                  <p className="muted">{track.description}</p>
+                </div>
+                <div className="learn-track-meta">
+                  <span className="mono small">
+                    {trackPublishedSeries > 0
+                      ? `${trackPublishedSeries}/${track.series.length} 시리즈 · ${trackPublishedLessons}강 공개`
+                      : `${track.series.length}개 시리즈 · 준비 중`}
+                  </span>
+                  <div className="learn-track-progress" aria-hidden="true">
+                    <span style={{ width: `${progressPercent}%` }} />
+                  </div>
+                  {track.labLink && (
+                    <Link className="text-link" href={track.labLink.href}>
+                      {track.labLink.label}{" "}
+                      <ArrowRight size={14} aria-hidden="true" />
                     </Link>
-                  </li>
+                  )}
+                </div>
+              </header>
+
+              <div className="learn-series-grid">
+                {track.series.map((series) => (
+                  <SeriesTile key={series.slug} series={series} />
                 ))}
-              </ol>
-            )}
-            {series.slug === "spring-boot" && (
-              <Link className="text-link" href="/lab/spring-mvc">
-                Spring MVC 실험 먼저 보기 <ArrowRight size={14} />
-              </Link>
-            )}
-            {series.slug === "database" && (
-              <Link className="text-link" href="/lab/concurrency">
-                트랜잭션 실험 먼저 보기 <ArrowRight size={14} />
-              </Link>
-            )}
-          </section>
-        ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
     </div>
   );

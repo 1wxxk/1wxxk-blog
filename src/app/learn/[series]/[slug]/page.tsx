@@ -10,7 +10,7 @@ import remarkGfm from "remark-gfm";
 import { mdxComponents } from "@/components/mdx";
 import { mdxPolicy } from "@/lib/mdx-policy";
 import { ArticleToc } from "@/features/blog/article-toc";
-import { learnSeries, lessonHref } from "@/features/learn/catalog";
+import { learnSeries, lessonHref, seriesHref } from "@/features/learn/catalog";
 import { getLearnCatalog, readLesson } from "@/lib/learn";
 
 type Params = Promise<{ series: string; slug: string }>;
@@ -51,7 +51,11 @@ function SeriesNav({
 }) {
   return (
     <nav aria-label="시리즈 학습 목차" className="series-nav">
-      <p className="eyebrow">{series.title}</p>
+      <p className="eyebrow">
+        <Link className="series-nav-title" href={seriesHref(series)}>
+          {series.title}
+        </Link>
+      </p>
       <ol>
         {series.lessons.map((lesson, index) => (
           <li key={lesson.slug}>
@@ -96,8 +100,17 @@ export default async function LessonPage({ params }: { params: Params }) {
         },
       })
     : null;
-  const previous = series.lessons[index - 1],
-    next = series.lessons[index + 1];
+  const previous = series.lessons[index - 1];
+  const next = series.lessons[index + 1];
+  const publishedSeries = catalog.filter((item) =>
+    item.lessons.some((itemLesson) => itemLesson.published),
+  );
+  const seriesIndex = publishedSeries.findIndex(
+    (item) => item.slug === series.slug,
+  );
+  const nextPublishedSeries =
+    !next && seriesIndex >= 0 ? publishedSeries[seriesIndex + 1] : null;
+
   return (
     <div
       className={`wrap article-layout learn-layout${reviewed?.toc.length ? " has-toc" : ""}`}
@@ -109,7 +122,7 @@ export default async function LessonPage({ params }: { params: Params }) {
         <nav aria-label="현재 위치" className="breadcrumb learn-breadcrumb">
           <Link href="/learn">Learn</Link>
           <span aria-hidden="true">/</span>
-          <Link href={`/learn#${series.slug}`}>{series.title}</Link>
+          <Link href={seriesHref(series)}>{series.title}</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{index + 1}강</span>
         </nav>
@@ -119,7 +132,11 @@ export default async function LessonPage({ params }: { params: Params }) {
           </summary>
           <SeriesNav series={series} slug={slug} />
         </details>
-        <header className="article-header" data-pagefind-body={reviewed ? true : undefined} data-pagefind-meta="kind:학습">
+        <header
+          className="article-header"
+          data-pagefind-body={reviewed ? true : undefined}
+          data-pagefind-meta="kind:학습"
+        >
           <p className="eyebrow">
             {series.topic} · LESSON {String(index + 1).padStart(2, "0")}
           </p>
@@ -141,7 +158,9 @@ export default async function LessonPage({ params }: { params: Params }) {
           </details>
         )}
         {rendered ? (
-          <div className="prose" data-pagefind-body>{rendered.content}</div>
+          <div className="prose" data-pagefind-body>
+            {rendered.content}
+          </div>
         ) : (
           <div className="callout">
             <div>
@@ -176,6 +195,12 @@ export default async function LessonPage({ params }: { params: Params }) {
             <Link href={lessonHref(series, next)}>
               <span>다음 학습{!next.published && " · 준비 중"}</span>
               {next.title}
+            </Link>
+          )}
+          {nextPublishedSeries && (
+            <Link href={seriesHref(nextPublishedSeries)}>
+              <span>다음 시리즈</span>
+              {nextPublishedSeries.title}
             </Link>
           )}
         </nav>

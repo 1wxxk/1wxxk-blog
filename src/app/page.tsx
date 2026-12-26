@@ -4,14 +4,14 @@ import { site } from "@/config/site";
 import { getPosts } from "@/lib/content";
 import { SectionTitle, JsonLd } from "@/components/ui";
 import { ArticleCard } from "@/components/article-card";
-import { getLearnCatalog } from "@/lib/learn";
+import { getLearnTracks } from "@/lib/learn";
 import { ProjectGrid } from "@/components/project-grid";
 
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const posts = await getPosts();
-  const catalog = await getLearnCatalog();
+  const tracks = await getLearnTracks();
   return (
     <div className="wrap">
       <section className="home-hero home-hero-simple">
@@ -74,25 +74,33 @@ export default async function Home() {
           label="학습 경로 보기"
         />
         <div className="home-paths">
-          {catalog.map((series) => (
-            <Link
-              key={series.slug}
-              className="home-path"
-              href={`/learn#${series.slug}`}
-            >
-              <span className="eyebrow">{series.topic}</span>
-              <h3>
-                <span className="home-path-title">{series.title}</span>{" "}
-                <ArrowRight size={15} />
-              </h3>
-              <p>{series.description}</p>
-              <span className="small muted">
-                {series.lessons.length
-                  ? `${series.lessons.length}개 주제 · ${series.lessons.filter((l) => l.published).length}개 공개`
-                  : "준비 중"}
-              </span>
-            </Link>
-          ))}
+          {tracks.map((track) => {
+            const publishedLessons = track.series.reduce(
+              (sum, series) =>
+                sum +
+                series.lessons.filter((lesson) => lesson.published).length,
+              0,
+            );
+            return (
+              <Link
+                key={track.slug}
+                className="home-path"
+                href={`/learn#${track.slug}`}
+              >
+                <span className="eyebrow">STAGE {track.stage}</span>
+                <h3>
+                  <span className="home-path-title">{track.title}</span>{" "}
+                  <ArrowRight size={15} />
+                </h3>
+                <p>{track.description}</p>
+                <span className="small muted">
+                  {publishedLessons > 0
+                    ? `${track.series.length}개 시리즈 · ${publishedLessons}개 공개`
+                    : `${track.series.length}개 시리즈 · 준비 중`}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
       <section className="home-section">

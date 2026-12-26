@@ -52,10 +52,11 @@ export function SiteFooter({
       group(
         "Topics",
         [
-          ["java-basics", "Java"],
-          ["spring-boot", "Spring Boot"],
+          ["java", "Java"],
+          ["spring-web", "Spring"],
           ["database", "Database"],
-          ["cs", "CS"],
+          ["jpa", "JPA"],
+          ["advanced", "실무 심화"],
         ].map(([slug, label]) => link(`/learn#${slug}`, label)),
       ),
       group("General", [

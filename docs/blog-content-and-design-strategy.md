@@ -96,3 +96,9 @@
 - 사용자 요청에 따라 Notion `자바 중급 1` DB의 8편(1. Object 클래스, 2. 불변 객체, 3. String 클래스, 4. 래퍼 클래스와 Class 클래스, 5. 열거형 (ENUM), 6. 날짜와 시간, 7. 중첩 클래스와 내부 클래스, 8. 예외 처리)을 `java-intermediate-1` 시리즈로 추가하고 `content/learn/java-intermediate-1/*.mdx`에 공개했다. `/learn` 토픽 칩은 시리즈 제목(`Java 기본`, `Java 중급 1`, `Spring Boot`, `Database`, `CS`)으로 구분해 앵커 충돌을 방지했다.
 - 그림 94장은 PNG 없이 `src/components/learn-diagrams/{object-class,immutable-object,string-class,wrapper-and-class,enum,date-and-time,nested-and-inner-class,exception-handling}.tsx`로 구현해 사이트 라이트·다크 테마 토큰을 자동으로 따르도록 했다.
 - HTML 실습 13개는 `public/learn-media/java-intermediate-1/<레슨>/*-blog.html`로 변환해 `data-blog-theme`, `data-learn-theme-palette`, `/*learn-typography*/`, `MessageChannel` 기반 `data-learn-autoheight` 프로토콜을 적용했다. 외부 폰트 링크는 제거하고 `../../java-basics/PretendardVariable.woff2`와 `public/_headers`의 `/learn-media/java-intermediate-1/*` 전용 CSP 규칙으로 격리했다.
+
+## Learn 3계층 로드맵 개편 및 SVG 회귀 테스트 (2026-12-26)
+
+- 앞으로 대규모 백엔드 학습 로드맵(6단계 · 26개 시리즈)을 수용할 수 있도록 카탈로그를 `Track → Series → Lesson` 3계층으로 재구성하고, `src/features/learn/tracks/{java,spring-web,database,spring-db,jpa,advanced}.json`으로 트랙별 분리 후 `catalog.ts`에서 조합하도록 변경했다.
+- `/learn`은 6단계 트랙 점프 칩과 2열 시리즈 카드 그리드의 로드맵 허브로 개편하고, 각 공개 시리즈의 레슨 목차는 전용 페이지 `/learn/[series]`(`src/app/learn/[series]/page.tsx`)로 분리했다. 기존 레슨 URL(`/learn/java-basics/...`, `/learn/java-intermediate-1/...`)은 그대로 유지한다. 홈(`/`)의 학습 시리즈 섹션은 트랙 6개 카드로 요약 표시하고, 푸터 Topics 링크도 트랙 앵커(`/learn#java` 등)와 동기화했다.
+- `tests/browser/learn-diagram-layout.spec.ts`에 Playwright 기반 SVG 기하학 충돌 검사(텍스트↔텍스트, 텍스트↔테두리, 텍스트↔화살표 경로, viewBox 이탈)를 추가해 앞으로 추가되는 모든 Learn 다이어그램의 겹침 회귀를 CI에서 자동 차단한다.

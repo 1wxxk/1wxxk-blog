@@ -10,6 +10,8 @@ const paths = [
   "/blog/spring-mvc-lifecycle",
   "/blog/measuring-performance",
   "/learn",
+  "/learn/java-basics",
+  "/learn/java-intermediate-1",
   ...[
     "classes-and-data",
     "primitive-and-reference",
