@@ -1,0 +1,1929 @@
+---
+title: "중첩 클래스와 내부 클래스"
+draft: false
+reviewed: true
+---
+
+## 1. 중첩 클래스, 내부 클래스란?
+
+클래스를 만들다 보면 특정 클래스에서만 사용하는 보조 클래스가 생깁니다.
+
+자동차를 예로 들어보겠습니다. `Car`와 `Engine`이라는 클래스를 각각 만들 수 있습니다.
+
+그런데 `Engine`이 오직 `Car`에서만 사용된다면 굳이 외부의 다른 개발자에게까지 노출할 필요가 있을까요?
+
+그냥 `Car` 안에 넣어버리면 됩니다.
+
+```java
+public class Car {
+    private Engine engine = new Engine();
+
+    public void start() {
+        engine.run();
+    }
+}
+```
+
+```java
+public class Engine {
+    public void run() {
+        System.out.println("엔진 작동");
+    }
+}
+```
+
+```java
+public class Car {
+    private Engine engine = new Engine();
+
+    public void start() {
+        engine.run();
+    }
+
+    private static class Engine {
+        public void run() {
+            System.out.println("엔진 작동");
+        }
+    }
+}
+```
+
+<LearnDiagram name="nested-and-inner-class/01" alt="Car와 Engine이 패키지에 함께 노출된 기존 구조와 Engine을 Car 내부의 private 중첩 클래스로 감춘 구조 비교" />
+
+`Engine`은 `Car`의 내부 구현이므로 외부 개발자는 `Car`의 사용법만 알면 됩니다.
+
+단순히 파일 개수를 줄이는 기술이 아닙니다. **다른 개발자가 알아야 할 코드의 범위를 줄이는 설계 방법**입니다.
+
+### 중첩 클래스의 분류
+
+<LearnDiagram name="nested-and-inner-class/02" alt="중첩 클래스를 static 정적 계열(정적 중첩 클래스)과 non-static 내부 클래스 계열(내부 클래스, 지역 클래스, 익명 클래스)로 나눈 분류도" />
+
+중첩 클래스는 총 4가지가 있고, 크게 2가지로 분류할 수 있습니다.
+
+크게는 중첩(Nested)과 내부(Inner)로 나뉩니다.
+
+<LearnDiagram name="nested-and-inner-class/03" alt="큰 상자 안에 독립적으로 놓인 작은 상자(Nested·중첩)와 사람의 몸을 구성하는 심장(Inner·내부)을 비교한 비유 그림" />
+
+중첩은 어떤 다른 것이 내부에 위치하거나 포함되는 구조적인 관계이고,
+
+내부는 나의 내부에 있는 나를 구성하는 요소입니다.
+
+여기서 의미하는 중첩(`Nested`)과 내부(`Inner`)를 분류하는 핵심은 바로 바깥 클래스 입장에서 볼 때 안에 있는 클래스가 나의 인스턴스(객체)에 소속이 되는가 되지 않는가의 차이입니다.
+
+- 정적 중첩 클래스는 바깥 클래스와 전혀 다른 클래스입니다. 따라서 바깥 클래스의 인스턴스에 소속되지 않습니다.
+- 내부 클래스는 바깥 클래스를 구성하는 요소입니다. 따라서 바깥 클래스의 인스턴스에 소속됩니다.
+
+세부적으로는 다음과 같이 나뉩니다.
+
+- 정적 중첩 클래스: Static Nested Class
+- 내부 클래스 종류
+  - 내부 클래스: Inner Class
+  - 지역 클래스: Local Class
+  - 익명 클래스: Anonymous Class
+
+변수를 선언하는 위치와 비교하면 이해하기 쉽습니다.
+
+| 변수의 종류 | 대응하는 클래스 |
+| --- | --- |
+| 정적 변수 (`static`) | 정적 중첩 클래스 |
+| 인스턴스 변수 | 내부 클래스 |
+| 지역 변수 | 지역 클래스 |
+| - | 익명 클래스 |
+
+용어를 정리하자면 다음과 같습니다.
+
+중첩 클래스: 정적 중첩 클래스 + 내부 클래스 모두 포함
+
+정적 중첩 클래스: 정적(`static`) 중첩 클래스
+
+내부 클래스: 내부 클래스, 지역 클래스, 익명 클래스 모두 포함
+
+참고로 실무에서는 중첩, 내부라는 단어를 명확히 구분하지 않고 혼용해서 사용합니다.
+
+그냥 클래스 내부에 클래스가 있는 것을 중첩 클래스라고 하기 때문에 상황이나 문맥에 따라서 이해하시면 됩니다.
+
+### 중첩 클래스의 목적
+
+#### **논리적 그룹화**
+
+<LearnDiagram name="nested-and-inner-class/04" alt="패키지에 Engine.java가 별도로 노출된 nested.inner.ex1과 Car.java 내부에 class Engine을 배치한 nested.inner.ex2 비교" />
+
+특정 클래스가 다른 하나의 클래스 안에서만 사용되는 경우 해당 클래스 안에 포함되는 것이 논리적으로 직관적입니다.
+
+패키지를 열었을 때 다른 곳에서 사용될 필요가 없는 중첩 클래스가 외부에 노출되지 않는 장점도 있습니다.
+
+#### 캡슐화
+
+중첩 클래스는 바깥 클래스의 `private` 멤버에 접근할 수 있습니다.(멤버 변수, 메서드, 클래스 등)
+
+이렇게 해서 둘을 긴밀하게 연결하고 불필요한 `public` 메서드를 제거할 수 있습니다.
+
+이 부분을 말로 이해하기는 어렵기 때문에 이후에 코드를 통해서 알아봅시다.
+
+## 2. 정적 중첩 클래스
+
+정적 중첩 클래스는 특정 클래스와 관련된 클래스를 그 안에 묶어두되,
+
+객체 자체는 독립적으로 사용할 수 있도록 만든 클래스입니다.
+
+코드를 통해 알아봅시다.
+
+```java
+public class NestedOuter {
+
+    private static int outClassValue = 3;
+    private int outInstanceValue = 2;
+
+    static class Nested {
+
+        private int nestedInstanceValue = 1;
+
+        public void print() {
+
+            // 자신의 멤버에 접근
+            System.out.println(nestedInstanceValue); // 1
+
+            // 바깥 클래스의 인스턴스 멤버에는 접근할 수 없다.
+            // System.out.println(outInstanceValue);
+
+            // 바깥 클래스의 클래스 멤버에는 접근할 수 있다. private도 접근 가능
+            System.out.println(NestedOuter.outClassValue); // 3
+        }
+    }
+}
+```
+
+여기서 `Nested`가 정적 중첩 클래스입니다.
+
+클래스 안에 클래스를 선언하고 `static`을 붙였습니다.
+
+| 선언 | static의 의미 |
+| --- | --- |
+| `static int` | 클래스에 소속되는 변수 |
+| `static void` | 객체 생성 없이 호출할 수 있는 메서드 |
+| `static class` | 바깥 객체 없이 생성할 수 있는 중첩 클래스 |
+
+여기서 `static`의 핵심은 **바깥 클래스의 인스턴스에 소속되지 않는다**는 것입니다.
+
+```java
+public class NestedOuterMain {
+    public static void main(String[] args) {
+
+        // 바깥 클래스의 인스턴스 생성
+        NestedOuter outer = new NestedOuter();
+
+        // 정적 중첩 클래스의 인스턴스 생성
+        // static이므로 바깥 클래스의 인스턴스 없이도 생성 가능
+        NestedOuter.Nested nested = new NestedOuter.Nested();
+
+        // 중첩 객체의 인스턴스 메서드 호출
+        // 자신의 인스턴스 변수(1)와 바깥 클래스의 정적 변수(3) 출력
+        nested.print();
+    }
+}
+```
+
+객체를 생성하는 코드를 보면 `new`가 두 번 등장합니다.
+
+```java
+new NestedOuter();
+new NestedOuter.Nested();
+```
+
+각각 독립적인 객체를 생성합니다.
+
+코드에서는 클래스 안에 클래스가 들어 있지만, 실제로 생성된 객체까지 서로 안에 들어 있는 것은 아닙니다.
+
+구조도를 통해 코드를 분석해봅시다.
+
+<LearnDiagram name="nested-and-inner-class/05" alt="정적 중첩 클래스 Nested 객체가 자신의 nestedInstanceValue와 NestedOuter의 static outClassValue에는 접근할 수 있지만 독립된 NestedOuter 객체의 outInstanceValue에는 직접 접근할 수 없는 메모리 구조도" />
+
+`nestedInstanceValue`는 당연히 자신의 내부 변수이므로 접근이 가능합니다.
+
+`outClassValue`도 `static`(정적) 변수이므로 특정 객체에 소속되지 않고 클래스에 소속됩니다.
+
+따라서 `private`이어도 같은 클래스 내에 있는 `Nested` 객체가 접근이 가능합니다.
+
+반면 `outInstanceValue`는 `NestedOuter` 객체가 가지고 있는 인스턴스 변수입니다.
+
+`Nested` 객체는 `NestedOuter` 객체와 독립적으로 생성되며, 바깥 객체의 참조를 자동으로 가지지 않습니다.
+
+쉽게 말해서 `Nested`로 생성한 객체는 `NestedOuter`로 생성한 객체의 존재 자체를 모르기 때문에 바깥 객체의 인스턴스 변수에 직접 접근할 수 없습니다.
+
+정리하자면 정적 중첩 클래스는 사실 다른 클래스를 그냥 중첩해 둔 것뿐입니다.
+
+쉽게 이야기해서 안에 있다는 것 말고는 둘은 아무런 관계가 없습니다.
+
+`NestedOuter.outClassValue`와 같이 정적 필드에 접근하는 것은 중첩 클래스가 아니어도 어차피 `클래스명.정적필드명`으로 접근할 수 있습니다.
+
+다음과 같이 정적 중첩 클래스를 만들지 않고, 그냥 클래스 2개를 따로 만든 것과 같다고 보시면 됩니다.
+
+```java
+class NestedOuter {
+}
+
+class Nested {
+}
+```
+
+다만, 이 코드와 정적 중첩 클래스의 유일한 차이는 같은 클래스에 있으니 `private` 접근 제어자에 접근할 수 있다는 것 정도입니다.
+
+### 정적 중첩 클래스의 활용
+
+앞에서 정적 중첩 클래스가 바깥 객체와 독립적으로 생성된다는 것을 배웠습니다.
+
+그러면 이런 의문이 생깁니다.
+
+어차피 독립적인 객체라면 그냥 클래스를 따로 만들면 되는데, 왜 굳이 클래스 안에 클래스를 넣을까요?
+
+정적 중첩 클래스를 사용하는 핵심 목적은 논리적 그룹화와 캡슐화입니다.
+
+#### 정적 중첩 클래스 사용 전
+
+메시지를 전달하는 간단한 프로그램을 만들어 보겠습니다.
+
+```java
+package nested.nested.ex1;
+
+// Network에서만 사용하는 메시지 클래스
+public class NetworkMessage {
+
+    private String content;
+
+    // 전달받은 메시지를 객체 내부에 저장
+    public NetworkMessage(String content) {
+        this.content = content;
+    }
+
+    // 저장된 메시지 출력
+    public void print() {
+        System.out.println(content);
+    }
+}
+```
+
+```java
+package nested.nested.ex1;
+
+public class Network {
+
+    // 외부에 제공하는 메시지 전달 기능
+    public void sendMessage(String text) {
+
+        // 전달받은 문자열로 메시지 객체 생성
+        NetworkMessage networkMessage = new NetworkMessage(text);
+
+        // 메시지 객체의 출력 기능 호출
+        networkMessage.print();
+    }
+}
+```
+
+```java
+package nested.nested.ex1;
+
+public class NetworkMain {
+
+    public static void main(String[] args) {
+
+        // 메시지 전달 기능을 제공하는 객체 생성
+        Network network = new Network();
+
+        // Network에 메시지 전달 요청
+        network.sendMessage("hello java");
+    }
+}
+```
+
+<LearnDiagram name="nested-and-inner-class/06" alt="nested.nested.ex1 패키지에서 NetworkMain이 Network.sendMessage()를 호출하고 Network가 별도 public 클래스인 NetworkMessage를 생성해 출력하는 실행 흐름도" />
+
+여기서 주목할 점은 `NetworkMain`은 `NetworkMessage`를 전혀 사용하지 않는다는 것입니다.
+
+`NetworkMessage`는 오직 `Network`에서만 사용합니다.
+
+만약 다른 개발자가 이 패키지를 처음 열어봤다고 생각해봅시다.
+
+<LearnDiagram name="nested-and-inner-class/07" alt="nested.nested.ex1 패키지에 Network.java와 NetworkMessage.java가 모두 public 클래스로 노출되어 처음 사용하는 개발자가 사용 방식을 헷갈리는 상황" />
+
+코드가 잘못된 것은 아닙니다. 실행도 정상적으로 됩니다.
+
+문제는 **외부 개발자가 알 필요 없는 내부 구현까지 노출되어 있다는 것**입니다.
+
+`NetworkMessage`를 직접 사용해야 하는지, 다른 클래스에서도 사용하는지 클래스 구조만 봐서는 알기 어렵습니다.
+
+직접 코드를 확인하고 나서야
+
+> "아! `Network`만 사용하면 되는구나, `NetworkMessage`는 단순히 `Network` 안에서만 사용되는구나"
+
+라고 이해할 수 있습니다.
+
+이런 불필요한 고민을 줄이기 위해 중첩 클래스를 사용합니다.
+
+#### 정적 중첩 클래스로 리팩토링
+
+`NetworkMessage`는 어차피 `Network`에서만 사용합니다.
+
+그러면 그냥 `Network` 안으로 넣어버리면 됩니다.
+
+```java
+package nested.nested.ex2;
+
+public class Network {
+
+    // 외부에서 사용하는 공개 기능
+    public void sendMessage(String text) {
+
+        // 내부에서만 사용하는 메시지 객체 생성
+        NetworkMessage networkMessage = new NetworkMessage(text);
+
+        // 메시지 출력
+        networkMessage.print();
+    }
+
+    // private: 외부에서 직접 사용하지 못하도록 제한
+    // static: Network 객체의 참조가 필요하지 않음
+    private static class NetworkMessage {
+
+        private String content;
+
+        // 메시지 내용 저장
+        public NetworkMessage(String content) {
+            this.content = content;
+        }
+
+        // 저장된 메시지 출력
+        public void print() {
+            System.out.println(content);
+        }
+    }
+}
+```
+
+```java
+package nested.nested.ex2;
+
+public class NetworkMain {
+
+    public static void main(String[] args) {
+
+        // 외부에서는 Network만 생성하면 됨
+        Network network = new Network();
+
+        // 내부 구현을 몰라도 메시지 전달 기능 사용 가능
+        network.sendMessage("hello java");
+    }
+}
+```
+
+기능은 그대로 유지하면서 내부 구조만 개선했습니다. 이것이 리팩토링입니다.
+
+<LearnDiagram name="nested-and-inner-class/08" alt="NetworkMessage가 별도 public 클래스로 노출된 Before(ex1)와 Network 내부의 private static class로 숨겨진 After(ex2) 구조 비교" />
+
+리팩토링 이후에는 클래스의 선언 구조만 보더라도 `NetworkMessage`가 `Network`에서 사용하는 내부 구현이라는 사실을 알 수 있습니다.
+
+외부 개발자는 `Network`의 공개 메서드만 확인하면 됩니다.
+
+### 중첩 클래스의 접근
+
+나의 클래스에 포함된 중첩 클래스가 아니라 다른 곳에 있는 중첩 클래스에 접근할 때는 `바깥클래스명.중첩클래스`로 접근해야 합니다.
+
+```java
+public class NestedOuterMain {
+    public static void main(String[] args) {
+
+        // 다른 클래스에 선언된 중첩 클래스에 접근
+        // 바깥클래스명.중첩클래스명으로 지정
+        NestedOuter.Nested nested = new NestedOuter.Nested();
+    }
+}
+```
+
+반면 나의 클래스에 포함된 중첩 클래스에 접근할 때는 바깥 클래스 이름을 적지 않아도 됩니다.
+
+```java
+public class Network {
+
+    public void sendMessage(String text) {
+
+        // 같은 클래스 내부에 선언되어 있으므로
+        // 바깥 클래스 이름을 생략할 수 있음
+        NetworkMessage networkMessage = new NetworkMessage(text);
+
+        networkMessage.print();
+    }
+
+    // Network 내부에서만 사용하는 정적 중첩 클래스
+    private static class NetworkMessage {...}
+}
+```
+
+여기서는 `Network.NetworkMessage`라고 작성하지 않아도 됩니다.
+
+이미 `Network` 클래스 내부에 있기 때문에 컴파일러가 `NetworkMessage`가 어떤 클래스인지 찾을 수 있습니다.
+
+| 접근 위치 | 객체 생성 방법 |
+| --- | --- |
+| 바깥 클래스 외부 | `new Outer.Nested()` |
+| 바깥 클래스 내부 | `new Nested()` |
+
+중첩 클래스(내부 클래스 포함)는 그 용도가 자신이 소속된 바깥 클래스 안에서 사용되는 것입니다.
+
+따라서 자신이 소속된 바깥 클래스가 아닌 외부에서 자주 생성되고 사용된다면, 이미 중첩 클래스의 용도에 맞지 않을 수 있습니다.
+
+이때는 중첩 클래스를 밖으로 빼내어 별도의 최상위 클래스로 분리하는 것이 더 자연스러울 수 있습니다.
+
+## 3. 내부 클래스
+
+정적 중첩 클래스는 바깥 클래스와 서로 관계가 없습니다.
+
+하지만 내부 클래스는 바깥 클래스의 특정 인스턴스와 연결되어, 그 인스턴스의 데이터와 기능을 직접 사용하기 위해 존재합니다.
+
+정적 중첩 클래스와 문법적으로는 `static` 하나 차이지만, 객체 간의 관계가 달라집니다.
+
+코드를 통해 알아봅시다.
+
+```java
+public class InnerOuter {
+
+    private static int outClassValue = 3;
+    private int outInstanceValue = 2;
+
+    class Inner {
+
+        private int innerInstanceValue = 1;
+
+        public void print() {
+
+            // 자신의 인스턴스 변수에 접근
+            System.out.println(innerInstanceValue);
+
+            // 바깥 인스턴스의 변수에 직접 접근
+            System.out.println(outInstanceValue);
+
+            // 바깥 클래스의 정적 변수에 접근
+            System.out.println(InnerOuter.outClassValue);
+        }
+    }
+}
+```
+
+정적 중첩 클래스와 비교하면 크게 두 가지가 달라졌습니다.
+
+- 클래스 선언에서 `static`이 사라졌습니다.
+- 바깥 인스턴스의 `outInstanceValue`에 직접 접근할 수 있습니다.
+
+그런데 `InnerOuter`의 인스턴스가 여러 개라면 어떤 인스턴스의 `outInstanceValue`에 접근해야 할까요?
+
+이 문제를 해결하기 위해 내부 클래스는 생성 방식부터 다릅니다.
+
+```java
+public class InnerOuterMain {
+
+    public static void main(String[] args) {
+
+        // ① 바깥 인스턴스를 먼저 생성
+        InnerOuter outer = new InnerOuter();
+
+        // ② outer에 소속되는 내부 인스턴스 생성
+        InnerOuter.Inner inner = outer.new Inner();
+
+        // ③ 내부 인스턴스의 메서드 실행
+        inner.print();
+    }
+}
+```
+
+내부 클래스는 바깥 클래스의 인스턴스에 소속됩니다.
+
+따라서 바깥 클래스의 인스턴스 정보를 알아야 생성할 수 있습니다.
+
+정적 중첩 클래스와 내부 클래스의 생성 방식을 비교해 보면 더욱 쉽게 이해 가능합니다.
+
+정적 중첩 클래스는
+
+```java
+// 바깥 인스턴스 없이 바로 생성
+// new 외부클래스.내부클래스
+NestedOuter.Nested nested = new NestedOuter.Nested();
+```
+
+처럼 인스턴스가 없어도 클래스명으로 생성이 가능하지만
+
+내부 클래스는
+
+```java
+// 바깥 인스턴스(outer)를 먼저 생성
+InnerOuter outer = new InnerOuter();
+
+// 바깥 인스턴스에 소속되는 내부 인스턴스 생성
+// 바깥 클래스의 인스턴스 참조.new 내부클래스
+InnerOuter.Inner inner = outer.new Inner();
+```
+
+바깥 클래스의 인스턴스에 소속되어야 합니다.
+
+따라서 내부 클래스를 생성할 때, 바깥 클래스의 인스턴스 참조가 필요합니다.
+
+개념상 차이를 구조화해보면 다음과 같습니다.
+
+<LearnDiagram name="nested-and-inner-class/09" alt="객체 1개를 독립적으로 생성하는 정적 중첩 클래스(new NestedOuter.Nested())와 바깥 인스턴스 생성 후 소속 인스턴스를 만드는 내부 클래스(outer.new Inner()) 비교" />
+
+개념상으로 바깥 클래스의 인스턴스 안에서 내부 클래스의 인스턴스가 생성됩니다.
+
+따라서 내부 인스턴스는 바깥 인스턴스를 알기 때문에 바깥 인스턴스의 멤버에 접근이 가능합니다.
+
+<LearnDiagram name="nested-and-inner-class/10" alt="InnerOuter 인스턴스(x001) 내부에 Inner 인스턴스(x002)가 포함된 개념도와 print()가 자신·바깥 인스턴스·정적 멤버에 접근하는 흐름" />
+
+위의 구조도는 이해하기 쉽게 개념상으로 보여준 것입니다.
+
+실제로 내부 인스턴스가 바깥 인스턴스 안에 생성되는 것은 아닙니다.
+
+하지만 개념상 인스턴스 안에 생성된다고 이해하면 충분합니다.
+
+실제로는 내부 인스턴스는 바깥 인스턴스의 참조값을 보관합니다.
+
+<LearnDiagram name="nested-and-inner-class/11" alt="힙 영역에 InnerOuter(x001)와 Inner(x002)가 별도로 존재하며 Inner가 바깥 인스턴스 참조(x001)를 보관해 outInstanceValue에 접근하는 실제 메모리 구조도" />
+
+정리하자면 정적 중첩 클래스와 다르게 내부 클래스는 바깥 인스턴스에 소속됩니다.
+
+다시 한번 중첩과 내부라는 단어의 차이를 정리해 봅시다.
+
+- 중첩(Nested): 어떤 다른 것이 내부에 위치하거나 포함되는 구조적인 관계
+- 내부(Inner): 나의 내부에 있는, 나를 구성하는 요소
+
+중첩은 나의 안에 있지만 내 것이 아닌 것을 말합니다. 단순히 위치만 안에 있는 것입니다.
+
+반면에 여기서 의미하는 내부는 나의 내부에서 나를 구성하는 요소를 말합니다.
+
+### 내부 클래스의 활용
+
+**내부 클래스를 사용하면 특정 클래스에서만 사용하는 기능을 내부로 숨기고, 불필요한 데이터 노출을 줄일 수 있습니다.**
+
+`Car`와 `Engine`을 리팩토링하면서 내부 클래스를 왜 사용하는지 알아봅시다.
+
+자동차를 만들고 시동을 거는 프로그램을 개발한다고 가정하겠습니다.
+
+자동차와 엔진의 역할을 다음과 같이 나눕니다.
+
+<LearnDiagram name="nested-and-inner-class/12" alt="Model Y와 충전량 100을 가진 Car와 충전량 확인 및 엔진 구동을 담당하는 Engine의 역할 관계도" />
+
+| 클래스 | 역할 |
+| --- | --- |
+| `Car` | 자동차 모델, 충전량 관리 및 자동차 시작 |
+| `Engine` | 자동차의 충전량 확인 및 엔진 구동 |
+| `CarMain` | 자동차 생성 및 실행 |
+
+여기서 중요한 조건은 **Engine은 Car에서만 사용하고, Car의 데이터가 필요하다**는 것입니다.
+
+#### 내부 클래스로 리팩토링 전
+
+```java
+// Car에서만 사용
+public class Engine {
+
+    private Car car;
+
+    public Engine(Car car) {
+        // 자신이 소속된 자동차의 참조값 저장
+        this.car = car;
+    }
+
+    public void start() {
+        // getter를 통해 자동차의 데이터에 접근
+        System.out.println("충전 레벨 확인: " + car.getChargeLevel());
+
+        System.out.println(car.getModel() + "의 엔진을 구동합니다.");
+    }
+}
+```
+
+엔진은 `Car` 클래스에서만 사용합니다.
+
+엔진을 시작하기 위해선 차의 충전 레벨과 차의 이름이 필요합니다.
+
+```java
+public class Car {
+
+    private String model;
+    private int chargeLevel;
+    private Engine engine;
+
+    public Car(String model, int chargeLevel) {
+        this.model = model;
+        this.chargeLevel = chargeLevel;
+
+        // 엔진이 자동차의 정보를 사용할 수 있도록
+        // 자신의 참조값을 전달
+        this.engine = new Engine(this);
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public int getChargeLevel() {
+        return chargeLevel;
+    }
+
+    public void start() {
+        engine.start();
+        System.out.println(model + " 시작 완료");
+    }
+}
+```
+
+`Car` 클래스는 엔진에 필요한 메서드를 제공해야 합니다.
+
+- `getModel()`: 엔진에게 차의 이름을 알려주기
+- `getChargeLevel()`: 엔진에게 차의 충전량 알려주기
+
+결과적으로 `Car` 클래스는 엔진에서만 사용하는 기능을 위해 메서드를 추가해서, 모델 이름과 충전 레벨을 외부에 노출시킬 수밖에 없습니다.
+
+```java
+public class CarMain {
+
+    public static void main(String[] args) {
+        Car myCar = new Car("Model Y", 100);
+        myCar.start();
+    }
+}
+```
+
+#### 내부 클래스로 리팩토링 후
+
+엔진은 차의 내부에서만 사용됩니다.
+
+엔진을 차의 내부 클래스로 만들어 봅시다.
+
+또한 엔진은 차의 충전 레벨과 모델명에 접근이 가능해야 합니다.
+
+```java
+public class Car {
+
+    private String model;
+    private int chargeLevel;
+    private Engine engine;
+
+    public Car(String model, int chargeLevel) {
+        this.model = model;
+        this.chargeLevel = chargeLevel;
+
+        // 바깥 인스턴스의 참조를 직접 전달할 필요 없음
+        this.engine = new Engine();
+    }
+
+    public void start() {
+        engine.start();
+        System.out.println(model + " 시작 완료");
+    }
+
+    // Car 내부에서만 사용하는 내부 클래스
+    private class Engine {
+
+        public void start() {
+
+            // Car의 private 멤버에 직접 접근
+            System.out.println("충전 레벨 확인: " + chargeLevel);
+
+            System.out.println(model + "의 엔진을 구동합니다.");
+        }
+    }
+}
+```
+
+`CarMain`은 변경하지 않아도 됩니다.
+
+리팩토링의 전과 후를 비교하면 다음과 같습니다.
+
+<LearnDiagram name="nested-and-inner-class/13" alt="별도 Engine 클래스를 위해 getModel()과 getChargeLevel()을 공개한 Before와 private 내부 클래스 Engine이 Car 필드에 직접 접근하는 After 비교" />
+
+리팩토링 전에는 모델 이름과 충전 레벨을 엔진에 제공해야 하기 때문에 `get()` 메서드로 엔진에게 정보를 제공했습니다.
+
+이것은 `Car` 클래스의 정보들이 엔진뿐만 아니라 추가로 외부에 노출되기 때문에 캡슐화를 떨어뜨립니다.
+
+리팩토링 후에는 `getModel()`, `getChargeLevel()`과 같은 메서드를 모두 제거했습니다.
+
+결과적으로 꼭 필요한 메서드만 외부에 노출함으로써 `Car`의 캡슐화를 더욱 높일 수 있었습니다.
+
+이제 처음에 설명한 중첩 클래스를 언제 사용해야 하는지 설명한 내용을 다시 정리해봅시다.
+
+중첩 클래스는 특정 클래스가 다른 하나의 클래스 안에서만 사용되거나, 둘이 아주 긴밀하게 연결되어 있는 특별한 경우에만 사용해야 합니다.
+
+외부 여러 곳에서 특정 클래스를 사용한다면 중첩 클래스로 사용하면 안 됩니다.
+
+### 같은 이름의 바깥 변수 접근
+
+내부 클래스와 바깥 클래스에 **같은 이름의 변수가 존재하면 어떻게 구분해서 접근할까요?**
+
+결론부터 말하면 `this`와 `Outer.this`를 사용해서 구분합니다.
+
+```java
+public class ShadowingMain {
+
+    public int value = 1;
+
+    class Inner {
+
+        public int value = 2;
+
+        void go() {
+            int value = 3;
+
+            System.out.println(value);
+            System.out.println(this.value);
+            System.out.println(ShadowingMain.this.value);
+        }
+    }
+
+    public static void main(String[] args) {
+        ShadowingMain main = new ShadowingMain();
+        Inner inner = main.new Inner();
+        inner.go();
+    }
+}
+```
+
+`value`라는 이름의 변수가 총 3개 존재합니다.
+
+변수의 이름이 같기 때문에 어떤 변수를 먼저 사용할지 우선순위가 필요합니다.
+
+프로그래밍에서 우선순위는 대부분 더 가깝거나, 더 구체적인 것이 우선권을 갖습니다.
+
+쉽게 이야기해서 사람이 직관적으로 이해하기 쉬운 쪽으로 우선순위가 설계되어 있습니다.
+
+<LearnDiagram name="nested-and-inner-class/14" alt="메서드 go()의 지역 변수 value=3, 내부 클래스 Inner의 value=2, 바깥 클래스 ShadowingMain의 value=1 순으로 가까운 범위부터 탐색하는 섀도잉 범위도" />
+
+**지역 변수 → 내부 클래스의 멤버 변수 → 바깥 클래스의 멤버 변수**
+
+가장 가까운 범위에서 같은 이름의 변수를 발견하면 더 이상 바깥쪽에서 찾지 않습니다.
+
+메서드 `go()`의 경우 지역 변수인 `value`가 가장 가깝습니다.
+
+따라서 우선순위가 가장 높습니다.
+
+이렇게 다른 변수를 가려서 보이지 않게 하는 것을 섀도잉(Shadowing)이라 합니다.
+
+다른 변수를 가리더라도 인스턴스의 참조를 사용하면 외부 변수에 접근할 수 있습니다.
+
+`this.value`는 내부 클래스의 인스턴스에 접근하고,
+
+`바깥클래스이름.this`는 바깥 클래스의 인스턴스에 접근할 수 있습니다.
+
+사실 특별한 이유가 없다면 변수 이름이 중복되지 않도록 작성하는 것이 좋습니다.
+
+프로그래밍에서 가장 중요한 것은 명확성입니다.
+
+이렇게 이름이 같은 경우 처음부터 이름을 서로 다르게 지어서 명확하게 구분하는 것이 더 나은 방법입니다.
+
+## 4. 지역 클래스
+
+지역 클래스(Local class)는 내부 클래스의 특별한 종류의 하나입니다.
+
+따라서 내부 클래스의 특징을 그대로 가집니다.
+
+예를 들어서 지역 클래스도 내부 클래스이므로 바깥 클래스의 인스턴스 멤버에 접근할 수 있습니다.
+
+다만 다른 점이 있다면 지역 클래스는 특정 메서드나 코드 블록 안에서만 사용하는 클래스를 그 안에 선언하는 방식입니다.
+
+앞에서 배운 내부 클래스는 바깥 인스턴스의 변수에 접근할 수 있었습니다.
+
+지역 클래스는 여기서 한 단계 더 나아가 메서드의 지역 변수와 매개변수에도 접근할 수 있습니다.
+
+<LearnDiagram name="nested-and-inner-class/15" alt="Outer 클래스 본문에 선언되는 내부 클래스(class Inner)와 process() 메서드 내부에 선언되는 지역 클래스(class Local)의 선언 위치 비교" />
+
+코드를 통해 알아봅시다.
+
+```java
+class Outer {
+
+    public void process() {
+
+        int localVar = 0;
+
+        // 지역 변수와 같은 위치에 클래스 선언
+        class Local {
+        }
+
+        Local local = new Local();
+    }
+}
+```
+
+지역 변수처럼 코드 블록 안에 선언한다고 해서 지역 클래스라고 부릅니다.
+
+지역 변수와 지역 클래스의 공통점은 선언 범위가 제한된다는 것입니다.
+
+```java
+public class LocalOuterV1 {
+
+    private int outInstanceVar = 3;
+
+    public void process(int paramVar) {
+
+        int localVar = 1;
+
+        // 지역 클래스 선언
+        class LocalPrinter {
+
+            int value = 0;
+
+            public void printData() {
+
+                // 자신의 인스턴스 변수
+                System.out.println("value=" + value);
+
+                // 메서드의 지역 변수
+                System.out.println("localVar=" + localVar);
+
+                // 메서드의 매개변수
+                System.out.println("paramVar=" + paramVar);
+
+                // 바깥 인스턴스의 변수
+                System.out.println("outInstanceVar=" + outInstanceVar);
+            }
+        }
+
+        LocalPrinter printer = new LocalPrinter();
+        printer.printData();
+    }
+
+    public static void main(String[] args) {
+        LocalOuterV1 localOuter = new LocalOuterV1();
+        localOuter.process(2);
+    }
+}
+```
+
+<LearnDiagram name="nested-and-inner-class/16" alt="LocalPrinter의 printData()가 자신의 인스턴스 변수(value), process()의 지역 변수(localVar)와 매개변수(paramVar), 바깥 인스턴스 변수(outInstanceVar)에 모두 접근하는 범위도" />
+
+| 접근 대상 | 변수 | 값 |
+| --- | --- | --- |
+| 자신의 인스턴스 변수 | `value` | 0 |
+| 메서드의 지역 변수 | `localVar` | 1 |
+| 메서드의 매개변수 | `paramVar` | 2 |
+| 바깥 인스턴스 변수 | `outInstanceVar` | 3 |
+
+기존 내부 클래스와 비교하면 **지역 변수와 매개변수에 접근할 수 있다는 특징이 추가된 것**입니다.
+
+참고로 매개변수도 지역 변수의 한 종류입니다.
+
+지역 클래스라고 특별한 종류의 객체가 되는 것은 아닙니다.
+
+일반 클래스처럼 인터페이스 구현과 클래스 상속이 가능합니다.
+
+```java
+public interface Printer {
+    void print();
+}
+```
+
+```java
+public class LocalOuterV2 {
+
+    private int outInstanceVar = 3;
+
+    public void process(int paramVar) {
+
+        int localVar = 1;
+
+        // Printer 인터페이스를 구현하는 지역 클래스
+        class LocalPrinter implements Printer {
+
+            int value = 0;
+
+            @Override
+            public void print() {
+                System.out.println("value=" + value);
+                System.out.println("localVar=" + localVar);
+                System.out.println("paramVar=" + paramVar);
+                System.out.println("outInstanceVar=" + outInstanceVar);
+            }
+        }
+
+        // 인터페이스 타입으로 참조 가능 (다형성)
+        Printer printer = new LocalPrinter();
+
+        printer.print();
+    }
+
+    public static void main(String[] args) {
+        LocalOuterV2 localOuter = new LocalOuterV2();
+        localOuter.process(2);
+    }
+}
+```
+
+`LocalPrinter`라는 클래스 이름은 지역 클래스라 `process()` 밖에서 사용할 수 없지만,
+
+`Printer`라는 인터페이스 타입으로는 생성된 객체를 외부에 전달할 수 있습니다.
+
+### 지역 클래스 - 지역 변수 캡처
+
+지금부터 설명할 지역 변수 캡처에 관한 내용은 너무 깊이 있게 이해하지 않아도 됩니다.
+
+이해가 어렵다면 단순하게 지역 클래스가 접근하는 지역 변수의 값은 변경하면 안 된다 정도로 이해하면 충분합니다.
+
+지역 클래스를 더 자세히 알아보기 전에 잠시 변수들의 생명 주기에 대해서 정리해봅시다.
+
+#### 변수들의 생명주기
+
+```java
+class Data {
+    static int count = 0; // 클래스 변수
+    int value = 10;      // 인스턴스 변수
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+        method1();
+    }
+
+    static void method1() {
+        Data data1 = new Data(); // 지역 참조 변수
+    }
+}
+```
+
+<LearnDiagram name="nested-and-inner-class/17" alt="클래스 변수(count)는 메서드 영역, 지역 참조 변수(data1)는 스택 영역, 인스턴스 변수(value)는 힙 영역에 저장되는 메모리 배치도" />
+
+<LearnDiagram name="nested-and-inner-class/18" alt="프로그램 시작부터 종료까지 클래스 변수, 인스턴스 변수, 지역 변수의 생존 기간을 비교한 타임라인" />
+
+**클래스 변수**: 프로그램 종료까지 존재합니다.(메서드 영역)
+
+- 클래스 변수(static 변수)는 메서드 영역에 존재하고, 자바가 클래스 정보를 읽어 들이는 순간부터 프로그램 종료까지 존재합니다.
+
+**인스턴스 변수**: 인스턴스의 생존 기간(힙 영역)
+
+- 인스턴스 변수는 본인이 소속된 인스턴스가 GC 되기 전까지 존재합니다.
+
+**지역 변수**: 메서드 호출이 끝나면 사라짐(스택 영역)
+
+- 지역 변수는 스택 영역의 스택 프레임 안에 존재합니다. 따라서 메서드가 호출되면 생성되고, 메서드 호출이 종료되면 스택 프레임이 제거되면서 그 안에 있는 지역 변수도 모두 제거됩니다.
+- 참고로 매개변수도 지역 변수의 한 종류입니다.
+
+#### 지역 변수 캡처
+
+지금까지 작성한 지역 클래스 예제를 약간 수정해서 새로 만들어 봅시다.
+
+```java
+public class LocalOuterV3 {
+
+    private int outInstanceVar = 3;
+
+    public Printer process(int paramVar) {
+
+        // 지역 변수는 스택 프레임이 종료되는 순간 함께 제거된다.
+        int localVar = 1;
+
+        class LocalPrinter implements Printer {
+
+            int value = 0;
+
+            @Override
+            public void print() {
+                System.out.println("value=" + value);
+
+                // 인스턴스는 지역 변수보다 더 오래 살아남는다.
+                System.out.println("localVar=" + localVar);
+                System.out.println("paramVar=" + paramVar);
+
+                System.out.println("outInstanceVar=" + outInstanceVar);
+            }
+        }
+
+        Printer printer = new LocalPrinter();
+        // printer.print()를 여기서 실행하지 않고 Printer 인스턴스만 반환한다.
+        return printer;
+    }
+
+    public static void main(String[] args) {
+        LocalOuterV3 localOuter = new LocalOuterV3();
+        Printer printer = localOuter.process(2);
+
+        // printer.print()를 나중에 실행한다.
+        // process()가 종료된 이후 실행
+        printer.print();
+    }
+}
+```
+
+```java
+value=0
+localVar=1
+paramVar=2
+outInstanceVar=3
+```
+
+<LearnExercise src="/learn-media/java-intermediate-1/nested-and-inner-class/19-no-variable-capture-blog.html" title="지역 변수 캡처가 없는 경우" />
+
+위의 변수들의 생명 주기를 제대로 이해했다면 뭔가 이상하실 겁니다.
+
+`process()`가 종료되면 스택 프레임이 제거되고 지역 변수인 `localVar`도 사라집니다.
+
+그런데 `printer.print()`는 어떻게 `localVar`에 접근할까요?
+
+어떻게 제거된 지역 변수들에 접근할 수 있는 것일까요?
+
+자바는 이런 문제를 해결하기 위해 지역 클래스의 인스턴스를 생성하는 시점에 필요한 지역 변수를 복사해서 생성한 인스턴스에 함께 넣어둡니다.
+
+이것을 변수 캡처(Variable Capture)라고 합니다.
+
+스크린 캡처를 떠올려 보면 바로 이해가 될 것입니다.
+
+인스턴스를 생성할 때 필요한 지역 변수 사진을 찍어서 보관해 두는 것입니다.
+
+물론 모든 지역 변수를 캡처하는 것이 아니라 접근이 필요한 지역 변수만 캡처합니다.
+
+<LearnExercise src="/learn-media/java-intermediate-1/nested-and-inner-class/20-variable-capture-blog.html" title="지역 변수 캡처 시각화" />
+
+`LocalPrinter` 인스턴스에서 `print()` 메서드를 통해 `paramVar`, `localVar`에 접근하면 스택 영역에 있는 지역 변수에 접근하는 것이 아닙니다. 인스턴스에 있는 캡처한 변수에 접근합니다.
+
+캡처한 `paramVar`, `localVar`의 생명 주기는 `LocalPrinter` 인스턴스의 생명 주기와 같습니다.
+
+따라서 `LocalPrinter` 인스턴스는 지역 변수의 생명 주기와 무관하게 언제든지 캡처한 지역 변수에 접근할 수 있습니다.
+
+#### 사실상 final
+
+지역 클래스가 접근하는 지역 변수는 절대로 중간에 값이 변하면 안 됩니다.
+
+따라서 `final`로 선언하거나 사실상 `final`(변하지 않아야) 합니다.
+
+이것은 자바 문법이고, 규칙입니다.
+
+지역 클래스가 접근하는 지역 변수는 왜 `final` 또는 사실상 `final`이어야 할까요?
+
+왜 중간에 값이 변하면 안 될까요?
+
+코드를 통해 확인해 봅시다.
+
+```java
+public class LocalOuterV4 {
+
+    private int outInstanceVar = 3;
+
+    public Printer process(int paramVar) {
+
+        int localVar = 1;
+
+        class LocalPrinter implements Printer {
+
+            int value = 0;
+
+            @Override
+            public void print() {
+                System.out.println("value=" + value);
+                System.out.println("localVar=" + localVar);
+                System.out.println("paramVar=" + paramVar);
+                System.out.println("outInstanceVar=" + outInstanceVar);
+            }
+        }
+
+        // 인스턴스 생성 시 지역 변수 캡처
+        Printer printer = new LocalPrinter();
+
+        // 캡처한 지역 변수의 값을 변경한다면?
+        // localVar = 10; // 컴파일 오류
+        // paramVar = 20; // 컴파일 오류
+
+        return printer;
+    }
+
+    public static void main(String[] args) {
+        LocalOuterV4 localOuter = new LocalOuterV4();
+
+        Printer printer = localOuter.process(2);
+
+        // process() 종료 이후 실행
+        printer.print();
+    }
+}
+```
+
+<LearnExercise src="/learn-media/java-intermediate-1/nested-and-inner-class/21-capture-sync-problem-blog.html" title="지역 변수와 캡처 변수의 동기화 문제" />
+
+값을 변경하면 다음과 같은 상황이 발생합니다.
+
+| 변수 | 스택의 원본 | 힙의 캡처 변수 |
+| --- | --- | --- |
+| `localVar` | 10 | 1 |
+| `paramVar` | 20 | 2 |
+
+같은 변수를 사용하는 것처럼 보이지만 실제로는 서로 다른 공간에 값이 저장되어 있습니다.
+
+이렇게 되면 스택 영역에 존재하는 지역 변수의 값과 인스턴스에 캡처해서 저장한 캡처 변수의 값이 서로 달라지는 문제가 발생합니다.
+
+이것을 동기화 문제(Synchronization Problem)라고 합니다.
+
+그럼 값을 변경할 때 복사본도 변경하면 되지 않을까요?
+
+충분히 생각해 볼 수 있는 해결 방법입니다.
+
+원본이 변경되면 복사본도 변경하고, 복사본이 변경되면 원본도 변경하는 방식입니다.
+
+<LearnDiagram name="nested-and-inner-class/22" alt="스택 영역의 원본 localVar와 힙 영역의 복사본 localVar 간에 양방향 변경 전파와 동기화 처리가 필요해지는 구조도" />
+
+하지만 이렇게 설계하면 또 다른 문제가 생깁니다.
+
+- **동기화 비용:** 값이 변경될 때마다 다른 복사본도 변경해야 합니다.
+- **디버깅 어려움:** 예상하지 못한 곳에서 변수의 값이 변경될 수 있습니다.
+- **멀티스레드 문제:** 여러 스레드가 동시에 값을 변경하면 일관성을 유지하기 어려워집니다.
+- **성능 문제:** 동기화를 처리하기 위한 추가 비용이 발생할 수 있습니다.
+
+굳이 이렇게 복잡하게 만들 필요가 있을까요?
+
+자바는 더 단순한 방법을 선택했습니다.
+
+**그냥 캡처하는 지역 변수의 값을 변경하지 못하게 막아버리는 것입니다.**
+
+이것이 바로 지역 클래스가 접근하는 지역 변수의 값은 변경하면 안 되는 이유입니다.
+
+<LearnDiagram name="nested-and-inner-class/23" alt="생명 주기 차이 문제 → 지역 변수 캡처 해결 → 동기화 문제 → final 또는 effectively final 제약으로 이어지는 인과 흐름도" />
+
+변수 캡처에 대한 내용이 이해가 어렵다면 단순하게 지역 클래스가 접근하는 지역 변수의 값은 변경하면 안 된다 정도로 이해하면 충분합니다.
+
+## 5. 익명 클래스
+
+익명 클래스(Anonymous Class)는 **클래스를 따로 선언할 필요 없이,**
+
+**필요한 곳에서 클래스를 정의하고 인스턴스까지 바로 생성하는 방식**입니다.
+
+앞에서 배운 지역 클래스의 특별한 형태입니다.
+
+지역 클래스를 딱 한 곳에서만 생성해서 사용할 건데, 굳이 클래스 이름까지 지어주고 따로 선언해야 할까요?
+
+이런 불편함을 해결하는 것이 익명 클래스입니다.
+
+앞서 작성했던 `LocalOuterV2` 예제를 다시 살펴보겠습니다.
+
+```java
+public class LocalOuterV2 {
+
+    private int outInstanceVar = 3;
+
+    public void process(int paramVar) {
+        int localVar = 1;
+
+        // ① 지역 클래스 선언
+        class LocalPrinter implements Printer {
+
+            int value = 0;
+
+            @Override
+            public void print() {
+                System.out.println("value=" + value);
+                System.out.println("localVar=" + localVar);
+                System.out.println("paramVar=" + paramVar);
+                System.out.println("outInstanceVar=" + outInstanceVar);
+            }
+        }
+
+        // ② 인스턴스 생성
+        Printer printer = new LocalPrinter();
+
+        // ③ 메서드 실행
+        printer.print();
+    }
+}
+```
+
+지역 클래스를 사용하려면 다음 두 단계를 거쳐야 합니다.
+
+1. `LocalPrinter`라는 이름으로 클래스를 선언합니다.
+2. `new LocalPrinter()`로 인스턴스를 생성합니다.
+
+그런데 이 예제에서는 `LocalPrinter`라는 클래스 이름을 인스턴스 생성에 딱 한 번만 사용합니다.
+
+굳이 클래스 선언과 인스턴스 생성을 나눠서 할 필요가 있을까요?
+
+그래서 자바는 **클래스 선언과 인스턴스 생성을 하나로 합칠 수 있도록** 익명 클래스를 제공합니다.
+
+```java
+package nested.anonymous;
+
+import nested.local.Printer;
+
+public class AnonymousOuter {
+
+    private int outInstanceVar = 3;
+
+    public void process(int paramVar) {
+
+        int localVar = 1;
+
+        // Printer를 구현하는 익명 클래스 선언과 생성
+        Printer printer = new Printer() {
+
+            int value = 0;
+
+            @Override
+            public void print() {
+                System.out.println("value=" + value);
+                System.out.println("localVar=" + localVar);
+                System.out.println("paramVar=" + paramVar);
+                System.out.println("outInstanceVar=" + outInstanceVar);
+            }
+        };
+
+        // 다형성을 통해 익명 클래스의 print() 실행
+        printer.print();
+    }
+
+    public static void main(String[] args) {
+        AnonymousOuter localOuter = new AnonymousOuter();
+        localOuter.process(2);
+    }
+}
+```
+
+<LearnDiagram name="nested-and-inner-class/24" alt="클래스 선언과 인스턴스 생성이 분리된 기존 지역 클래스를 하나의 식(new Printer() { ... })으로 통합한 익명 클래스 비교도" />
+
+실행 결과는 기존 지역 클래스 예제와 완전히 동일합니다.
+
+그런데 이상한 점이 하나 있습니다.
+
+앞에서 인터페이스는 직접 인스턴스를 생성할 수 없다고 배웠습니다.
+
+```java
+Printer printer = new Printer(); // 컴파일 오류
+```
+
+그런데 익명 클래스에서는 다음 코드가 가능합니다.
+
+```java
+Printer printer = new Printer() {
+    @Override
+    public void print() {
+        System.out.println("출력");
+    }
+};
+```
+
+`Printer` 인터페이스 자체를 생성하는 것이 아닙니다.
+
+`Printer` 인터페이스를 상속받아 구현할 이름 없는 클래스를 선언하고,
+
+그 클래스의 인스턴스를 생성하는 것입니다.
+
+<LearnDiagram name="nested-and-inner-class/25" alt="Printer printer = new Printer() { ... }; 구문을 참조 변수 타입, 인스턴스 생성, 구현할 인터페이스, 익명 클래스 본문으로 나누어 설명한 문법 해부도" />
+
+`new` 뒤에는 구현할 인터페이스 또는 상속받을 부모 클래스를 작성합니다.
+
+그리고 `{ }` 안에는 실제 클래스의 내용을 작성합니다.
+
+쉽게 이야기해서 `Printer` 인터페이스를 상속(구현)하면서 바로 생성하는 것입니다.
+
+### 익명 클래스의 특징
+
+익명 클래스는 이름 없는 지역 클래스를 선언하면서 동시에 생성합니다.
+
+익명 클래스는 자기 자신의 클래스 이름이 없기 때문에,
+
+어떤 타입을 기반으로 클래스를 만들 것인지 명시해야 합니다.
+
+그래서 익명 클래스는 **부모 클래스를 상속받거나, 또는 인터페이스를 구현**해야 합니다.
+
+정확히는 익명 클래스를 사용할 때는 상위 클래스나 인터페이스가 필요합니다.
+
+또한 익명 클래스는 말 그대로 이름이 없습니다.
+
+이름을 가지지 않으므로 생성자를 가질 수 없습니다.(기본 생성자만 허용)
+
+참고로 익명 클래스는 `AnonymousOuter$1`과 같이 자바 내부에서 바깥 클래스 이름 + `$` + 숫자로 정의됩니다.
+
+익명 클래스가 여러 개면 `$1`, `$2`, `$3`으로 숫자가 증가하면서 구분됩니다.
+
+| 클래스 | 컴파일된 클래스 파일 |
+| --- | --- |
+| 바깥 클래스 | `AnonymousOuter.class` |
+| 첫 번째 익명 클래스 | `AnonymousOuter$1.class` |
+| 두 번째 익명 클래스 | `AnonymousOuter$2.class` |
+
+#### 익명 클래스의 장점
+
+익명 클래스를 사용하면 클래스를 별도로 정의하지 않고도 인터페이스나 추상 클래스를 즉석에서 구현할 수 있어 코드가 더 간결해집니다.
+
+하지만, 아래처럼 복잡하거나 재사용이 필요한 경우에는 별도의 클래스를 정의하는 것이 좋습니다.
+
+#### 익명 클래스를 사용하기 어려운 경우
+
+익명 클래스는 단 한 번만 인스턴스를 생성할 수 있습니다.
+
+다음처럼 같은 클래스를 여러 곳에서 직접 생성해야 한다면 이름이 있는 지역 클래스를 사용하는 것이 좋습니다.
+
+```java
+class LocalPrinter implements Printer {
+    @Override
+    public void print() {
+        System.out.println("출력");
+    }
+}
+
+// 동일한 클래스로 여러 인스턴스 생성
+Printer printer1 = new LocalPrinter();
+Printer printer2 = new LocalPrinter();
+Printer printer3 = new LocalPrinter();
+```
+
+```java
+Printer printer1 = new Printer() {
+    @Override
+    public void print() {
+        System.out.println("출력");
+    }
+};
+
+Printer printer2 = new Printer() {
+    @Override
+    public void print() {
+        System.out.println("출력");
+    }
+};
+```
+
+<LearnDiagram name="nested-and-inner-class/26" alt="하나의 LocalPrinter 클래스로 여러 인스턴스(x001, x002, x003)를 생성하는 지역 클래스와 매번 서로 다른 클래스(Outer$1, Outer$2)가 선언되는 익명 클래스 비교" />
+
+### 익명 클래스 활용
+
+익명 클래스를 배우는 진짜 이유는 클래스 이름을 생략하기 위해서가 아닙니다.
+
+**메서드에 실행할 로직을 전달하기 위해서입니다.**
+
+지금까지 메서드에 숫자, 문자열, 객체 같은 데이터를 전달했습니다.
+
+그런데 상황에 따라 실행할 코드 자체를 전달하고 싶다면 어떻게 해야 할까요?
+
+#### 데이터의 중복 해결
+
+먼저 간단한 문제를 하나 풀어봅시다.
+
+```java
+public static void helloJava() {
+    System.out.println("프로그램 시작");
+    System.out.println("Hello Java");
+    System.out.println("프로그램 종료");
+}
+
+public static void helloSpring() {
+    System.out.println("프로그램 시작");
+    System.out.println("Hello Spring");
+    System.out.println("프로그램 종료");
+}
+```
+
+두 메서드는 거의 동일합니다. 가운데 출력하는 문자열만 다릅니다.
+
+코드를 리팩토링해서 코드의 중복을 제거해 봅시다.
+
+```java
+public static void hello(String str) {
+    System.out.println("프로그램 시작"); // 고정
+    System.out.println(str);            // 변경
+    System.out.println("프로그램 종료"); // 고정
+}
+
+public static void main(String[] args) {
+    hello("Hello Java");
+    hello("Hello Spring");
+}
+```
+
+`hello()` 메서드는 하나만 유지하면서 다양한 데이터를 처리할 수 있게 되었습니다.
+
+**프로그래밍에서 중복을 제거하는 핵심 원리 중 하나는 변하는 부분과 변하지 않는 부분을 분리하는 것입니다.**
+
+<LearnDiagram name="nested-and-inner-class/27" alt="helloJava()와 helloSpring()에서 변하지 않는 부분(프로그램 시작, 프로그램 종료)과 변하는 부분(Hello Java, Hello Spring)을 색으로 구분한 비교도" />
+
+변하는 부분은 외부에서 전달받고, 변하지 않는 부분은 그대로 유지하는 데 집중하면 됩니다.
+
+단순한 문제였지만 프로그래밍에서 중복을 제거하고,
+
+좋은 코드를 유지하는 핵심은 변하는 부분과 변하지 않는 부분을 분리하는 것입니다.
+
+여기서는 변하지 않는 `"프로그램 시작"`, `"프로그램 종료"`를 출력하는 부분은 그대로 유지하고,
+
+메서드(함수)의 재사용성을 높일 수 있습니다.
+
+핵심은 변하는 부분을 메서드(함수) 내부에 가지고 있는 것이 아니라, 외부에서 전달받는다는 점입니다.
+
+#### 메서드의 중복 해결
+
+이번에는 비슷한 다른 문제를 한번 풀어봅시다.
+
+```java
+public static void helloDice() {
+    System.out.println("프로그램 시작");
+
+    // 주사위 로직
+    int randomValue = new Random().nextInt(6) + 1;
+    System.out.println("주사위 = " + randomValue);
+
+    System.out.println("프로그램 종료");
+}
+
+public static void helloSum() {
+    System.out.println("프로그램 시작");
+
+    // 반복문 로직
+    for (int i = 1; i <= 3; i++) {
+        System.out.println("i = " + i);
+    }
+
+    System.out.println("프로그램 종료");
+}
+```
+
+이 코드를 앞에서 리팩토링한 예와 같이 하나의 메서드에서 실행할 수 있도록 리팩토링해 봅시다.
+
+이번에도 변하는 부분을 외부에서 전달받으면 될 것 같습니다.
+
+그런데 문자열과 달리 메서드 자체를 일반적인 데이터처럼 전달할 수는 없습니다.
+
+```java
+hello("Hello Java"); // 가능
+
+hello(실행할 코드 조각); // 기존 문법으로는 불가능
+```
+
+그럼 어떻게 해야 할까요?
+
+**메서드만 전달할 수 없다면, 메서드를 가지고 있는 객체를 전달하면 됩니다.**
+
+```java
+public interface Process {
+    void run();
+}
+```
+
+```java
+static class Dice implements Process {
+
+    @Override
+    public void run() {
+        int randomValue = new Random().nextInt(6) + 1;
+        System.out.println("주사위 = " + randomValue);
+    }
+}
+
+static class Sum implements Process {
+
+    @Override
+    public void run() {
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("i = " + i);
+        }
+    }
+}
+```
+
+```java
+public static void hello(Process process) {
+    System.out.println("프로그램 시작");
+
+    process.run(); // 전달받은 객체의 로직 실행
+
+    System.out.println("프로그램 종료");
+}
+
+public static void main(String[] args) {
+    Process dice = new Dice();
+    Process sum = new Sum();
+
+    hello(dice); // 주사위 로직 실행
+    hello(sum);  // 반복문 로직 실행
+}
+```
+
+여기서 가장 중요한 부분은 `hello()` 메서드입니다.
+
+`hello()`는 전달받은 객체가 주사위를 굴리는지, 반복문을 실행하는지 알 필요가 없습니다.
+
+그냥 `run()`을 호출하면 됩니다.
+
+<LearnExercise src="/learn-media/java-intermediate-1/nested-and-inner-class/28-code-fragment-polymorphism-blog.html" title="다형성을 활용한 코드 조각 전달" />
+
+#### V2. 지역 클래스 사용
+
+지금까지 코드 조각을 전달하는 문제는 해결했습니다.
+
+그런데 주사위 로직 하나를 전달하려고 인터페이스를 구현하고, 클래스 이름을 짓고, 인스턴스를 생성해야 합니다.
+
+조금 번거롭습니다.
+
+앞에서 배운 지역 클래스를 활용해 봅시다.
+
+```java
+// 지역 클래스 사용
+public class Ex1RefMainV2 {
+
+    // V1과 동일하다.
+    public static void hello(Process process) {
+        System.out.println("프로그램 시작");
+
+        // 코드 조각 시작
+        process.run();
+        // 코드 조각 종료
+
+        System.out.println("프로그램 종료");
+    }
+
+    public static void main(String[] args) {
+
+        // Dice는 main()에서만 생성하므로 지역 클래스로 변경한다.
+        class Dice implements Process {
+
+            @Override
+            public void run() {
+                int randomValue = new Random().nextInt(6) + 1;
+                System.out.println("주사위 = " + randomValue);
+            }
+        }
+
+        // Sum도 main() 내부로 이동한다.
+        class Sum implements Process {
+
+            @Override
+            public void run() {
+                for (int i = 1; i <= 3; i++) {
+                    System.out.println("i = " + i);
+                }
+            }
+        }
+
+        // 인스턴스 생성 방식은 V1과 동일하다.
+        Process dice = new Dice();
+        Process sum = new Sum();
+
+        System.out.println("Hello 실행");
+
+        hello(dice);
+        hello(sum);
+    }
+}
+```
+
+<LearnDiagram name="nested-and-inner-class/29" alt="Dice를 정적 중첩 클래스로 선언한 Ex1RefMainV1과 main() 내부 지역 클래스로 옮긴 Ex1RefMainV2의 구조 비교" />
+
+클래스의 선언 위치와 사용 범위가 달라졌습니다. 코드 전달 원리는 그대로입니다.
+
+#### V3. 익명 클래스 사용
+
+그런데 `Dice`라는 클래스 이름은 인스턴스를 생성할 때 한 번만 사용합니다.
+
+굳이 이름을 지어줄 필요가 없습니다.
+
+```java
+// 익명 클래스 사용
+public class Ex1RefMainV3 {
+
+    // V1, V2와 동일하다.
+    public static void hello(Process process) {
+        System.out.println("프로그램 시작");
+
+        // 코드 조각 시작
+        process.run();
+        // 코드 조각 종료
+
+        System.out.println("프로그램 종료");
+    }
+
+    public static void main(String[] args) {
+
+        // Process를 구현하는 익명 클래스 선언 + 인스턴스 생성
+        Process dice = new Process() {
+            @Override
+            public void run() {
+                int randomValue = new Random().nextInt(6) + 1;
+                System.out.println("주사위 = " + randomValue);
+            }
+        };
+
+        // 또 다른 익명 클래스 선언 + 인스턴스 생성
+        Process sum = new Process() {
+            @Override
+            public void run() {
+                for (int i = 1; i <= 3; i++) {
+                    System.out.println("i = " + i);
+                }
+            }
+        };
+
+        System.out.println("Hello 실행");
+
+        // 생성된 익명 클래스 인스턴스의 참조값 전달
+        hello(dice);
+        hello(sum);
+    }
+}
+```
+
+별도로 존재하던 클래스 선언과 인스턴스 생성이 하나로 합쳐졌습니다.
+
+`Process` 인터페이스 자체를 생성하는 것이 아니라,
+
+`Process`를 구현하는 이름 없는 클래스의 인스턴스를 생성하는 것입니다.
+
+#### V4. 익명 클래스 참조값 직접 전달
+
+V3의 `dice`와 `sum`은 참조값을 잠깐 보관했다가 `hello()`에 전달하는 역할만 합니다.
+
+그렇다면 변수에 저장하지 않고 바로 전달하면 됩니다.
+
+```java
+// 익명 클래스 참조 바로 전달
+public class Ex1RefMainV4 {
+
+    public static void hello(Process process) {
+        System.out.println("프로그램 시작");
+
+        // 코드 조각 시작
+        process.run();
+        // 코드 조각 종료
+
+        System.out.println("프로그램 종료");
+    }
+
+    public static void main(String[] args) {
+
+        // 익명 클래스 인스턴스를 생성하고 참조값을 바로 전달한다.
+        hello(new Process() {
+            @Override
+            public void run() {
+                int randomValue = new Random().nextInt(6) + 1;
+                System.out.println("주사위 = " + randomValue);
+            }
+        });
+
+        // sum이라는 참조 변수 없이 직접 전달한다.
+        hello(new Process() {
+            @Override
+            public void run() {
+                for (int i = 1; i <= 3; i++) {
+                    System.out.println("i = " + i);
+                }
+            }
+        });
+    }
+}
+```
+
+<LearnExercise src="/learn-media/java-intermediate-1/nested-and-inner-class/30-anonymous-class-passing-blog.html" title="익명 클래스 - 참조 변수와 직접 전달" />
+
+#### V5. 람다 표현식
+
+개발자가 정말 원하는 것은 무엇일까요?
+
+클래스를 만들고 싶은 것도 아니고, 객체를 관리하고 싶은 것도 아닙니다.
+
+그냥 주사위를 굴리는 코드 몇 줄을 전달하고 싶은 것입니다.
+
+그래서 Java 8부터 람다 표현식이 등장했습니다.
+
+```java
+// 람다 사용
+public class Ex1RefMainV5 {
+
+    // 람다를 사용해도 hello()는 변경할 필요가 없다.
+    public static void hello(Process process) {
+        System.out.println("프로그램 시작");
+
+        // 코드 조각 시작
+        process.run(); // 전달받은 람다의 실행 로직 호출
+        // 코드 조각 종료
+
+        System.out.println("프로그램 종료");
+    }
+
+    public static void main(String[] args) {
+
+        // Process의 run()에 해당하는 실행 로직을 전달한다.
+        hello(() -> {
+            int randomValue = new Random().nextInt(6) + 1;
+            System.out.println("주사위 = " + randomValue);
+        });
+
+        // 반복문 로직도 동일한 방식으로 전달한다.
+        hello(() -> {
+            for (int i = 1; i <= 3; i++) {
+                System.out.println("i = " + i);
+            }
+        });
+    }
+}
+```
+
+<LearnDiagram name="nested-and-inner-class/31" alt="익명 클래스의 불필요한 선언(new Process()와 run() 오버라이드)을 생략하고 핵심 코드 조각만 전달하는 람다 표현식 비교도" />
+
+코드를 보면 클래스나 인스턴스를 정의하지 않고, 메서드(더 정확히는 함수)의 코드 블록을 직접 전달하는 것을 확인할 수 있습니다.
+
+람다에 대한 자세한 내용은 이후에 별도로 다룹니다.
+
+지금은 이런 것이 있구나 정도만 알아둡시다.
+
+이때까지 리팩토링 과정을 정리하면 다음과 같습니다.
+
+<LearnExercise src="/learn-media/java-intermediate-1/nested-and-inner-class/32-anonymous-class-refactoring-blog.html" title="익명 클래스 리팩토링 과정" />
+
+## 문제와 풀이
+
+### 문제 1. 정적 중첩 클래스를 완성해라
+
+`OuterClass1` 내부에 정적 중첩 클래스인 `NestedClass`를 만들고, `hello()` 메서드를 호출하세요.
+
+```java
+package nested.test;
+
+public class OuterClass1 {
+    // 여기에 NestedClass를 구현해라.
+    // 그리고 hello() 메서드를 만들어라.
+}
+```
+
+```java
+package nested.test;
+
+public class OuterClass1Main {
+    public static void main(String[] args) {
+        // 여기에서 NestedClass의 hello() 메서드를 호출하라.
+    }
+}
+```
+
+```java
+NestedClass.hello
+```
+
+### 풀이 1
+
+### 문제 2. 내부 클래스를 완성해라
+
+`OuterClass2` 내부에 내부 클래스인 `InnerClass`를 만들고, `hello()` 메서드를 호출하세요.
+
+```java
+package nested.test;
+
+public class OuterClass2 {
+    // 여기에 InnerClass를 구현해라.
+    // 그리고 hello() 메서드를 만들어라.
+}
+```
+
+```java
+package nested.test;
+
+public class OuterClass2Main {
+    public static void main(String[] args) {
+        // 여기에서 InnerClass의 hello() 메서드를 호출해라.
+    }
+}
+```
+
+```java
+InnerClass.hello
+```
+
+### 풀이 2
+
+### 문제 3. 지역 클래스를 완성해라
+
+`myMethod()` 내부에 지역 클래스인 `LocalClass`를 구현하고 `hello()` 메서드를 호출하세요.
+
+```java
+package nested.test;
+
+class OuterClass3 {
+    public void myMethod() {
+        // 여기에 지역 클래스 LocalClass를 구현하고
+        // hello() 메서드를 호출해라.
+    }
+}
+```
+
+```java
+package nested.test;
+
+class OuterClass3Main {
+    public static void main(String[] args) {
+        OuterClass3 outerClass3 = new OuterClass3();
+        outerClass3.myMethod();
+    }
+}
+```
+
+```java
+LocalClass.hello
+```
+
+### 풀이 3
+
+### 문제 4. 익명 클래스를 완성해라
+
+`Hello` 인터페이스를 구현하는 익명 클래스를 생성하고 `hello()`를 호출하세요.
+
+```java
+package nested.test;
+
+public interface Hello {
+    void hello();
+}
+```
+
+```java
+package nested.test;
+
+class AnonymousMain {
+    public static void main(String[] args) {
+        // 여기에서 Hello의 익명 클래스를 생성하고
+        // hello()를 호출해라.
+    }
+}
+```
+
+```java
+Hello.hello
+```
+
+### 풀이 4
+
+### 문제 5. 도서 관리 시스템
+
+도서관에서 사용할 수 있는 간단한 도서 관리 시스템을 만들어야 합니다.
+
+| 항목 | 요구사항 |
+| --- | --- |
+| 도서 정보 | 제목(`title`), 저자(`author`) |
+| 도서 추가 | `addBook()` |
+| 도서 목록 출력 | `showBooks()` |
+| 저장 방식 | `Book[]` 배열 |
+| 저장 용량 | 생성자로 지정 |
+| 용량 초과 | 저장 공간 부족 메시지 출력 |
+| 캡슐화 | `Book` 클래스를 `Library` 외부에 노출하지 않음 |
+
+```java
+package nested.test.ex1;
+
+public class Library {
+    // 코드 작성
+}
+```
+
+```java
+package nested.test.ex1;
+
+public class LibraryMain {
+
+    public static void main(String[] args) {
+
+        // 최대 4권의 도서를 저장할 수 있는 도서관 생성
+        Library library = new Library(4);
+
+        library.addBook("책1", "저자1");
+        library.addBook("책2", "저자2");
+        library.addBook("책3", "저자3");
+        library.addBook("자바 ORM 표준 JPA 프로그래밍", "김영한");
+
+        // 저장 공간 초과
+        library.addBook("OneMoreThing", "잡스");
+
+        // 도서관의 모든 도서 정보 출력
+        library.showBooks();
+    }
+}
+```
+
+```java
+도서관 저장 공간이 부족합니다.
+== 책 목록 출력 ==
+도서 제목: 책1, 저자: 저자1
+도서 제목: 책2, 저자: 저자2
+도서 제목: 책3, 저자: 저자3
+도서 제목: 자바 ORM 표준 JPA 프로그래밍, 저자: 김영한
+```
+
+### 풀이 5
+
+## 정리
+
+지금까지 배운 내용을 관통하는 핵심은 세 가지입니다.
+
+- **캡슐화:** 관련 있는 클래스를 묶고 외부에 불필요하게 노출하지 않는다.
+- **접근 범위:** 클래스가 필요한 위치에서만 사용할 수 있도록 제한한다.
+- **동작 전달:** 다형성을 활용해 실행할 로직을 객체로 전달한다.
+
+결국 중첩 클래스부터 익명 클래스, 람다까지 배우는 이유는 코드를 더 효율적으로 구성하고 관리하기 위해서입니다.
+
+네 가지 클래스의 가장 기본적인 차이는 **어디에 선언하는가**입니다.
+
+<LearnDiagram name="nested-and-inner-class/33" alt="Outer 클래스 내부의 정적 중첩 클래스, 내부 클래스와 method() 내부의 지역 클래스, 익명 클래스 선언 위치를 한눈에 정리한 구조도" />
+
+하지만 문법보다는 결국 상황에 맞는 클래스를 선택하는 것이 가장 중요합니다.
+
+<LearnDiagram name="nested-and-inner-class/34" alt="사용 범위 제한 여부, 블록 한정 여부, 익명 생성 여부, 바깥 인스턴스 연결 여부에 따라 일반·익명·지역·내부·정적 중첩 클래스와 람다를 선택하는 의사결정 트리" />
+
+| 종류 | 활용 사례 | 선택 이유 |
+| --- | --- | --- |
+| 정적 중첩 클래스 | Builder, 내부 DTO, 보조 객체 | 관련 클래스를 묶고 불필요한 의존성 제거 |
+| 내부 클래스 | 바깥 객체와 연결된 Iterator | 바깥 인스턴스의 상태 접근 |
+| 지역 클래스 | 특정 메서드 전용 보조 구현 | 클래스 사용 범위 제한 |
+| 익명 클래스 | 콜백, 일회성 인터페이스 구현 | 별도의 클래스 선언 생략 |
+| 람다 | Stream, 정렬, 이벤트, 콜백 | 동작을 간결하게 전달 |

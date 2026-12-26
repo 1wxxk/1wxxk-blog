@@ -90,3 +90,9 @@
 - 그림 23장은 PNG 없이 `src/components/learn-diagrams/{inheritance,polymorphism,polymorphism-in-practice,polymorphism-and-design}.tsx`로 다시 그렸다(비교 카드·힙/메서드 영역 2장은 HTML, 나머지는 SVG). 클래스 다이어그램용으로 `parts.tsx`에 `SLine`(채운 화살촉 / UML 빈 삼각형, 실선·점선), `SCard`, 톤(blue·green·amber·red·purple·teal) 박스와 글자를 추가했다. SVG는 나중에 그린 도형이 위를 덮으므로, 객체 상자 안으로 들어가는 화살표는 상자 뒤에 그린다.
 - HTML 실습 6개는 앞선 9개와 같은 방식으로 `*-blog.html`을 만들었다: 원본 `<style>`/SVG의 무채색을 블로그 팔레트로 바꾸고(메서드 탐색 실습의 보라색 강조는 블로그 녹색 강조로), Pretendard·코드 글꼴, `/*learn-typography*/`, `data-learn-autoheight` 스크립트를 넣었다. 원본은 `content/learn-drafts/java-basics/assets/<레슨>/`(Git 제외)에 있다.
 - 검증: 테스트 33개(레슨 12개·그림 51개·실습 15개 기대값), lint, typecheck, `NEXT_PUBLIC_SITE_URL=https://1wxxk.com` 정적 빌드, `out/` 대상 smoke 41개 통과. 다크/라이트에서 23장 모두 화면으로 확인했다. 앱 내장 브라우저는 iframe을 `ERR_BLOCKED_BY_CLIENT`로 막아서, 실습은 파일을 직접 열어 확인했다.
+
+## Java 중급 1 (1~8강) 공개 (2026-12-26)
+
+- 사용자 요청에 따라 Notion `자바 중급 1` DB의 8편(1. Object 클래스, 2. 불변 객체, 3. String 클래스, 4. 래퍼 클래스와 Class 클래스, 5. 열거형 (ENUM), 6. 날짜와 시간, 7. 중첩 클래스와 내부 클래스, 8. 예외 처리)을 `java-intermediate-1` 시리즈로 추가하고 `content/learn/java-intermediate-1/*.mdx`에 공개했다. `/learn` 토픽 칩은 시리즈 제목(`Java 기본`, `Java 중급 1`, `Spring Boot`, `Database`, `CS`)으로 구분해 앵커 충돌을 방지했다.
+- 그림 94장은 PNG 없이 `src/components/learn-diagrams/{object-class,immutable-object,string-class,wrapper-and-class,enum,date-and-time,nested-and-inner-class,exception-handling}.tsx`로 구현해 사이트 라이트·다크 테마 토큰을 자동으로 따르도록 했다.
+- HTML 실습 13개는 `public/learn-media/java-intermediate-1/<레슨>/*-blog.html`로 변환해 `data-blog-theme`, `data-learn-theme-palette`, `/*learn-typography*/`, `MessageChannel` 기반 `data-learn-autoheight` 프로토콜을 적용했다. 외부 폰트 링크는 제거하고 `../../java-basics/PretendardVariable.woff2`와 `public/_headers`의 `/learn-media/java-intermediate-1/*` 전용 CSP 규칙으로 격리했다.

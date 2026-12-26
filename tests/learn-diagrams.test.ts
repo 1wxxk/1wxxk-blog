@@ -2,7 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { learnDiagramNames } from "../src/components/learn-diagrams/names";
+import { learnDiagrams } from "../src/components/learn-diagrams";
+import { LearnDiagram, LearnExercise } from "../src/components/learn-media";
 
 const learnRoot = path.resolve("content/learn");
 const mediaRoot = path.resolve("public/learn-media");
@@ -33,7 +37,7 @@ async function diagramTags() {
 
 test("every LearnDiagram references a registered HTML diagram by name", async () => {
   const tags = await diagramTags();
-  assert.equal(tags.length, 51);
+  assert.equal(tags.length, 145);
   for (const { file, tag } of tags) {
     assert.doesNotMatch(tag, /\bsrc=/, `${file} still uses an image src`);
     const name = tag.match(/\bname="([a-z0-9-]+\/\d{2})"/)?.[1];
@@ -59,5 +63,47 @@ test("Learn media no longer ships PNG diagrams", async () => {
   assert.deepEqual(
     files.filter((file) => file.toLowerCase().endsWith(".png")),
     [],
+  );
+});
+
+test("every registered diagram renders theme-aware HTML/SVG markup", () => {
+  for (const name of learnDiagramNames) {
+    assert.ok(learnDiagrams[name], `missing component for ${name}`);
+    const html = renderToStaticMarkup(
+      createElement(LearnDiagram, { name, alt: `diagram ${name}` }),
+    );
+    assert.match(html, /class="diagram-card"/, name);
+    assert.match(html, /class="ld"/, name);
+  }
+  assert.throws(
+    () =>
+      renderToStaticMarkup(
+        createElement(LearnDiagram, {
+          name: "unknown/00" as (typeof learnDiagramNames)[number],
+          alt: "missing",
+        }),
+      ),
+    /Unknown Learn diagram/,
+  );
+});
+
+test("LearnExercise validates series/lesson media paths", () => {
+  const html = renderToStaticMarkup(
+    createElement(LearnExercise, {
+      src: "/learn-media/java-intermediate-1/object-class/09-object-to-string-blog.html",
+      title: "ObjectToString",
+    }),
+  );
+  assert.match(html, /class="exercise-frame"/);
+  assert.match(html, /09-object-to-string-blog\.html/);
+  assert.throws(
+    () =>
+      renderToStaticMarkup(
+        createElement(LearnExercise, {
+          src: "/learn-media/../evil.html",
+          title: "bad",
+        }),
+      ),
+    /Invalid Learn media path/,
   );
 });

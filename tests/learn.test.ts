@@ -28,11 +28,11 @@ test("only an explicit reviewed non-draft lesson with content can be served", ()
   );
 });
 
-test("the Java curriculum keeps all twelve ordered topics without a lecture-intro slot", async () => {
+test("the Java curriculum keeps all ordered basics and intermediate topics", async () => {
   const catalog = await getLearnCatalog();
   assert.deepEqual(
     catalog.map((series) => series.slug),
-    ["java-basics", "spring-boot", "database", "cs"],
+    ["java-basics", "java-intermediate-1", "spring-boot", "database", "cs"],
   );
   assert.deepEqual(
     catalog[0].lessons.map((lesson) => lesson.slug),
@@ -49,6 +49,19 @@ test("the Java curriculum keeps all twelve ordered topics without a lecture-intr
       "polymorphism",
       "polymorphism-in-practice",
       "polymorphism-and-design",
+    ],
+  );
+  assert.deepEqual(
+    catalog[1].lessons.map((lesson) => lesson.slug),
+    [
+      "object-class",
+      "immutable-object",
+      "string-class",
+      "wrapper-and-class",
+      "enum",
+      "date-and-time",
+      "nested-and-inner-class",
+      "exception-handling",
     ],
   );
 });
@@ -68,15 +81,19 @@ test("Learn entry is discoverable through navigation and sitemap", async () => {
   }
 });
 
-test("all twelve Java lessons are public while unfinished series remain drafts", async () => {
+test("all Java basics and intermediate-1 lessons are public while unfinished series remain drafts", async () => {
   const catalog = await getLearnCatalog();
   assert.equal(
     catalog[0].lessons.filter((lesson) => lesson.published).length,
     12,
   );
   assert.equal(
+    catalog[1].lessons.filter((lesson) => lesson.published).length,
+    8,
+  );
+  assert.equal(
     catalog
-      .slice(1)
+      .slice(2)
       .flatMap((series) => series.lessons)
       .filter((lesson) => lesson.published).length,
     0,

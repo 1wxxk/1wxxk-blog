@@ -1,0 +1,527 @@
+---
+title: "불변 객체"
+draft: false
+reviewed: true
+---
+
+## **기본형과 참조형의 공유**
+
+자바의 데이터 타입을 가장 크게 보면 기본형(Primitive Type)과 참조형(Reference Type)으로 나눌 수 있습니다.
+
+- 기본형: 하나의 값을 여러 변수에서 절대로 공유하지 않는다.
+- 참조형: 하나의 객체를 참조값을 통해 여러 변수에서 공유할 수 있다.
+
+하나의 값을 공유하거나 또는 공유하지 않는다는 것이 무슨 뜻인지 예제를 통해 알아봅시다.
+
+### **기본형은 실제 데이터를 복사한다**
+
+먼저 기본형을 살펴보겠습니다.
+
+```java
+int a = 10;
+int b = a;
+b = 20;
+System.out.println(a); // 10
+System.out.println(b); // 20
+```
+
+`b = a`를 실행하면 `a`가 가진 숫자 10을 복사해서 `b`에 넣습니다.
+
+복사본이기 때문에 `b`를 변경해도 `a`에는 아무런 영향이 없습니다.
+
+<LearnDiagram name="immutable-object/01" alt="기본형 int a의 값 10이 int b로 복사된 뒤 b를 20으로 변경해도 a는 10을 유지하는 구조" />
+
+종이에 숫자 10을 적고, 다른 종이에 똑같이 10을 적은 것과 같습니다.
+
+한쪽 종이의 숫자를 지운다고 다른 종이의 숫자가 바뀌지는 않습니다.
+
+### **참조형은 참조값을 복사한다**
+
+이번에는 주소를 저장하는 클래스를 만들어 보겠습니다.
+
+```java
+public class Address {
+    private String value;
+    public Address(String value) {
+        this.value = value;
+    }
+    public void setValue(String value) {
+        this.value = value;
+    }
+    public String getValue() {
+        return value;
+    }
+}
+```
+
+```java
+Address a = new Address("서울");
+Address b = a;
+b.setValue("부산");
+System.out.println(a.getValue()); // 부산
+System.out.println(b.getValue()); // 부산
+```
+
+분명히 `b`의 주소만 변경했는데 `a`의 주소도 변경됐습니다.
+
+왜 그럴까요?
+
+`Address b = a`는 객체 자체를 복사하는 코드가 아니기 때문입니다.
+
+객체를 찾아갈 수 있는 참조값을 복사합니다.
+
+<LearnDiagram name="immutable-object/02" alt="Address a와 Address b가 같은 참조값 x001을 공유해 하나의 Address 객체를 함께 가리키는 구조" />
+
+쉽게 말하면 집 열쇠를 복사한 것과 같습니다.
+
+열쇠는 두 개지만 집은 하나입니다.
+
+한 사람이 집 내부를 바꾸면 다른 열쇠를 가지고 있는 사람도 바뀐 집을 보게 됩니다.
+
+| 구분 | 기본형 | 참조형 |
+| --- | --- | --- |
+| 대표 타입 | `int`, `double` | `Address`, `String` |
+| 변수에 저장하는 것 | 실제 값 | 참조값 |
+| 대입할 때 | 실제 값 복사 | 참조값 복사 |
+| 객체 공유 | 해당 없음 | 가능 |
+| 내부 상태 변경의 영향 | 독립적 | 공유한 변수에도 영향 가능 |
+
+**자바의 모든 변수 대입은 값을 복사합니다.**
+
+기본형은 실제 값을 복사하고, 참조형은 참조값을 복사할 뿐입니다.
+
+## **공유 참조와 사이드 이펙트**
+
+**사이드 이펙트(Side Effect)란** 어떤 작업을 수행했을 때 본래 의도한 작업 외에 추가적인 효과가 발생하는 것을 말합니다.
+
+이번 예제에서는 다음과 같습니다.
+
+- 의도한 결과: `b`의 주소를 부산으로 변경
+- 의도하지 않은 결과: `a`의 주소도 부산으로 변경
+
+위처럼 작은 코드에서는 문제가 바로 보이지만
+
+실제 프로젝트에서는 수많은 객체와 메서드가 연결되어 있습니다.
+
+예를 들어 다음 코드를 봅시다.
+
+```java
+Address a = new Address("서울");
+Address b = a;
+change(b, "부산");
+System.out.println(a.getValue()); // 부산
+```
+
+```java
+private static void change(Address address, String changeAddress) {
+    address.setValue(changeAddress);
+}
+```
+
+다른 개발자가 만든 `change()` 메서드에서 객체의 상태를 변경해 버릴 수도 있습니다.
+
+호출하는 코드만 보고는 어디에서 값이 변경됐는지 파악하기 어려워집니다.
+
+이런 버그가 복잡한 서비스에 들어가면 디버깅 난이도가 급격히 올라갑니다.
+
+해결 방법은 간단합니다.
+
+### **객체를 따로 생성한다**
+
+```java
+Address a = new Address("서울");
+Address b = new Address("서울");
+b.setValue("부산");
+```
+
+이렇게 하면 두 변수가 서로 다른 객체를 참조하므로 문제가 해결됩니다.
+
+이처럼 단순하게 서로 다른 객체를 참조해서, 같은 객체를 공유하지 않으면 문제가 해결됩니다.
+
+쉽게 이야기해서 여러 변수가 하나의 객체를 공유하지 않으면 지금까지 설명한 문제들이 발생하지 않습니다.
+
+```java
+Address b = a;
+```
+
+하지만 자바에서는 이런 코드를 작성하지 못하게 막을 방법이 없습니다.
+
+그럼 공유 참조로 인해 발생하는 문제를 해결할 수 없는 것일까요?
+
+단순히 개발자가 공유 참조 문제가 발생하지 않도록 조심해서 코드를 작성해야 할까요?
+
+아닙니다.
+
+이를 위해 등장한 것이 불변 객체의 개념입니다.
+
+## **불변 객체**
+
+지금까지 발생한 문제를 잘 생각해보면 공유하면 안 되는 객체를 여러 변수에서 공유했기 때문에 발생한 문제입니다.
+
+하지만 앞서 살펴보았듯이 객체의 공유를 막을 수 있는 방법은 없습니다.
+
+그런데 사이드 이펙트의 더 근본적인 원인을 고려해보면, 정확히는 객체를 공유하는 것 자체는 문제가 아닙니다.
+
+문제의 직접적인 원인은 **공유된 객체의 값을 변경한 것**에 있습니다.
+
+```java
+Address a = new Address("서울");
+Address b = a;
+```
+
+여기까지는 문제가 없습니다.
+
+오히려 `"서울"`이라는 `Address` 인스턴스를 `a`와 `b`가 함께 사용하는 것이
+
+각각 인스턴스를 사용하는 것보다 메모리와 성능상 더 효율적입니다.
+
+진짜 문제는 이후에 `b`가 공유 참조하는 인스턴스의 값을 변경하기 때문에 발생합니다.
+
+```java
+b.setValue("부산");
+```
+
+문제의 직접적인 원인은 공유될 수 있는 `Address` 객체의 값을 다음과 같이 어디선가 변경했기 때문입니다.
+
+공유를 막을 수 없다면, 변경을 막으면 됩니다.
+
+### 불변 객체 도입
+
+객체의 상태(객체 내부의 값, 필드, 멤버 변수)가 변하지 않는 객체를 불변 객체(Immutable Object)라고 합니다.
+
+앞에서 만든 `Address` 클래스를 불변 객체로 바꿔보겠습니다.
+
+```java
+public class ImmutableAddress {
+    private final String value;
+    public ImmutableAddress(String value) {
+        this.value = value;
+    }
+    public String getValue() {
+        return value;
+    }
+}
+```
+
+기존 클래스에서 크게 두 가지가 변경됐습니다.
+
+| 기존 Address | ImmutableAddress |
+| --- | --- |
+| `private String value` | `private final String value` |
+| `setValue()` 존재 | `setValue()` 제거 |
+| 생성 이후 변경 가능 | 생성 이후 변경 불가능 |
+
+`final`을 사용해서 필드의 재할당을 막고, 값을 변경하는 메서드를 제거했습니다.
+
+이제 생성자를 통해 초기값을 설정하면 이후에는 내부 주소를 변경할 수 없습니다.
+
+한번 실행해봅시다.
+
+```java
+ImmutableAddress a = new ImmutableAddress("서울");
+ImmutableAddress b = a;
+// b.setValue("부산"); // 컴파일 오류
+b = new ImmutableAddress("부산");
+System.out.println(a.getValue()); // 서울
+System.out.println(b.getValue()); // 부산
+```
+
+객체 공유까진 성공했지만 공유된 객체를 바꾸려고 하자 컴파일 오류가 납니다.
+
+따라서 어쩔 수 없이 새로운 `ImmutableAddress("부산")` 인스턴스를 생성해서 `b`에 대입합니다.
+
+이렇게 불변이라는 단순한 제약을 사용해서 사이드 이펙트라는 큰 문제를 막을 수 있습니다.
+
+불변 객체가 있으면 가변 객체도 있을까요?
+
+네 있습니다.
+
+가변은 이름 그대로 처음 만든 이후 상태가 변할 수 있다는 뜻입니다.
+
+우리가 원래 만든 `Address`가 가변 클래스입니다.
+
+이 클래스로 객체를 생성하면 가변 객체가 됩니다.
+
+### 불변 객체 **예제**
+
+조금 더 복잡하고 의미 있는 예제를 통해서 불변 객체의 사용 예를 확인해봅시다.
+
+회원 A와 회원 B가 모두 서울에 살고 있다고 가정하겠습니다.
+
+앞의 `Address`와 `ImmutableAddress` 클래스를 그대로 사용합니다.
+
+```java
+public class MemberV1 {
+    private String name;
+    private Address address;
+    public MemberV1(String name, Address address) {
+        this.name = name;
+        this.address = address;
+    }
+    public Address getAddress() {
+        return address;
+    }
+    public void setAddress(Address address) {
+        this.address = address;
+    }
+}
+```
+
+```java
+Address address = new Address("서울");
+MemberV1 memberA = new MemberV1("회원A", address);
+MemberV1 memberB = new MemberV1("회원B", address);
+
+memberB.getAddress().setValue("부산");
+```
+
+회원 객체를 각각 생성해서 안심하고 있었지만 회원 내부의 주소 객체는 공유하고 있는 상태입니다.
+
+<LearnDiagram name="immutable-object/03" alt="memberA와 memberB가 같은 Address x001 객체를 공유해 부산으로 변경 시 두 회원 모두 영향을 받는 구조" />
+
+```java
+public class MemberV2 {
+    private String name;
+    private ImmutableAddress address;
+    public MemberV2(String name, ImmutableAddress address) {
+        this.name = name;
+        this.address = address;
+    }
+    public ImmutableAddress getAddress() {
+        return address;
+    }
+    public void setAddress(ImmutableAddress address) {
+        this.address = address;
+    }
+}
+```
+
+회원 클래스가 `Address` 대신 `ImmutableAddress`를 사용하도록 변경합니다.
+
+```java
+ImmutableAddress address = new ImmutableAddress("서울");
+MemberV2 memberA = new MemberV2("회원A", address);
+MemberV2 memberB = new MemberV2("회원B", address);
+
+//memberB.getAddress().setValue("부산"); //컴파일 오류
+memberB.setAddress(new ImmutableAddress("부산"));
+```
+
+이젠 개발자가 회원 객체를 따로 만들어서 안심하고 있어도
+
+자바에서 ‘너 주소 객체도 따로 만들어야 돼’라고 알려줍니다.
+
+<LearnDiagram name="immutable-object/04" alt="memberA는 불변 주소 x001(서울)을 유지하고 memberB는 새 불변 주소 x002(부산)를 참조하는 구조" />
+
+회원은 가변인데 주소는 불변이어도 되나요?
+
+됩니다. 오히려 이번 예제에서 중요한 설계입니다.
+
+- `MemberV2`: 회원은 이사를 갈 수 있으므로 주소 필드를 변경할 수 있습니다.
+- `ImmutableAddress`: 주소라는 값 자체는 변경하지 않고 유지합니다.
+
+즉, 모든 객체를 불변으로 만들 필요는 없습니다.
+
+변경되어야 하는 객체와 변경되면 안 되는 객체를 구분해서 설계하면 됩니다.
+
+### 불변 객체 - 값 변경
+
+불변 객체를 사용하지만 그래도 값을 변경해야 하는 메서드가 필요하면 어떻게 해야 할까요?
+
+예를 들어서 숫자를 더하거나 날짜를 계산하는 기능은 어떻게 구현할까요?
+
+```java
+public class ImmutableObj {
+    private final int value;
+    public ImmutableObj(int value) {
+        this.value = value;
+    }
+    public ImmutableObj add(int addValue) {
+        int result = value + addValue;
+        return new ImmutableObj(result);
+    }
+    public int getValue() {
+        return value;
+    }
+}
+```
+
+```java
+ImmutableObj obj1 = new ImmutableObj(10);
+ImmutableObj obj2 = obj1.add(20);
+System.out.println(obj1.getValue()); // 10
+System.out.println(obj2.getValue()); // 30
+```
+
+기존 객체 내부의 값을 변경하는 것은 불가능합니다.
+
+대신 기존 객체 내부의 값을 변경한 것을 다른 객체가 받으면 됩니다.
+
+여기서 주의해야 할 점이 있습니다.
+
+다음 코드는 어떻게 동작할까요?
+
+```java
+ImmutableObj obj1 = new ImmutableObj(10);
+obj1.add(20);
+System.out.println(obj1.getValue());
+```
+
+결과는 `30`이 아니라 `10`입니다.
+
+계산 결과인 30을 가진 새로운 객체는 생성됐지만 반환값을 어디에도 저장하지 않았습니다.
+
+<LearnDiagram name="immutable-object/05" alt="obj1이 x001(10)을 계속 참조하고 반환값을 받지 않은 x002(30) 객체는 참조되지 않아 GC 대상이 되는 구조" />
+
+이렇게 아무 곳에서도 참조되지 않은(사용되지 않는) 객체는 자바가 알아서 삭제합니다.
+
+## **문제와 풀이**
+
+### **문제**
+
+다음 `MyDate` 클래스는 가변 객체입니다.
+
+여러 변수가 하나의 `MyDate` 객체를 공유하면, 한쪽에서 날짜를 변경했을 때 다른 쪽의 날짜도 변경되는 사이드 이펙트가 발생합니다.
+
+이를 불변 객체로 설계하여 해결하세요.
+
+```java
+package lang.immutable.test;
+public class MyDate {
+    private int year;
+    private int month;
+    private int day;
+    public MyDate(int year, int month, int day) {
+        this.year = year;
+        this.month = month;
+        this.day = day;
+    }
+    public void setYear(int year) {
+        this.year = year;
+    }
+    public void setMonth(int month) {
+        this.month = month;
+    }
+    public void setDay(int day) {
+        this.day = day;
+    }
+    @Override
+    public String toString() {
+        return year + "-" + month + "-" + day;
+    }
+}
+```
+
+```java
+package lang.immutable.test;
+public class MyDateMain {
+    public static void main(String[] args) {
+        MyDate date1 = new MyDate(2024, 1, 1);
+        MyDate date2 = date1;
+        System.out.println("date1 = " + date1);
+        System.out.println("date2 = " + date2);
+        System.out.println("2025 -> date1");
+        date1.setYear(2025);
+        System.out.println("date1 = " + date1);
+        System.out.println("date2 = " + date2);
+    }
+}
+```
+
+```text
+date1 = 2024-1-1
+date2 = 2024-1-1
+2025 -> date1
+date1 = 2025-1-1
+date2 = 2025-1-1
+```
+
+```text
+date1 = 2024-1-1
+date2 = 2024-1-1
+2025 -> date1
+date1 = 2025-1-1
+date2 = 2024-1-1
+```
+
+### **풀이**
+
+## 정리
+
+지금까지 왜 이렇게 불변 객체 이야기를 많이 했을까요?
+
+자바에서 가장 많이 사용되는 `String` 클래스가 바로 불변 객체이기 때문입니다.
+
+뿐만 아니라 자바에서 기본으로 제공하는 수많은 클래스(`Integer`, `LocalDate` 등)가 불변으로 설계되어 있습니다.
+
+따라서 불변 객체가 필요한 이유와 원리를 제대로 이해해야, 이런 기본 클래스들도 제대로 이해할 수 있습니다.
+
+위에서 언급했다시피 모든 클래스를 불변으로 만드는 것은 아닙니다.
+
+예를 들어서 회원 클래스의 경우 회원의 여러 속성을 변경할 수 있어야 합니다.
+
+가변 클래스가 더 일반적이고,
+
+불변 클래스는 값을 변경하면 안 되는 특별한 경우에 만들어서 사용한다고 생각하면 됩니다.
+
+때로는 같은 기능을 하는 클래스를 하나는 불변으로 하나는 가변으로 각각 만드는 경우도 있습니다.
+
+클래스를 불변으로 설계하는 이유는 이뿐만이 아닙니다.
+
+- 캐시 안정성
+- 멀티스레드 안전성
+- 엔티티의 값 타입
+
+아직 깊게 공부할 필요는 없지만, 백엔드 개발 관점에서 조금만 연결해 보겠습니다.
+
+<LearnDiagram name="immutable-object/06" alt="캐시 안정성, 멀티스레드 안전성, JPA 값 타입 관점에서 불변 객체를 설계하는 이유 요약" />
+
+지금은 이런 부분을 다 이해할 수 없습니다.
+
+관련 내용을 학습하다 보면 자연스럽게 이번에 배운 불변 객체가 떠오르면서 관련된 내용을 본질적으로 더 잘 이해할 수 있을 것입니다.
+
+프로그래밍을 더 깊이 있게 학습할수록 다양한 불변 클래스 이용 사례를 만나고 이해하게 됩니다.
+
+따라서 지금은 불변 클래스가 어디에 사용되고, 어떻게 활용되는지보다는 불변 클래스의 원리를 이해하는 정도면 충분합니다.
+
+### **추가로 알아둘 점 - final이면 무조건 불변일까?**
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+public class Team {
+    private final List<String> members = new ArrayList<>(List.of("회원A"));
+
+    public void changeMembers() {
+        // members = new ArrayList<>(); // final이므로 컴파일 오류
+    }
+
+    public List<String> getMembers() {
+        return members;
+    }
+}
+```
+
+```java
+public class TeamMain {
+    public static void main(String[] args) {
+        Team team = new Team();
+        System.out.println(team.getMembers()); //[회원A]
+
+        team.getMembers().add("회원B");
+        System.out.println(team.getMembers()); //[회원A, 회원B]
+    }
+}
+```
+
+`final`을 사용했지만 내부 리스트에 데이터를 추가할 수 있습니다.
+
+`final`은 `members`가 다른 `ArrayList` 객체를 참조하는 것을 막을 뿐,
+
+현재 참조하고 있는 `ArrayList`의 내부 상태 변경까지 막지는 않습니다.
+
+따라서 제대로 된 불변 객체를 설계하려면 내부의 가변 객체까지 고려해야 합니다.
+
+필요에 따라 방어적 복사, 불변 컬렉션, 상속 제한 등을 사용합니다.
+
+지금은 이 정도만 알아두면 충분합니다.

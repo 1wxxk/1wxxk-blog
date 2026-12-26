@@ -94,6 +94,63 @@ export const learnSeries: Series[] = [
     ],
   },
   {
+    slug: "java-intermediate-1",
+    topic: "Java",
+    title: "Java 중급 1",
+    description:
+      "Object와 불변 객체, String, 래퍼·열거형, 날짜와 시간, 중첩 클래스, 예외 처리까지 자바 핵심 라이브러리의 동작 원리를 이해합니다.",
+    lessons: [
+      {
+        slug: "object-class",
+        title: "Object 클래스",
+        description:
+          "모든 클래스의 최상위 부모 Object, 다형성과 toString()·equals()의 동작.",
+      },
+      {
+        slug: "immutable-object",
+        title: "불변 객체",
+        description:
+          "공유 참조의 사이드 이펙트를 막고 값을 안전하게 다루는 불변 설계.",
+      },
+      {
+        slug: "string-class",
+        title: "String 클래스",
+        description:
+          "문자열 풀, 불변성, 주요 메서드와 StringBuilder·메서드 체이닝.",
+      },
+      {
+        slug: "wrapper-and-class",
+        title: "래퍼 클래스와 Class 클래스",
+        description:
+          "기본형의 한계를 보완하는 래퍼 클래스, 박싱·캐싱과 Class·System·Math.",
+      },
+      {
+        slug: "enum",
+        title: "열거형 (ENUM)",
+        description:
+          "타입 안전 열거형 패턴에서 자바 Enum의 구조, 메서드와 리팩토링까지.",
+      },
+      {
+        slug: "date-and-time",
+        title: "날짜와 시간",
+        description:
+          "LocalDateTime, ZonedDateTime, Instant, Duration·Period와 파싱·포맷팅.",
+      },
+      {
+        slug: "nested-and-inner-class",
+        title: "중첩 클래스와 내부 클래스",
+        description:
+          "정적 중첩·내부·지역·익명 클래스와 지역 변수 캡처의 동작 원리.",
+      },
+      {
+        slug: "exception-handling",
+        title: "예외 처리",
+        description:
+          "예외 계층, 체크·언체크 예외, 예외 전파와 try-with-resources 실무 활용.",
+      },
+    ],
+  },
+  {
     slug: "spring-boot",
     topic: "Spring Boot",
     title: "Spring Boot",
