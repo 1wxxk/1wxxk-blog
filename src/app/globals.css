@@ -3005,6 +3005,12 @@ html[data-theme-transition="light"]::view-transition-new(root) {
 .portfolio-card-actions .portfolio-more {
   margin-top: 0;
 }
+.portfolio-sub-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 .portfolio-sub-link {
   display: inline-flex;
   align-items: center;

@@ -35,8 +35,13 @@ export default async function ProjectPage({
   const p = projects.find((p) => p.slug === slug);
   if (!p) notFound();
   const story = projectStories[p.slug];
+  const portalHref = "portal" in p ? p.portal : "";
   return (
-    <article className="wrap project-detail portfolio-detail" data-pagefind-body data-pagefind-meta="kind:프로젝트">
+    <article
+      className="wrap project-detail portfolio-detail"
+      data-pagefind-body
+      data-pagefind-meta="kind:프로젝트"
+    >
       <header className="page-intro portfolio-detail-header">
         <Link className="breadcrumb" href="/projects">
           <ArrowLeft size={13} /> Projects
@@ -77,7 +82,7 @@ export default async function ProjectPage({
             </>
           )}
         </div>
-        {(p.github || p.service) && (
+        {(p.github || p.service || portalHref) && (
           <div className="hero-actions portfolio-actions">
             {p.service && (
               <a
@@ -87,12 +92,13 @@ export default async function ProjectPage({
                   ? { target: "_blank", rel: "noreferrer" }
                   : {})}
               >
-                {p.slug === "replynoti"
-                  ? "다운로드"
-                  : p.slug === "my-cheongyak"
-                    ? "설계문서 포털 열기"
-                    : "서비스 보기"}{" "}
+                {p.slug === "replynoti" ? "다운로드" : "서비스 보기"}{" "}
                 <ArrowUpRight size={15} />
+              </a>
+            )}
+            {portalHref && (
+              <a className="button" href={portalHref}>
+                설계문서 포털 <ArrowUpRight size={15} />
               </a>
             )}
             {p.github && (

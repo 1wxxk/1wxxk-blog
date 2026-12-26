@@ -5,7 +5,7 @@ import { ProjectGrid } from "@/components/project-grid";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "NEMO, AImong, ReplyNoti — 직접 만든 제품과 기술적 문제 해결 기록.",
+    "마이청약, ReplyNoti, AImong, NEMO — 직접 만든 제품과 기술적 문제 해결 기록.",
   alternates: { canonical: "/projects" },
 };
 

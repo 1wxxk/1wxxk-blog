@@ -17,6 +17,8 @@ import {
 } from "./ui-helpers.js";
 import { renderMyWorkPanel, renderSnapshotNotice } from "./views-issues.js";
 
+const LIVE_SERVICE_URL = "https://mycheongyak.1wxxk.com";
+
 const NAV_GROUPS = [
   {
     label: "작업",
@@ -148,7 +150,7 @@ export function renderLayoutFooter(portalData, storageWarning = false) {
     '<footer class="site-footer">',
     '<div class="footer-inner">',
     '<div class="footer-meta">',
-    `<p>원본 백엔드: <a href="${esc(repoUrl)}" target="_blank" rel="noreferrer">kt-techup-back1/my-cheongyak</a> · 기준 커밋 <a href="${esc(repoUrl)}/commit/${esc(fullSha)}" target="_blank" rel="noreferrer"><code>${esc(sha)}</code></a> (${esc(genDate)})</p>`,
+    `<p>배포 서비스: <a href="${LIVE_SERVICE_URL}" target="_blank" rel="noreferrer">mycheongyak.1wxxk.com</a> · 원본 백엔드: <a href="${esc(repoUrl)}" target="_blank" rel="noreferrer">kt-techup-back1/my-cheongyak</a> · 기준 커밋 <a href="${esc(repoUrl)}/commit/${esc(fullSha)}" target="_blank" rel="noreferrer"><code>${esc(sha)}</code></a> (${esc(genDate)})</p>`,
     "<p class=\"muted\">기계 추출 사실(클래스·TODO·Flyway·OpenAPI)과 학습 해설을 분리 관리하며, 미구현 기능은 실제 상태(501/후속 초안) 그대로 표기합니다.</p>",
     warnHtml,
     "</div>",
@@ -301,7 +303,8 @@ export function renderHomeView(portalData, state, ctx = null) {
     '<div class="section-head"><h2>팀 진행 현황</h2><a class="text-link" href="#/features">전체 트랙·후속 MVP 보기 →</a></div>',
     `<div class="track-grid">${cardsHtml}</div>`,
     "</section>",
-    '<section class="home-block home-links" aria-label="GitHub 바로가기">',
+    '<section class="home-block home-links" aria-label="배포 서비스와 GitHub 바로가기">',
+    `<a class="btn sm primary" href="${LIVE_SERVICE_URL}" target="_blank" rel="noreferrer">배포 서비스 ${ICONS.external}</a>`,
     `<a class="btn sm" href="${esc(repoUrl)}/issues" target="_blank" rel="noreferrer">GitHub 이슈 ${ICONS.external}</a>`,
     portalData.sourceProjectUrl ? `<a class="btn sm" href="${esc(portalData.sourceProjectUrl)}" target="_blank" rel="noreferrer">GitHub Projects ${ICONS.external}</a>` : "",
     `<a class="btn sm" href="${esc(repoUrl)}/pulls" target="_blank" rel="noreferrer">Pull Requests ${ICONS.external}</a>`,

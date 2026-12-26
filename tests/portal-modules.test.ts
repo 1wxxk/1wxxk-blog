@@ -589,6 +589,7 @@ test("view renderers produce accessible, progressive-disclosure HTML for all rou
   const homeHtml = renderHomeView(data, st);
   assert.match(homeHtml, new RegExp(shortSha));
   assert.match(homeHtml, /내 작업/);
+  assert.match(homeHtml, /https:\/\/mycheongyak\.1wxxk\.com/);
   assert.match(renderHomeView({}, {}), /develop/);
 
   const startHtml = renderStartView(data, {
@@ -870,7 +871,9 @@ test("view renderers produce accessible, progressive-disclosure HTML for all rou
     renderGlossaryView(data, "없는용어xyz"),
     /일치하는 용어가 없습니다/,
   );
-  assert.match(renderLayoutFooter(data, false), new RegExp(shortSha));
+  const footerHtml = renderLayoutFooter(data, false);
+  assert.match(footerHtml, new RegExp(shortSha));
+  assert.match(footerHtml, /https:\/\/mycheongyak\.1wxxk\.com/);
   assert.match(renderLayoutFooter({}, true), /storage-warn/);
   assert.equal(renderSearchModalHtml("", [], false), "");
   assert.match(renderSearchModalHtml("", [], true), /empty-state/);
