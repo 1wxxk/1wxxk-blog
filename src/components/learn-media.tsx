@@ -4,7 +4,7 @@ import type { LearnDiagramName } from "./learn-diagrams/names";
 
 function assertHtmlMediaPath(src: string) {
   const pattern =
-    /^\/learn-media\/java-basics\/[a-z0-9-]+\/[A-Za-z0-9_-]+\.html$/;
+    /^\/learn-media\/[a-z0-9-]+\/[a-z0-9-]+\/[A-Za-z0-9_-]+\.html$/;
   if (!pattern.test(src)) throw new Error(`Invalid Learn media path: ${src}`);
 }
 

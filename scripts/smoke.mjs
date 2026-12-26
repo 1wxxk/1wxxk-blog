@@ -24,6 +24,16 @@ const paths = [
     "polymorphism-in-practice",
     "polymorphism-and-design",
   ].map((slug) => `/learn/java-basics/${slug}`),
+  ...[
+    "object-class",
+    "immutable-object",
+    "string-class",
+    "wrapper-and-class",
+    "enum",
+    "date-and-time",
+    "nested-and-inner-class",
+    "exception-handling",
+  ].map((slug) => `/learn/java-intermediate-1/${slug}`),
   "/lab",
   "/lab/n-plus-one",
   "/lab/concurrency",
@@ -49,7 +59,10 @@ for (const path of paths) {
       "post list in /blog HTML",
     );
   }
-  if (path.startsWith("/learn/java-basics/")) {
+  if (
+    path.startsWith("/learn/java-basics/") ||
+    path.startsWith("/learn/java-intermediate-1/")
+  ) {
     assert.ok(!text.includes("학습 글 준비 중"), `published ${path}`);
     assert.ok(!text.includes("비공개 검수용"), `no private banner ${path}`);
     assert.ok(
@@ -104,6 +117,7 @@ for (const filename of [
 }
 for (const path of [
   "/learn-media/java-basics/classes-and-data/07-quiz-blog.html",
+  "/learn-media/java-intermediate-1/object-class/09-object-to-string-blog.html",
 ]) {
   const media = await fetch(`${base}${path}`);
   assert.equal(media.status, 200, path);

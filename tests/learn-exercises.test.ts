@@ -8,15 +8,19 @@ import {
   parseExerciseHeight,
 } from "../src/lib/exercise-height";
 
-const mediaRoot = path.resolve("public/learn-media/java-basics");
+const mediaRoot = path.resolve("public/learn-media");
 
 async function exerciseFiles() {
   const files: string[] = [];
-  for (const dir of await readdir(mediaRoot, { withFileTypes: true })) {
-    if (!dir.isDirectory()) continue;
-    for (const entry of await readdir(path.join(mediaRoot, dir.name))) {
-      if (entry.endsWith(".html"))
-        files.push(path.join(mediaRoot, dir.name, entry));
+  for (const series of await readdir(mediaRoot, { withFileTypes: true })) {
+    if (!series.isDirectory()) continue;
+    const seriesDir = path.join(mediaRoot, series.name);
+    for (const lesson of await readdir(seriesDir, { withFileTypes: true })) {
+      if (!lesson.isDirectory()) continue;
+      const lessonDir = path.join(seriesDir, lesson.name);
+      for (const entry of await readdir(lessonDir)) {
+        if (entry.endsWith(".html")) files.push(path.join(lessonDir, entry));
+      }
     }
   }
   return files.sort();
@@ -45,7 +49,7 @@ test("exercise height messages are validated and clamped", () => {
 
 test("every exercise reports its height and shares the blog typography", async () => {
   const files = await exerciseFiles();
-  assert.equal(files.length, 15);
+  assert.equal(files.length, 28);
   for (const file of files) {
     const html = await readFile(file, "utf8");
     const name = path.relative(mediaRoot, file);

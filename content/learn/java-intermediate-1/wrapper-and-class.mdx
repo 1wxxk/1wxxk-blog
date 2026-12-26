@@ -1,0 +1,671 @@
+---
+title: "래퍼 클래스와 Class 클래스"
+draft: false
+reviewed: true
+---
+
+이번 장에서 가장 중요한 것은 **기본형 데이터를 왜 굳이 객체로 만들어서 사용하는가?**
+
+그리고 자바는 실행 중에 어떻게 클래스의 정보를 알아낼 수 있는가?입니다.
+
+앞에서 배웠던 Object 클래스, 불변 객체, String 클래스의 개념도 이번 강의에서 다시 등장합니다.
+
+## **1. 기본형의 한계 1**
+
+자바는 객체 지향 언어입니다.
+
+그런데 자바 안에 객체가 아닌 것이 있습니다.
+
+바로 `int`, `double` 같은 기본형(Primitive type)입니다.
+
+```java
+int value = 10;
+```
+
+이 변수에는 그냥 숫자 10이라는 데이터만 들어 있습니다. 스스로 어떤 기능을 수행할 수는 없습니다.
+
+기본형은 객체가 아니기 때문에 다음과 같은 한계가 있습니다.
+
+#### 객체가 아님
+
+기본형 데이터는 객체가 아니기 때문에 객체 지향 프로그래밍의 장점을 살릴 수 없습니다.
+
+예를 들어 객체는 유용한 메서드를 내장하고 있어 제공이 가능한데, 기본형은 객체가 아니므로 제공할 수 없습니다.
+
+추가로 객체 참조가 필요한 컬렉션 프레임워크를 사용할 수 없습니다. 그리고 제네릭도 사용할 수 없습니다.(이 부분은 뒤에서 설명하겠습니다.)
+
+#### null 값을 가질 수 없음
+
+기본형 데이터 타입은 `null` 값을 가질 수 없습니다.
+
+때로는 데이터가 `없음`이라는 상태를 나타내야 할 필요가 있는데, 기본형은 항상 값을 가지기 때문에 이런 표현을 할 수 없습니다.
+
+기본형의 한계를 코드로 한번 경험해 봅시다.
+
+```java
+public static int compareTo(int value, int target) {
+    if (value < target) {
+        return -1; //왼쪽이 더 작음
+    } else if (value > target) {
+        return 1; //오른쪽이 더 작음
+    } else {
+        return 0; //두 값이 같음
+    }
+}
+```
+
+```java
+int value = 10;
+compareTo(value, 5);  // 1
+compareTo(value, 10); // 0
+compareTo(value, 20); // -1
+```
+
+물론 이렇게 작성해도 정상적으로 동작합니다.
+
+그런데 매번 자기 자신인 `value`를 외부 메서드에 전달해야 합니다. 숫자 자체가 비교 기능을 가지고 있으면 더 편리하지 않을까요?
+
+### **직접 래퍼 클래스 만들기**
+
+`int`를 클래스로 만들어봅시다.
+
+`int`는 클래스가 아니지만, `int` 값을 가지고 클래스를 만들면 됩니다.
+
+다음 코드는 마치 `int`를 클래스로 감싸서 만드는 것처럼 보입니다.
+
+이렇게 특정 기본형을 감싸서(Wrap) 만드는 클래스를 래퍼 클래스(Wrapper class)라고 합니다.
+
+```java
+public class MyInteger {
+    private final int value;
+    public MyInteger(int value) {
+        this.value = value;
+    }
+    public int getValue() {
+        return value;
+    }
+    public int compareTo(int target) {
+        if (value < target) {
+            return -1;
+        } else if (value > target) {
+            return 1;
+        } else {
+            return 0;
+        }
+    }
+}
+```
+
+<LearnDiagram name="wrapper-and-class/01" alt="기본형 int 10을 데이터(int value = 10)와 기능(getValue(), compareTo())을 함께 담은 MyInteger 객체로 감싸는 구조" />
+
+이제 숫자와 숫자를 다루는 기능을 하나의 객체로 묶었습니다.
+
+```java
+MyInteger myInteger = new MyInteger(10);
+myInteger.compareTo(5);  // 1
+myInteger.compareTo(10); // 0
+myInteger.compareTo(20); // -1
+```
+
+| 기존 기본형 | 직접 만든 래퍼 클래스 |
+| --- | --- |
+| `compareTo(value, 5)` | `myInteger.compareTo(5)` |
+| 데이터만 존재 | 데이터와 기능이 함께 존재 |
+| 외부 메서드에 의존 | 객체 스스로 기능 제공 |
+
+이게 앞에서 배웠던 **캡슐화**입니다.
+
+그리고 `private final int value`를 사용했다는 것도 보셔야 합니다. 앞에서 배운 불변 객체 설계도 그대로 적용한 것입니다.
+
+## **2. 기본형의 한계 2**
+
+### **기본형은 값이 없다는 것을 표현할 수 없다**
+
+앞에서 봤던 기본형이 null 값을 가질 수 없는 불편함을 코드로 느껴봅시다.
+
+찾는 값이 있으면 해당 숫자를 반환하고, 없으면 `-1`을 반환한다고 가정하겠습니다.
+
+```java
+private static int findValue(int[] intArr, int target) {
+    for (int value : intArr) {
+        if (value == target) {
+            return value;
+        }
+    }
+    return -1;
+}
+```
+
+그런데 문제가 생깁니다.
+
+```java
+findValue(intArr, -1);  // -1
+findValue(intArr, 100); // -1
+```
+
+첫 번째는 실제로 값을 찾았고, 두 번째는 값을 찾지 못했습니다. 그런데 반환값이 똑같습니다.
+
+`-999`를 반환하도록 바꿔도 배열에 `-999`가 있으면 똑같은 문제가 생깁니다.
+
+### **래퍼 클래스로 해결**
+
+앞에서 만든 `MyInteger`를 사용하면 값이 없을 때 `null`을 반환할 수 있습니다.
+
+```java
+private static MyInteger findValue(MyInteger[] intArr, int target) {
+    for (MyInteger myInteger : intArr) {
+        if (myInteger.getValue() == target) {
+            return myInteger;  //있으면 해당 숫자 반환
+        }
+    }
+    return null;  //없으면 null 반환
+}
+```
+
+이제 값을 찾지 못했다는 것을 명확하게 구분할 수 있습니다.
+
+## **자바 래퍼 클래스**
+
+앞에서 직접 `MyInteger`를 만들었는데, 개발자마다 이런 클래스를 만들 필요는 없습니다.
+
+자바가 이미 만들어 놨습니다.
+
+| 기본형 | 래퍼 클래스 |
+| --- | --- |
+| `byte` | `Byte` |
+| `short` | `Short` |
+| `int` | `Integer` |
+| `long` | `Long` |
+| `float` | `Float` |
+| `double` | `Double` |
+| `char` | `Character` |
+| `boolean` | `Boolean` |
+
+래퍼 클래스는 크게 다음과 같은 특징을 가집니다.
+
+- 기본형 데이터를 내부에 가지고 있습니다.
+- 불변 객체입니다.
+- 객체이므로 메서드를 사용할 수 있습니다.
+- `null`을 표현할 수 있습니다.
+- 객체 간 값 비교는 `equals()`를 사용합니다.
+
+### **박싱(Boxing)과 언박싱(Unboxing)**
+
+기본형을 래퍼 클래스로 변경하는 것을 마치 박스에 물건을 넣은 것 같다고 해서 **박싱(Boxing)**이라고 합니다.
+
+반대로 래퍼 클래스에 들어있는 기본형 값을 다시 꺼내는 것을 언박싱(Unboxing)이라고 합니다.
+
+숫자를 택배 상자에 넣고 꺼낸다고 생각하면 쉽습니다.
+
+<LearnDiagram name="wrapper-and-class/02" alt="기본형 int 10을 valueOf(10)으로 Integer 객체에 담는 박싱과 intValue()로 다시 꺼내는 언박싱의 양방향 흐름" />
+
+```java
+// 박싱: 기본형 → 객체
+Integer boxed = Integer.valueOf(10);
+// 언박싱: 객체 → 기본형
+int unboxed = boxed.intValue();
+```
+
+과거에는 다음처럼 객체를 생성했습니다.
+
+```java
+Integer num = new Integer(10);
+```
+
+하지만 이 생성자는 제거 예정으로 지정된 방식이므로 사용하지 않는 것이 좋습니다.
+
+대신 `Integer.valueOf()`를 사용합니다.
+
+객체화한다는 `new Integer(10)`가 더 직관적으로 느껴지는데
+
+왜 `valueOf()`를 사용할까요?
+
+객체를 매번 새로 만드는 것은 비효율적이기 때문입니다.
+
+앞에서 String 클래스의 문자열 풀을 배웠죠? Integer에도 비슷한 재사용 기능이 있습니다.
+
+`Integer.valueOf()`는 적어도 **-128부터 127까지**의 정수 객체를 캐싱(미리 저장하고 재사용)합니다.
+
+```java
+Integer a = Integer.valueOf(100);
+Integer b = Integer.valueOf(100);
+```
+
+100은 캐시 범위에 있으므로 같은 객체를 반환합니다.
+
+```java
+Integer c = Integer.valueOf(200);
+Integer d = Integer.valueOf(200);
+```
+
+200은 일반적인 기본 캐시 범위 밖이므로 별도의 객체가 만들어질 수 있습니다.
+
+그래서 같은 값이라도 `==` 연산자의 결과가 다를 수 있습니다.
+
+```java
+System.out.println(a == b); // true
+System.out.println(c == d); // false (기본 캐시 설정)
+```
+
+<LearnExercise src="/learn-media/java-intermediate-1/wrapper-and-class/03-integer-cache-blog.html" title="IntegerCache" />
+
+여기서 또 앞에서 배운 동일성과 동등성이 등장합니다.
+
+`==`는 두 래퍼 객체의 참조값을 비교하고, `equals()`는 내부 값을 비교합니다.
+
+문자열과 마찬가지로 캐싱 여부에 의존하지 말고 **래퍼 객체끼리 값을 비교할 때는 equals()를 사용하세요.**
+
+### **오토 박싱과 오토 언박싱**
+
+그런데 기본형과 래퍼 클래스 사이를 변환할 때마다 다음처럼 작성하면 귀찮습니다.
+
+```java
+int value = 7;
+Integer boxedValue = Integer.valueOf(value);
+int unboxedValue = boxedValue.intValue();
+```
+
+그래서 자바 5부터 자동으로 변환해 주는 기능을 제공합니다.
+
+```java
+int value = 7;
+Integer boxedValue = value;    // 오토 박싱
+int unboxedValue = boxedValue; // 오토 언박싱
+```
+
+기본형과 참조형은 엄연히 다른데 어떻게 대입이 가능할까요?
+
+**컴파일러가 알아서 변환 코드를 넣어주기 때문입니다.**
+
+<LearnDiagram name="wrapper-and-class/04" alt="개발자가 작성한 오토 박싱·오토 언박싱 코드를 컴파일러가 Integer.valueOf()와 intValue() 호출로 변환해 JVM에서 실행하는 과정" />
+
+자바가 개발자의 편의를 위해 제공하는 문법입니다. 변환 과정 자체가 사라진 것은 아닙니다.
+
+#### **주의할 점: 자동 언박싱과 NPE**
+
+오토 박싱을 잘 생각해보면 다음 코드가 왜 위험한지도 알 수 있습니다.
+
+```java
+Integer value = null;
+int result = value;
+```
+
+컴파일은 정상적으로 되지만 실행하면 `NullPointerException`이 발생합니다.
+
+실질적으로 다음 코드와 같기 때문입니다.
+
+```java
+int result = value.intValue();
+```
+
+`null`인 객체에 메서드를 호출한 것이죠.
+
+```java
+Integer value = null;
+int result = value == null ? 0 : value;
+```
+
+0이 적절한 기본값인 상황이라면 이렇게 처리할 수 있습니다.
+
+```java
+Integer value = null;
+int result = 0;
+if (value != null) {
+    result = value;
+}
+```
+
+### 래퍼 클래스의 주요 메서드
+
+래퍼 클래스가 제공하는 주요 메서드를 알아봅시다.
+
+| 메서드 | 설명 | 사용 예시 | 반환값 | 반환 타입 |
+| --- | --- | --- | --- | --- |
+| `valueOf()` | 기본형을 래퍼 객체로 변환 | `Integer.valueOf(10)` | `10` | `Integer` |
+| `parseInt()` | 문자열을 기본형으로 변환 | `Integer.parseInt("10")` | `10` | `int` |
+| `intValue()` | 래퍼 객체에서 기본형 추출 | `i.intValue()` | `10` | `int` |
+| `compareTo()` | 두 값의 크기 비교 | `i.compareTo(20)` | `-1` | `int` |
+| `equals()` | 두 객체의 내부 값 비교 | `i.equals(10)` | `true` | `boolean` |
+| `sum()` | 두 숫자의 합 | `Integer.sum(10, 20)` | `30` | `int` |
+| `min()` | 두 숫자 중 작은 값 | `Integer.min(10, 20)` | `10` | `int` |
+| `max()` | 두 숫자 중 큰 값 | `Integer.max(10, 20)` | `20` | `int` |
+
+#### **valueOf() vs parseInt()**
+
+가장 헷갈리기 쉬운 부분입니다. 둘의 핵심 차이는 **반환 타입**입니다.
+
+- `valueOf("10")`은 래퍼 타입을 반환합니다.
+- `parseInt("10")`은 기본형을 반환합니다.
+  - `Long.parseLong()`처럼 각 타입마다 문자열을 기본형으로 변환하는 `parseXxx()`가 존재합니다.
+
+### **기본형과 래퍼 클래스의 성능 차이**
+
+이렇게 편리한 래퍼 클래스가 있는데 왜 기본형을 없애지 않았을까요?
+
+**기본형이 메모리와 연산 성능에서 유리하기 때문입니다.**
+
+다음 코드를 실행해서 기본형과 래퍼 클래스의 성능 차이를 비교해봅시다.
+
+```java
+// 래퍼 클래스
+Long sumWrapper = 0L;
+for (int i = 0; i < 1_000_000_000; i++) {
+    sumWrapper += i;  //래퍼 클래스 Long 실행 시간: 1454ms
+}
+```
+
+```java
+// 기본형
+long sumPrimitive = 0;
+for (int i = 0; i < 1_000_000_000; i++) {
+    sumPrimitive += i;  //기본 자료형 long 실행 시간: 318ms
+}
+```
+
+같은 동작인데 기본형 연산이 래퍼 클래스보다 대략 5배 정도 빠른 것을 확인할 수 있습니다.
+
+왜 이런 차이가 발생할까요?
+
+```java
+sumWrapper += i;
+```
+
+위 코드는 개념적으로 다음과 같이 동작합니다.
+
+```java
+sumWrapper = Long.valueOf(sumWrapper.longValue() + i);
+```
+
+기본형은 메모리에서 단순히 그 크기만큼의 공간을 차지하지만
+
+래퍼 클래스의 인스턴스는 내부에 필드로 가지고 있는 기본형의 값뿐만 아니라
+
+자바에서 객체 자체를 다루는 데 필요한 객체 메타데이터를 포함하므로 더 많은 메모리를 사용합니다.
+
+하지만 이 연산은 10억 번의 연산을 수행했을 때의 차이입니다.
+
+기본형이든 래퍼 클래스든 이것을 1회로 환산하면 둘 다 매우 빠르게 수행됩니다.
+
+CPU 연산을 아주 많이 수행하는 특수한 경우가 아니라면 이런 부분을 최적화해도 사막의 모래알 하나만큼의 차이가 날 뿐입니다.
+
+컴퓨터의 성능이 떨어졌던 20년 전이라면 모르겠지만
+
+최신 컴퓨터는 매우 빠르기 때문에 메모리 상에서 발생하는 연산을 몇 번 줄인다고 해도 실질적인 도움이 되지 않는 경우가 많습니다.
+
+**따라서 유지보수 vs 최적화를 고려해야 하는 상황이라면 유지보수하기 좋은 코드를 먼저 고민해야 합니다.**
+
+특히 Spring Boot 웹 애플리케이션에서는 래퍼 클래스 몇 개를 기본형으로 바꾸는 것보다 불필요한 DB 쿼리나 네트워크 요청을 줄이는 것이 훨씬 효과적인 경우가 많습니다.
+
+권장하는 방법은 개발 이후 성능 테스트를 통해 실제 병목을 발견하고 최적화하는 것이 올바른 순서입니다.
+
+## **Class 클래스**
+
+**클래스의 정보를 관리하는 클래스입니다.**
+
+처음 보면 이름부터 이상합니다. 클래스의 클래스라니.
+
+왜 클래스의 클래스라는 것이 필요할까요?
+
+우리가 다음과 같은 클래스를 만들었다고 가정하겠습니다.
+
+```java
+public class Member {
+    private String name;
+    private int age;
+    public void hello() {
+        System.out.println("안녕하세요");
+    }
+}
+```
+
+개발자는 소스 코드를 읽으면 이 클래스에 어떤 필드와 메서드가 있는지 알 수 있습니다.
+
+그런데 실행 중인 프로그램이 직접 이런 정보를 확인하려면 어떻게 해야 할까요?
+
+- 이 객체는 어떤 클래스에서 만들어졌는가?
+- 어떤 필드를 가지고 있는가?
+- 어떤 메서드를 제공하는가?
+- 어떤 인터페이스를 구현했는가?
+- 어떤 애노테이션이 붙어 있는가?
+
+이런 클래스에 관한 정보를 메타데이터(Metadata)라고 합니다.
+
+자바에서는 `Class` 객체를 통해 이 정보를 조회할 수 있습니다.
+
+<LearnDiagram name="wrapper-and-class/05" alt="JVM이 Member.class를 로딩했을 때 실제 데이터를 담은 Member 인스턴스와 타입 메타데이터를 담은 Class 객체의 구분" />
+
+쉽게 이야기하면 Member 객체가 실제 자동차라면, Class 객체는 프로그램에서 조회할 수 있는 자동차의 설계도 정보입니다.
+
+### **Class 객체를 얻는 세 가지 방법**
+
+```java
+// 1. 클래스에서 직접 조회
+Class clazz1 = String.class;
+
+// 2. 인스턴스에서 조회
+Class clazz2 = new String().getClass();
+
+// 3. 문자열로 조회
+Class clazz3 = Class.forName("java.lang.String");
+```
+
+| 방법 | 사용하는 상황 |
+| --- | --- |
+| `String.class` | 클래스 타입을 이미 알고 있을 때 |
+| `obj.getClass()` | 객체는 있지만 실제 타입을 확인해야 할 때 |
+| `Class.forName()` | 클래스 이름을 문자열로 전달받았을 때 |
+
+참고로 `class`는 자바의 예약어라 변수명으로 사용할 수 없습니다. 그래서 개발자들이 관례적으로 `clazz`라는 이름을 사용합니다.
+
+다음 메서드를 통해 클래스의 다양한 정보들을 확인할 수 있습니다.
+
+| 메서드 | 설명 | 사용 예시 | 결과 |
+| --- | --- | --- | --- |
+| `getName()` | 클래스의 전체 이름 조회 | `clazz.getName()` | `java.lang.String` |
+| `getDeclaredFields()` | 해당 클래스에 선언된 모든 필드 조회 | `clazz.getDeclaredFields()` | `value`, `hash` 등 |
+| `getDeclaredMethods()` | 해당 클래스에 선언된 모든 메서드 조회 | `clazz.getDeclaredMethods()` | `equals()`, `length()` 등 |
+| `getSuperclass()` | 부모 클래스 조회 | `clazz.getSuperclass()` | `Object` 클래스 정보 |
+| `getInterfaces()` | 직접 구현한 인터페이스 조회 | `clazz.getInterfaces()` | `Serializable`, `Comparable` 등 |
+
+### **Class 객체를 이용한 인스턴스 생성**
+
+보통 객체를 생성할 때는 다음처럼 작성합니다.
+
+```java
+Hello hello = new Hello();
+```
+
+그런데 Class 객체를 이용하면 다른 방식으로도 생성할 수 있습니다.
+
+코드로 확인해봅시다.
+
+```java
+package lang.clazz;
+public class Hello {
+    public String hello() {
+        return "hello!";
+    }
+}
+```
+
+```java
+Class helloClass = Class.forName("lang.clazz.Hello");
+Hello hello = (Hello) helloClass
+        .getDeclaredConstructor()
+        .newInstance();
+System.out.println(hello.hello());  // hello!
+```
+
+| 메서드 | 설명 | 사용 예시 | 결과 |
+| --- | --- | --- | --- |
+| `getDeclaredConstructor()` | 지정한 매개변수에 해당하는 생성자 조회 | `clazz.getDeclaredConstructor()` | 기본 매개변수 없는 생성자 정보 |
+| `newInstance()` | 조회한 생성자로 인스턴스 생성 | `clazz.getDeclaredConstructor().newInstance()` | 새로운 객체 |
+
+<LearnDiagram name="wrapper-and-class/06" alt="클래스 이름 문자열을 Class.forName(), getDeclaredConstructor(), newInstance() 순으로 호출해 Hello 객체를 동적 생성하는 흐름" />
+
+클래스 이름을 문자열로 받아서 객체를 생성했습니다.
+
+이렇게 `Class`를 사용하면 클래스의 메타 정보를 기반으로 클래스에 정의된 메서드, 필드, 생성자 등을 조회하고,
+
+이들을 통해 객체 인스턴스를 생성하거나 메서드를 호출하는 작업을 할 수 있습니다.
+
+그리고 이런 작업을 리플렉션(Reflection)이라고 합니다.
+
+참고로 애노테이션 정보를 읽어서 특별한 기능을 수행할 수도 있습니다.
+
+최신 프레임워크는 이런 기능을 적극 활용합니다.
+
+지금은 `Class`가 뭔지, 그리고 대략 어떤 기능들을 제공하는지만 알아두면 충분합니다.
+
+지금은 리플렉션을 학습하는 것보다 훨씬 더 중요한 기본기들을 학습해야 합니다.
+
+## **System 클래스**
+
+자바 프로그램이 실행되는 시스템 환경과 관련된 기능을 모아놓은 클래스입니다.
+
+사실 이미 자바를 처음 배울 때부터 사용하고 있었습니다.
+
+```java
+System.out.println("Hello Java!");
+```
+
+이것도 System 클래스의 기능입니다.
+
+| 주요 기능 | 설명 | 사용 예시 | 결과 |
+| --- | --- | --- | --- |
+| 표준 입력 | 사용자 입력을 받는 스트림 | `System.in` | 입력 스트림 |
+| 표준 출력 | 일반 메시지 출력 | `System.out.println("Hello")` | `Hello` |
+| 표준 오류 출력 | 오류 메시지 출력 | `System.err.println("Error")` | `Error` |
+| 현재 시간 조회 | 1970년 1월 1일 UTC 기준 경과 시간(ms) | `System.currentTimeMillis()` | `1703570732276` |
+| 경과 시간 측정 | 임의의 기준점으로부터의 시간(ns) | `System.nanoTime()` | `286372106104583` |
+| 환경 변수 조회 | 운영체제의 환경 변수 조회 | `System.getenv("PATH")` | 환경 변수 PATH 값 |
+| 전체 시스템 속성 조회 | 자바 실행 환경의 설정 정보 조회 | `System.getProperties()` | Java 버전, OS 정보 등 |
+| 특정 시스템 속성 조회 | 특정 설정 정보 조회 | `System.getProperty("java.version")` | `"21.0.1"` |
+| 배열 고속 복사 | 배열의 데이터를 다른 배열로 복사 | `System.arraycopy(src, 0, dest, 0, src.length)` | dest 배열에 데이터 복사 |
+| 프로그램 종료 | 프로그램을 종료하고 OS에 상태 코드 전달 | `System.exit(0)` | 정상 종료 |
+
+`System.currentTimeMillis()`는 현재 시간을 제공하지만
+
+`System.nanoTime()`은 현재 시간이 아니라 운영체제에 의해 정해진 임의의 시간을 기준점으로 합니다.
+
+따라서 두 시간 지점의 경과 시간을 측정할 때만 사용해야 합니다.(성능 테스트)
+
+`System.arraycopy()`는 시스템 레벨에서 최적화된 메모리 복사 연산을 사용합니다.
+
+직접 반복문을 사용해서 복사할 때보다 수 배 이상 빠른 성능을 제공합니다.
+
+`System.exit(0)`은 프로그램을 종료하고 OS에 정상 종료되었다는 상태 코드를 전달합니다.
+
+다만 `System.exit(1)`처럼 `0` 이외의 숫자를 넣으면 종료하는 건 같지만 OS에 비정상으로 종료되었다는 상태 코드를 전달합니다.
+
+## **Math, Random 클래스**
+
+### **Math 클래스**
+
+수학 계산을 직접 구현할 필요 없이 자바가 제공하는 기능을 사용하면 됩니다.
+
+```java
+Math.max(10, 20);  // 20
+Math.min(10, 20);  // 10
+Math.abs(-10);     // 10
+Math.sqrt(4);      // 2.0
+Math.pow(2, 3);    // 8.0
+```
+
+올림, 내림, 반올림도 제공합니다.
+
+| 구분 | 메서드 | 설명 | 사용 예시 | 결과 |
+| --- | --- | --- | --- | --- |
+| 기본 연산 | `abs()` | 절댓값 | `Math.abs(-10)` | `10` |
+| 기본 연산 | `max()` | 최댓값 | `Math.max(10, 20)` | `20` |
+| 기본 연산 | `min()` | 최솟값 | `Math.min(10, 20)` | `10` |
+| 지수 | `pow()` | 거듭제곱 | `Math.pow(2, 3)` | `8.0` |
+| 지수 | `exp()` | 자연상수 e의 거듭제곱 | `Math.exp(1)` | `2.718...` |
+| 로그 | `log()` | 자연로그 | `Math.log(1)` | `0.0` |
+| 로그 | `log10()` | 밑이 10인 로그 | `Math.log10(100)` | `2.0` |
+| 올림 | `ceil()` | 정수 단위 올림 | `Math.ceil(2.1)` | `3.0` |
+| 내림 | `floor()` | 정수 단위 내림 | `Math.floor(2.7)` | `2.0` |
+| 반올림 | `round()` | 가장 가까운 정수로 반올림 | `Math.round(2.5)` | `3` |
+| 반올림 | `rint()` | 가장 가까운 정수로 반올림, 중간값은 짝수 선택 | `Math.rint(2.5)` | `2.0` |
+| 삼각 함수 | `sin()` | 사인 | `Math.sin(0)` | `0.0` |
+| 삼각 함수 | `cos()` | 코사인 | `Math.cos(0)` | `1.0` |
+| 삼각 함수 | `tan()` | 탄젠트 | `Math.tan(0)` | `0.0` |
+| 제곱근 | `sqrt()` | 제곱근 | `Math.sqrt(4)` | `2.0` |
+| 세제곱근 | `cbrt()` | 세제곱근 | `Math.cbrt(27)` | `3.0` |
+| 난수 | `random()` | 0 이상 1 미만의 실수 생성 | `Math.random()` | `0.3742...` (예시) |
+
+전부 외울 필요는 없습니다. 필요한 기능이 있을 때 API 문서를 검색해서 사용하면 됩니다.
+
+참고로 금융이나 금액 계산처럼 정확한 소수 연산이 필요할 때는 `BigDecimal`을 알아두는 것이 좋습니다.
+
+### **Random 클래스**
+
+`Math.random()`도 난수를 만들어주지만, Random 클래스는 더 다양한 기능을 제공합니다.
+
+| 메서드 | 설명 | 사용 예시 | 결과 예시 | 반환 타입 |
+| --- | --- | --- | --- | --- |
+| `nextInt()` | 무작위 정수 생성 | `random.nextInt()` | `-1316070581` | `int` |
+| `nextInt(bound)` | 0 이상 bound 미만의 정수 생성 | `random.nextInt(10)` | `5` (0~9) | `int` |
+| `nextDouble()` | 0.0 이상 1.0 미만의 실수 생성 | `random.nextDouble()` | `0.3773` | `double` |
+| `nextBoolean()` | 무작위 논리값 생성 | `random.nextBoolean()` | `false` | `boolean` |
+
+1부터 특정 숫자의 `int` 범위를 구하는 경우 `nextInt(bound)`의 결과에 `+1`을 하면 됩니다.
+
+예를 들어 주사위를 만들고 싶다면
+
+```java
+random.nextInt(6) + 1;
+```
+
+`nextInt(6)`은 6을 포함하지 않습니다. 따라서 0~5에서 1씩 더해 1~6을 만드는 것입니다.
+
+#### **Seed(시드)**
+
+컴퓨터의 일반적인 난수 생성기는 초기값을 바탕으로 알고리즘을 실행하여 난수를 만들어냅니다.
+
+그 초기값이 시드입니다.
+
+```java
+Random random1 = new Random(1);
+Random random2 = new Random(1);
+System.out.println(random1.nextInt());
+System.out.println(random2.nextInt());
+```
+
+```text
+-1155869325
+-1155869325
+```
+
+시드가 같고 같은 순서로 메서드를 호출하면 동일한 난수열이 만들어집니다.
+
+개발에서도 랜덤한 테스트 데이터를 재현해야 할 때 시드를 고정하면 유용합니다.
+
+실무 보충으로, 인증번호나 보안 토큰처럼 예측할 수 없어야 하는 값에는 일반 `Random`보다 `SecureRandom`을 사용해야 합니다.
+
+## **문제와 풀이**
+
+### 문제
+
+로또 번호를 자동으로 만들어주는 자동 생성기를 작성하세요.
+
+**요구사항**
+
+- 로또 번호는 1 ~ 45 사이의 숫자입니다.
+- 총 6개의 숫자를 뽑아야 합니다.
+- 각 숫자는 중복되면 안 됩니다.
+- 실행할 때마다 일반적으로 다른 결과가 나와야 합니다.
+
+```text
+로또 번호: 11 19 21 35 29 16
+```
+
+사용 개념
+
+- `Random` 클래스
+- 배열(`int[]`)
+- `while`, `for` 반복문
+- `if` 조건문
+- 클래스와 메서드
+
+### **정답**

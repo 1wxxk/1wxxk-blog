@@ -1,0 +1,750 @@
+---
+title: "String 클래스"
+draft: false
+reviewed: true
+---
+
+이번 장에서 가장 중요한 것은 문자열을 다루는 메서드를 외우는 것이 아닙니다.
+
+**String은 왜 불변 객체로 설계되었고, 문자열을 변경할 때 내부적으로 어떤 일이 발생하는지 이해하는 것이 핵심입니다.**
+
+## **왜 String 클래스가 필요한가?**
+
+자바에는 문자 하나를 저장하는 `char` 타입이 있습니다.
+
+```java
+char ch = 'H';
+```
+
+그런데 단어를 저장하려면 어떻게 해야 할까요?
+
+`char`만 사용한다면 배열로 관리해야 합니다.
+
+```java
+char[] chars = {'H', 'e', 'l', 'l', 'o'};
+```
+
+문자열을 비교하거나 합치거나 특정 단어를 찾을 때마다 배열을 직접 조작해야 합니다.
+
+너무 귀찮습니다.
+
+그래서 자바는 문자열 데이터와 문자열을 다루는 기능을 하나로 묶어서 `String` 클래스로 제공합니다.
+
+```java
+String str1 = new String("hello");
+String str = "Hello";
+```
+
+`String`은 클래스이므로 원래는 첫 번째처럼 객체 생성을 해야 하지만
+
+문자열은 굉장히 자주 사용되기 때문에 편의상 자바에서 `"hello"`를 `new String("hello")`로 자동 변경해줍니다.
+
+(`"hello"` 같은 경우, 실제로는 성능 최적화를 위해 문자열 풀을 사용하는데, 이 부분은 뒤에서 설명하겠습니다.)
+
+### **String의 내부 구조**
+
+String은 기본형이 아니라 **참조형 객체**입니다.
+
+내부 구조를 단순화하면 다음과 같습니다.
+
+```java
+public final class String {
+    //문자열 보관
+    private final char[] value; // 자바 9 이전
+    private final byte[] value; // 자바 9 이후
+
+    // 문자열을 다루는 여러 메서드
+    public String concat(String str) {...}
+    ...
+}
+```
+
+원래는 위처럼 내부적으로 `char[]`를 사용했습니다.
+
+자바 9부터는 메모리 효율을 높이기 위해 `byte[]`와 인코딩 구분 정보를 사용합니다.
+
+```java
+String str = "Hello";
+```
+
+`str`에는 `String` 객체의 참조값이 저장되고
+
+`String` 객체의 `value` 안에는 `char[]` 배열 객체의 참조값이 들어갑니다.
+
+`char[]` 배열 객체 안에 가서야 비로소 실제 문자 데이터가 존재합니다.
+
+<LearnDiagram name="string-class/01" alt="스택 영역의 str(x001)이 힙 영역의 String 객체(x001)를 참조하고 내부 value 필드가 char[] 배열(x002)을 가리키는 메모리 구조" />
+
+`String` 클래스는 개발자가 직접 다루기 불편한 `char[]`을 내부로 감추고
+
+`String` 클래스를 사용하는 개발자가 편리하게 문자열을 다룰 수 있도록 다양한 메서드를 제공합니다.
+
+주요 메서드는 다음과 같습니다.
+
+| 메서드 | 설명 | 사용 예시 | 반환값 |
+| --- | --- | --- | --- |
+| `length()` | 문자열의 길이 반환 | `str.length()` | `10` |
+| `charAt(index)` | 특정 인덱스의 문자 반환 | `str.charAt(0)` | `'H'` |
+| `substring(begin, end)` | 특정 범위의 문자열 추출 | `str.substring(0, 5)` | `"Hello"` |
+| `indexOf(str)` | 특정 문자열이 처음 등장하는 위치 반환 | `str.indexOf("Java")` | `6` |
+| `toLowerCase()` | 소문자로 변환 | `str.toLowerCase()` | `"hello java"` |
+| `toUpperCase()` | 대문자로 변환 | `str.toUpperCase()` | `"HELLO JAVA"` |
+| `trim()` | 문자열 양 끝의 공백 제거 | `"  Java  ".trim()` | `"Java"` |
+| `concat(str)` | 문자열 연결 | `str.concat(" World")` | `"Hello Java World"` |
+
+**참고: 자바 9 이후 String 클래스 변경 사항**
+
+자바 9부터는 `String` 클래스에서 `char[]` 대신에 `byte[]`를 사용합니다.
+
+```java
+private final byte[] value;
+```
+
+영어와 숫자는 1byte에 넣을 수 있기 때문에 `byte`로 표현 가능하지만
+
+자바는 다국어를 지원하기 위해 `char` (`2byte`) 하나에 문자 하나를 집어넣었습니다.
+
+근데 실제 프로그램에서 사용하는 문자열을 보니 영어와 숫자 등 1byte로 충분한 데이터가 많았습니다.
+
+그래서 Java 9에서는 `1byte`를 사용하는 `Latin-1` 인코딩을 기본으로 사용하되,
+
+영어와 숫자 이외의 글자가 들어오면 `4byte`까지 표현 가능한 `UTF-16` 인코딩으로 사용하는 방식으로 바꿨습니다.
+
+즉, 기본값으로는 `byte[]` 배열을 사용해 메모리를 효율적으로 사용할 수 있게 되었습니다.
+
+### String 클래스와 참조형
+
+`String`은 클래스입니다.
+
+따라서 기본형이 아닌 참조형입니다.
+
+참조형은 변수에 계산할 수 있는 값이 들어있는 것이 아니라 `x001`과 같이 계산할 수 없는 참조값이 들어있습니다.
+
+따라서 원칙적으로 `+` 연산을 사용할 수 없습니다.
+
+```java
+String a = "Hello";
+String b = " Java";
+String result1 = a + b;
+String result2 = a.concat(b);
+
+System.out.println("result1 = " + result1);
+System.out.println("result2 = " + result2);
+```
+
+```text
+result1 = Hello Java
+result2 = Hello Java
+```
+
+하지만 String은 예외입니다.
+
+원래는 `String`이 제공하는 `concat()` 메서드를 사용하여 문자열을 더해야 하지만
+
+문자열은 너무 자주 다루어지므로 자바 언어에서 편의상 특별히 `+` 연산을 제공합니다.
+
+## **String 클래스 - 비교**
+
+이전 Object 클래스에서 동일성과 동등성을 배웠습니다.
+
+String에서도 이 개념이 그대로 적용됩니다.
+
+- 동일성(`==`): 같은 객체를 참조하는가?
+- 동등성(`equals()`): 객체가 가진 문자열의 내용이 같은가?
+
+```java
+String str1 = new String("hello");
+String str2 = new String("hello");
+System.out.println(str1 == str2);
+System.out.println(str1.equals(str2));
+```
+
+```text
+false
+true
+```
+
+우리가 예상하다시피 두 객체는 서로 다르므로 `==`에서 `false`라는 결괏값이 나왔습니다.
+
+그런데 다음을 봅시다.
+
+```java
+String str3 = "hello";
+String str4 = "hello";
+System.out.println(str3 == str4);
+System.out.println(str3.equals(str4));
+```
+
+```text
+true
+true
+```
+
+문자열 리터럴을 사용하면 결과가 달라집니다.
+
+왜 이번에는 `==`도 true일까요?
+
+### **문자열 풀(String Pool)**
+
+자바 프로그램에서는 같은 문자열을 여러 번 사용합니다.
+
+```java
+String a = "hello";
+String b = "hello";
+String c = "hello";
+```
+
+굳이 똑같은 내용을 가진 객체를 3개 만들 필요가 있을까요?
+
+그래서 자바는 문자열 리터럴을 재사용할 수 있도록 **문자열 풀이라는 공간**을 제공합니다.
+
+<LearnExercise src="/learn-media/java-intermediate-1/string-class/02-string-pool-blog.html" title="stringPool" />
+
+문자열 리터럴을 사용하면 이미 문자열 풀에 같은 내용의 객체가 있는지 확인합니다.
+
+있으면 기존 객체를 재사용하고, 없으면 생성해서 등록합니다.
+
+이를 통해 객체 생성 비용과 메모리 사용량을 줄일 수 있습니다.
+
+참고로 문자열 풀은 힙 영역에 존재하며, 해시 기반으로 문자열을 찾습니다.
+
+해시 알고리즘은 추후에 자세히 설명합니다.
+
+**그러면 리터럴은 ==으로 비교해도 될까요?**
+
+안 됩니다.
+
+다음 메서드를 다른 개발자가 만들었다고 생각해 보세요.
+
+```java
+private static boolean isSame(String x, String y) {
+    return x == y;
+}
+```
+
+이 메서드를 작성하는 개발자는 전달받은 문자열이 어떻게 생성되었는지 모릅니다.
+
+문자열 리터럴일 수도 있고, DB에서 조회한 데이터일 수도 있고, HTTP 요청으로 전달받은 데이터일 수도 있습니다.
+
+생성 방식에 따라 비교 결과가 달라지면 안 됩니다.
+
+```java
+private static boolean isSame(String x, String y) {
+    return x.equals(y);
+}
+```
+
+따라서 문자열의 내용을 비교할 때는 항상 `equals()`를 사용해야 합니다.
+
+그래야 리터럴이 들어오든 객체가 들어오든 정확한 비교를 할 수 있습니다.
+
+## **String 클래스 - 불변 객체**
+
+이전 장에서 불변 객체는 생성 이후 내부 값을 변경할 수 없는 객체라고 배웠습니다.
+
+String이 대표적인 불변 객체입니다.
+
+문자열을 한번 변경해봅시다.
+
+```java
+String str = "hello";
+str.concat(" java");
+System.out.println(str);
+```
+
+이전의 불변 객체의 특성을 생각하며 어떤 결과가 나올지 생각해봅시다.
+
+```text
+hello
+```
+
+분명 문자열을 합쳤는데 왜 그대로일까요?
+
+`concat()`은 기존 객체를 수정하는 메서드가 아니라, 합쳐진 결과(객체)를 반환하는 메서드이기 때문입니다.
+
+따라서 반환값을 받아야 합니다.
+
+```java
+String str1 = "hello";
+String str2 = str1.concat(" java");
+System.out.println(str1);
+System.out.println(str2);
+```
+
+```text
+hello
+hello java
+```
+
+**String은 왜 불변으로 설계되었을까요?**
+
+앞에서 배운 문자열 풀을 생각하면 이해하기 쉽습니다.
+
+```java
+String a = "hello";
+String b = "hello";
+```
+
+두 변수는 문자열 풀의 같은 객체를 참조합니다.
+
+만약 String이 가변 객체라서 다음과 같은 메서드가 존재한다고 가정해 보겠습니다.
+
+```java
+a.setValue("java"); // 실제로는 존재하지 않는 메서드
+```
+
+그러면 `a`만 변경하려고 했는데 `b`까지 `"java"`로 변경됩니다.
+
+이것이 이전 장에서 배운 **공유 참조로 인한 사이드 이펙트(부작용)**입니다.
+
+문자열 풀로 메모리를 절약하려고 했더니 프로그램 전체에 버그가 발생하는 겁니다.
+
+그래서 String은 불변 객체로 설계되어 있습니다.
+
+불변 객체 덕분에 여러 곳에서 같은 객체를 공유하더라도 내부 값이 변경되지 않으므로 안전합니다.
+
+## **String 클래스 - 주요 메서드1**
+
+문자열 메서드는 전부 암기할 필요 없습니다.
+
+어떤 기능이 존재하는지 알고, 필요할 때 찾아서 사용할 수 있으면 됩니다.
+
+### **문자열 정보 조회**
+
+```java
+String str = "Hello, Java!";
+```
+
+| 메서드 | 결과 | 역할 |
+| --- | --- | --- |
+| `str.length()` | 12 | 문자열 길이 |
+| `str.isEmpty()` | false | 빈 문자열인지 확인 |
+| `str.isBlank()` | false | 비어 있거나 공백 문자만 있는지 확인 |
+| `str.charAt(7)` | J | 특정 위치의 문자 조회 |
+
+`isEmpty()`와 `isBlank()`의 차이는 실무에서도 자주 사용합니다.
+
+다음을 봅시다.
+
+```java
+String str = "   ";
+System.out.println(str.isEmpty()); // false
+System.out.println(str.isBlank()); // true
+```
+
+공백만 입력한 회원가입 닉네임을 검증할 때는 `isBlank()`가 더 적합합니다.
+
+### **문자열 비교**
+
+```java
+String str1 = "Hello, Java!";
+String str2 = "hello, java!";
+```
+
+| 메서드 | 결과 | 역할 |
+| --- | --- | --- |
+| `str1.equals(str2)` | false | 내용 비교 |
+| `str1.equalsIgnoreCase(str2)` | true | 대소문자 무시 비교 |
+| `str1.compareTo(str2)` | -32 | 사전식 순서 비교 |
+| `str1.compareToIgnoreCase(str2)` | 0 | 대소문자 무시 순서 비교 |
+| `startsWith("Hello")` | true | 시작 문자열 확인 |
+| `endsWith("Java!")` | true | 끝 문자열 확인 |
+
+### **문자열 검색**
+
+```java
+String str = "Hello, Java! Welcome to Java!";
+```
+
+| 메서드 | 결과 | 역할 |
+| --- | --- | --- |
+| `str.contains("Java")` | true | 포함 여부 |
+| `str.indexOf("Java")` | 7 | 처음 발견한 위치 |
+| `str.indexOf("Java", 10)` | 24 | 10번 위치부터 검색 |
+| `str.lastIndexOf("Java")` | 24 | 마지막 발견 위치 |
+| `str.indexOf("Python")` | -1 | 찾지 못함 |
+
+검색 기능이나 파일 확장자 확인, 사용자 입력 검증 등에 활용할 수 있습니다.
+
+## **String 클래스 - 주요 메서드2**
+
+이번에는 문자열을 조회하는 것이 아니라 가공하는 기능입니다.
+
+여기서도 String이 불변 객체라는 사실을 잊으면 안 됩니다.
+
+### **문자열 조작 및 변환**
+
+```java
+String str = "Hello, Java! Welcome to Java";
+```
+
+| 메서드 | 설명 | 반환값 |
+| --- | --- | --- |
+| `str.substring(7)` | 시작 위치부터 끝까지 추출 | `"Java! Welcome to Java"` |
+| `str.substring(7, 12)` | 특정 범위 추출 | `"Java!"` |
+| `"Hello".concat(" Java")` | 문자열 연결 | `"Hello Java"` |
+| `"Java Java".replace("Java", "Spring")` | 일치하는 문자열 모두 대체 | `"Spring Spring"` |
+| `"abc123".replaceAll("[0-9]", "*")` | 정규표현식과 일치하는 부분 모두 대체 | `"abc***"` |
+| `"Java Java".replaceFirst("Java", "Spring")` | 정규표현식과 처음 일치하는 부분만 대체 | `"Spring Java"` |
+| `"Hello Java".toLowerCase()` | 소문자로 변환 | `"hello java"` |
+| `"Hello Java".toUpperCase()` | 대문자로 변환 | `"HELLO JAVA"` |
+| `"  Java  ".trim()` | 양쪽 끝의 공백 제거 | `"Java"` |
+| `"  Java  ".strip()` | 유니코드 공백 기준 양쪽 끝 제거 | `"Java"` |
+| `"  Java  ".stripLeading()` | 앞쪽 공백 제거 | `"Java  "` |
+| `"  Java  ".stripTrailing()` | 뒤쪽 공백 제거 | `"  Java"` |
+
+### **문자열 분할 및 조합**
+
+| 메서드 | 설명 | 사용 예시 | 반환값 |
+| --- | --- | --- | --- |
+| `split(regex)` | 정규표현식을 기준으로 문자열 분할 | `"A,B,C".split(",")` | `["A", "B", "C"]` |
+| `String.join(delimiter, elements)` | 구분자를 넣어 여러 문자열 결합 | `String.join("-", "A", "B", "C")` | `"A-B-C"` |
+
+`split()`은 문자열을 배열로 분리하고, `join()`은 여러 문자열을 하나의 문자열로 결합합니다.
+
+### **기타 유틸리티**
+
+| 메서드 | 설명 | 사용 예시 | 반환값 |
+| --- | --- | --- | --- |
+| `String.valueOf()` | 다양한 타입을 문자열로 변환 | `String.valueOf(100)` | `"100"` |
+| `toCharArray()` | 문자열을 문자 배열로 변환 | `"Java".toCharArray()` | `['J', 'a', 'v', 'a']` |
+| `String.format()` | 지정된 형식으로 문자열 생성 | `String.format("나이: %d", 27)` | `"나이: 27"` |
+| `matches(regex)` | 문자열 전체가 정규표현식과 일치하는지 확인 | `"12345".matches("[0-9]+")` | `true` |
+
+## **StringBuilder - 가변 String**
+
+지금까지 `String`의 불변성이 안전하다고 배웠습니다.
+
+그런데 불변 객체라고 해서 장점만 있는 것은 아닙니다.
+
+### 불변 `String`의 단점
+
+앞서 `String`은 불변 객체이기 때문에 내부 값을 변경할 수 없다고 배웠습니다.
+
+```java
+String str = "A";
+str = str.concat("B");
+str = str.concat("C");
+str = str.concat("D");
+```
+
+개발자 입장에서는 단순히 문자를 추가하는 코드입니다.
+
+하지만 내부적으로는 기존 객체를 변경할 수 없으므로 새로운 String 객체를 계속 생성합니다.
+
+<LearnExercise src="/learn-media/java-intermediate-1/string-class/03-string-builder-blog.html" title="StringBuilder" />
+
+최종적으로 우리에게 필요한 문자열은 `"ABCD"` 하나입니다.
+
+그런데 중간 과정에서 `"AB"`, `"ABC"`라는 객체도 생성되었습니다. 다른 곳에서 참조하지 않는다면 이 객체들은 GC의 대상이 됩니다.
+
+불변인 `String`의 단점은 문자를 더하거나 변경할 때마다 계속해서 새로운 객체를 생성해야 한다는 점입니다.
+
+결과적으로 컴퓨터의 CPU, 메모리 자원을 더 많이 사용하게 됩니다.
+
+> **참고**: 실제로는 문자열을 다룰 때 자바가 내부에서 최적화를 적용하는데, 이 부분은 뒤에서 다루겠습니다.
+
+### StringBuilder 등장
+
+이 문제를 해결하는 방법은 단순합니다.
+
+문자열을 만드는 동안만 가변 객체를 사용하면 됩니다.
+
+가변은 내부의 값을 바로 변경하면 되기 때문에 새로운 객체를 생성할 필요가 없습니다. 따라서 성능과 메모리 사용 면에서 불변보다 더 효율적입니다.
+
+```java
+package lang.string.builder;
+
+public class StringBuilderMain1_1 {
+    public static void main(String[] args) {
+        // StringBuilder 생성
+        StringBuilder sb = new StringBuilder();
+
+        // append(): 문자열을 맨 뒤에 추가
+        sb.append("A");
+        sb.append("B");
+        sb.append("C");
+        sb.append("D");
+        System.out.println("sb = " + sb); // ABCD
+
+        // insert(index, str): 지정한 인덱스에 문자열 삽입
+        sb.insert(4, "Java");
+        System.out.println("insert = " + sb); // ABCDJava
+
+        // delete(start, end): 시작 인덱스부터 끝 인덱스 직전까지 삭제
+        sb.delete(4, 8);
+        System.out.println("delete = " + sb); // ABCD
+
+        // reverse(): 문자열의 순서를 반대로 뒤집기
+        sb.reverse();
+        System.out.println("reverse = " + sb); // DCBA
+
+        // toString(): 가변 객체인 StringBuilder를 불변 객체인 String으로 변환
+        String string = sb.toString();
+        System.out.println("string = " + string); // DCBA
+    }
+}
+```
+
+```text
+sb = ABCD
+insert = ABCDJava
+delete = ABCD
+reverse = DCBA
+string = DCBA
+```
+
+`StringBuilder`는 내부 데이터를 직접 변경할 수 있습니다.
+
+매번 새로운 `String` 객체를 만들 필요가 없습니다.
+
+`String` 객체는 불변입니다.
+
+즉 한번 생성되면 그 내용을 변경할 수 없습니다.
+
+따라서 문자열에 변화를 주려고 할 때마다 새로운 `String` 객체가 생성되고, 기존 객체는 버려집니다.
+
+이 과정에서 메모리와 처리 시간을 더 많이 소모하게 됩니다.
+
+반면에, `StringBuilder`는 가변적입니다.
+
+하나의 `StringBuilder` 객체 안에 문자열을 추가, 삭제, 수정할 수 있고, 이때 기존 객체를 활용합니다.
+
+이로 인해 메모리 사용을 줄이고 성능을 향상시킬 수 있습니다.
+
+다만, 전에도 배웠듯이 가변 객체는 사이드 이펙트가 발생할 수 있습니다.
+
+그래서 `StringBuilder`는 보통 문자열을 변경하는 동안만 사용하다가 문자열 변경이 끝나면 안전한 불변 `String`으로 변환합니다.
+
+## **String 최적화**
+
+그렇다면 문자열을 더할 때는 무조건 `StringBuilder`를 사용해야 할까요?
+
+그렇지 않습니다.
+
+자바 컴파일러와 JVM이 알아서 최적화하는 부분이 있기 때문입니다.
+
+### **문자열 리터럴 최적화**
+
+다음 코드를 봅시다.
+
+```java
+String str = "Hello, " + "World!";
+```
+
+두 문자열 모두 컴파일 시점에 내용을 알 수 있습니다.
+
+그래서 컴파일러는 미리 합쳐버립니다.
+
+```java
+String str = "Hello, World!";
+```
+
+실행 중에 굳이 문자열을 연결할 필요가 없습니다.
+
+이를 상수 폴딩(Constant Folding)이라고 합니다.
+
+### **문자열 변수 최적화**
+
+문자열 변수의 경우 그 안에 어떤 값이 들어있는지 컴파일 시점에는 알 수 없기 때문에 단순하게 합칠 수 없습니다.
+
+```java
+String result = str1 + str2 + str3;
+```
+
+이 경우 자바 8에서는 다음과 같은 StringBuilder 기반 코드로 변환합니다.
+
+```java
+String result = new StringBuilder()
+        .append(str1)
+        .append(str2)
+        .append(str3)
+        .toString();
+```
+
+자바 9부터는 `StringConcatFactory`를 활용하는 방식으로 최적화합니다.
+
+따라서 단순한 문자열 연결을 할 때 개발자가 굳이 StringBuilder를 직접 작성할 필요는 없습니다.
+
+이렇듯 자바가 최적화를 처리해주기 때문에 지금처럼 간단한 경우에는 `StringBuilder`를 사용하지 않아도 됩니다.
+
+대신 `+` 연산을 사용하면 충분합니다.
+
+그렇다면 복잡한 경우는 뭘까요?
+
+### String 최적화가 어려운 경우
+
+다음과 같이 루프 안에서 문자열을 더하는 경우에는 최적화가 이루어지지 않습니다.
+
+```java
+String result = "";
+for (int i = 0; i < 100000; i++) {
+    result += "Hello Java ";
+}
+```
+
+문제는 문자열 연결 연산이 한 번에 끝나는 것이 아니라 반복문을 돌 때마다 발생한다는 것입니다.
+
+반복문의 루프 내부에서는 최적화가 되는 것처럼 보이지만, 반복 횟수만큼 객체를 생성해야 합니다.
+
+이런 경우 컴파일러가 얼마나 많은 반복이 일어날지, 각 반복에서 문자열이 어떻게 변할지 예측하기 어렵기 때문에 최적화가 어렵습니다.
+
+이런 경우에는 개발자가 직접 반복문 밖에 `StringBuilder`를 생성하는 것이 좋습니다.
+
+```java
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < 100000; i++) {
+    sb.append("Hello Java ");
+}
+String result = sb.toString();
+```
+
+StringBuilder와 거의 동일한 기능을 제공하는 `StringBuffer`도 있습니다.
+
+차이는 동기화입니다.
+
+| 구분 | `String` | `StringBuilder` | `StringBuffer` |
+| --- | --- | --- | --- |
+| 내부 값 변경 | 불가능 | 가능 | 가능 |
+| 불변 객체 | O | X | X |
+| 스레드 안전성 | 안전한 공유 가능 | 보장하지 않음 | 개별 메서드 동기화 |
+| 주요 용도 | 일반 문자열 | 반복적인 문자열 변경 | 동기화가 필요한 문자열 변경 |
+
+`StringBuffer`는 여러 스레드가 동시에 접근하는 상황을 고려해 동기화 기능을 제공합니다. 그만큼 추가 비용이 발생할 수 있습니다.
+
+즉, `StringBuffer`는 안전하지만 느리고 `StringBuilder`는 빠르지만 동시에 수정할 경우 위험할 수 있습니다.
+
+지금은 이렇게만 알고 있으면 됩니다.
+
+`StringBuffer` 동기화에 관한 내용은 추후에 멀티스레드를 학습해야 이해할 수 있습니다.
+
+일반적인 지역 변수로 문자열을 조립하는 상황에서는 `StringBuilder`를 사용하면 됩니다.
+
+## **메서드 체이닝(Method Chaining)**
+
+지금까지는 다음과 같이 StringBuilder를 사용했습니다.
+
+```java
+StringBuilder sb = new StringBuilder();
+sb.append("A");
+sb.append("B");
+sb.append("C");
+```
+
+그런데 다음처럼 작성할 수도 있습니다.
+
+```java
+String result = new StringBuilder()
+        .append("A")
+        .append("B")
+        .append("C")
+        .toString();
+```
+
+메서드 호출을 계속 연결한다고 해서 메서드 체이닝이라고 합니다.
+
+어떻게 메서드를 계속 이어서 호출할 수 있을까요?
+
+`Adder`라는 간단한 클래스를 직접 구현해서 원리를 알아봅시다.
+
+```java
+public class Adder {
+    private int value;
+    public void add(int addValue) {
+        value += addValue;
+    }
+    public int getValue() {
+        return value;
+    }
+}
+```
+
+`add`를 사용할 때 반환값이 `void`이고 자기 자신을 참조하기 때문에 매번 객체를 지정해야 합니다.
+
+```java
+Adder adder = new Adder();
+adder.add(1);
+adder.add(2);
+adder.add(3);
+System.out.println(adder.getValue());
+```
+
+여기서 `add()`의 반환 타입을 변경해 보겠습니다.
+
+```java
+public class Adder {
+    private int value;
+    public Adder add(int addValue) {
+        value += addValue;
+        return this;      //자기 자신을 반환
+    }
+    public int getValue() {
+        return value;
+    }
+}
+```
+
+변경된 부분은 두 가지입니다.
+
+`void` 대신 `Adder`를 반환하도록 변경했고, `return this`를 추가했습니다.
+
+`this`는 현재 메서드를 실행하고 있는 자기 자신의 참조값입니다.
+
+이제 다음처럼 사용할 수 있습니다.
+
+```java
+int result = new Adder() // Adder 객체 생성 (초기값 0)
+        .add(1)         // 1을 더하고 자기 자신(this) 반환 → 1
+        .add(2)         // 2를 더하고 자기 자신(this) 반환 → 3
+        .add(3)         // 3을 더하고 자기 자신(this) 반환 → 6
+        .getValue();    // 최종 누적 값인 6을 반환
+```
+
+메서드가 자기 자신의 참조값을 반환하므로 그 참조값에 다시 `.`을 찍어서 메서드를 호출할 수 있습니다.
+
+기존에는 메서드를 호출할 때마다 계속 변수명에 `.`을 찍어야 했습니다. (`adder.add(1);`)
+
+반면 메서드 체이닝 방식은 메서드가 끝나는 시점에 바로 `.`을 찍어서 변수명을 생략할 수 있습니다.
+
+메서드 체이닝이 가능한 이유는 자기 자신의 참조값을 반환하기 때문입니다.
+
+이 참조값에 `.`을 찍어서 바로 자신의 메서드를 호출할 수 있습니다.
+
+위에서 봤다시피 `StringBuilder`는 이미 메서드 체이닝 기법을 제공하고 있습니다.
+
+StringBuilder의 `append()` 메서드를 보면 확인할 수 있습니다.
+
+```java
+public StringBuilder append(String str) {
+    super.append(str);
+    return this;
+}
+```
+
+부모 클래스의 `append()`를 호출해서 내부 데이터를 변경한 뒤 자기 자신을 반환합니다.
+
+이 외에도 `StringBuilder`에서 문자열을 변경하는 대부분의 메서드는 자기 자신을 반환합니다.
+
+예) `insert()`, `delete()`, `reverse()`
+
+따라서 다음 코드가 가능한 것입니다.
+
+```java
+String result = new StringBuilder()
+        .append("ABCD")
+        .insert(4, "Java")
+        .delete(4, 8)
+        .reverse()
+        .toString();
+```
+
+## 정리
+
+String은 안전하게 공유할 수 있는 완성된 문자열이고, StringBuilder는 문자열을 만드는 작업 도구입니다.
+
+**핵심**
+
+- String은 불변 객체이므로 내부 값을 변경할 수 없습니다.
+- 문자열 풀을 통해 같은 문자열을 재사용하며, 내용 비교에는 `equals()`를 사용합니다.
+- 문자열을 반복해서 변경할 때는 StringBuilder를 사용하고 작업이 끝나면 String으로 변환합니다.
+- 메서드 체이닝은 메서드가 반환한 객체를 통해 다음 메서드를 호출하는 방식입니다.

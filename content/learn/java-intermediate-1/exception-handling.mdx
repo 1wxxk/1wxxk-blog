@@ -1,0 +1,2423 @@
+---
+title: "예외 처리"
+draft: false
+reviewed: true
+---
+
+**예외 처리는 정상적으로 동작하는 코드와 문제가 발생했을 때 처리하는 코드를 분리하기 위해 사용합니다.**
+
+서버를 개발하다 보면 DB 연결 실패, 외부 API 응답 실패, 잘못된 사용자 입력 등 수많은 문제가 발생합니다.
+
+이런 상황을 전부 `if`문과 반환 값으로 처리하면 정작 중요한 비즈니스 로직을 읽기 어려워집니다.
+
+왜 이러한 문제가 발생하고, 자바가 예외 처리라는 기능을 통해 어떻게 해결하는지 알아봅시다.
+
+## 예외 처리가 필요한 이유
+
+예외 처리가 필요한 이유를 알아보기 위해 간단한 예제 프로그램을 먼저 만들어 봅시다.
+
+이 프로그램은 사용자의 입력을 받고, 입력받은 문자를 외부 서버에 전송하는 프로그램입니다.
+
+참고로 아직 네트워크를 학습하지 않았기 때문에 실제 통신하는 코드가 들어가지는 않습니다.
+
+그래도 예외 처리가 필요한 상황을 이해하기에는 충분할 것입니다.
+
+### 프로그램 요구사항
+
+<LearnDiagram
+  name="exception-handling/01"
+  alt="사용자 입력이 Main, NetworkService, NetworkClient를 거쳐 외부 서버로 전달되는 네트워크 프로그램 구성도"
+/>
+
+```text
+전송할 문자: hello
+http://example.com 서버 연결 성공
+http://example.com 서버에 데이터 전송: hello
+http://example.com 서버 연결 해제
+```
+
+```java
+String address = "http://example.com";
+NetworkClientV1 client = new NetworkClientV1(address);
+client.connect();
+client.send(data);
+client.disconnect();
+```
+
+<LearnDiagram
+  name="exception-handling/02"
+  alt="connect, send, disconnect 순서의 통신 흐름과 연결 실패 시 전송 금지 및 연결 해제 보장 요구사항"
+/>
+
+그럼 이 요구사항을 바탕으로 코드를 작성해 봅시다.
+
+### V0
+
+```java
+public class NetworkClientV0 {
+
+    private final String address; // 접속할 외부 서버 주소
+
+    public NetworkClientV0(String address) {
+        this.address = address;
+    }
+
+    // 외부 서버에 연결한다.
+    public String connect() {
+        System.out.println(address + " 서버 연결 성공");
+        return "success";
+    }
+
+    // 연결된 서버에 데이터를 전송한다.
+    public String send(String data) {
+        System.out.println(address + " 서버에 데이터 전송: " + data);
+        return "success";
+    }
+
+    // 서버 연결을 해제하고 사용한 자원을 정리한다.
+    public void disconnect() {
+        System.out.println(address + " 서버 연결 해제");
+    }
+}
+```
+
+```java
+public class NetworkServiceV0 {
+
+    public void sendMessage(String data) {
+        String address = "http://example.com";
+
+        // 메시지를 전송할 네트워크 클라이언트 생성
+        NetworkClientV0 client = new NetworkClientV0(address);
+
+        client.connect();    // 1. 서버 연결
+        client.send(data);   // 2. 데이터 전송
+        client.disconnect(); // 3. 서버 연결 해제
+    }
+}
+```
+
+```java
+public class MainV0 {
+
+    public static void main(String[] args) {
+        // 메시지 전송을 담당하는 서비스 생성
+        NetworkServiceV0 networkService = new NetworkServiceV0();
+
+        Scanner scanner = new Scanner(System.in);
+
+        // 사용자가 exit를 입력할 때까지 반복
+        while (true) {
+            System.out.print("전송할 문자: ");
+            String input = scanner.nextLine();
+
+            // 종료 명령이면 반복문을 빠져나간다.
+            if (input.equals("exit")) {
+                break;
+            }
+
+            // 입력받은 데이터를 Service에 전달한다.
+            networkService.sendMessage(input);
+            System.out.println();
+        }
+
+        System.out.println("프로그램을 정상 종료합니다.");
+    }
+}
+```
+
+```text
+전송할 문자: hello
+http://example.com 서버 연결 성공
+http://example.com 서버에 데이터 전송: hello
+http://example.com 서버 연결 해제
+
+전송할 문자: exit
+프로그램을 정상 종료합니다.
+```
+
+<LearnDiagram
+  name="exception-handling/03"
+  alt="MainV0에서 NetworkServiceV0와 NetworkClientV0로 이어지는 V0 정상 실행 시퀀스 다이어그램"
+/>
+
+### V1 — 오류 상황 만들기
+
+V0에서는 정상적으로 연결하고 데이터를 전송했습니다.
+
+그런데 실제 서버에서는 다음과 같은 다양한 문제들이 발생합니다.
+
+- 외부 서버와 연결에 실패 (네트워크 오류 등)
+- 데이터 전송에 문제가 발생
+
+물론 우리가 만든 예제에서는 실제 외부 서버와 통신하는 것이 아니기 때문에 이런 오류가 발생하지는 않습니다.
+
+대신에 오류 상황을 가상으로 시뮬레이션해 봅시다.
+
+현재 실제 네트워크가 없기 때문에 사용자가 입력한 문자열에 따라 실패하게 만들어 봅시다.
+
+| 사용자 입력 | 발생하는 상황 | 반환 코드 |
+| --- | --- | --- |
+| `hello` | 정상 연결 및 전송 | `success` |
+| `error1` | 서버 연결 실패 | `connectError` |
+| `error2` | 데이터 전송 실패 | `sendError` |
+
+```java
+public class NetworkClientV1 {
+
+    private final String address; // 외부 서버 주소
+    public boolean connectError; // 연결 오류 발생 여부
+    public boolean sendError;    // 전송 오류 발생 여부
+
+    public NetworkClientV1(String address) {
+        this.address = address;
+    }
+
+    public String connect() {
+        // 연결 오류가 활성화되어 있으면 실패 처리
+        if (connectError) {
+            System.out.println(address + " 서버 연결 실패");
+            return "connectError";
+        }
+
+        // 오류가 없으면 정상 연결
+        System.out.println(address + " 서버 연결 성공");
+        return "success";
+    }
+
+    public String send(String data) {
+        // 전송 오류가 활성화되어 있으면 실패 처리
+        if (sendError) {
+            System.out.println(address + " 서버에 데이터 전송 실패: " + data);
+            return "sendError";
+        }
+
+        // 오류가 없으면 정상 전송
+        System.out.println(address + " 서버에 데이터 전송: " + data);
+        return "success";
+    }
+
+    public void disconnect() {
+        // 서버 연결 해제
+        System.out.println(address + " 서버 연결 해제");
+    }
+
+    public void initError(String data) {
+        // 입력값에 error1이 포함되면 연결 오류 활성화
+        if (data.contains("error1")) {
+            connectError = true;
+        }
+
+        // 입력값에 error2가 포함되면 전송 오류 활성화
+        if (data.contains("error2")) {
+            sendError = true;
+        }
+    }
+}
+```
+
+```java
+package exception.ex1;
+
+public class NetworkServiceV1_1 {
+
+    public void sendMessage(String data) {
+        String address = "http://example.com";
+
+        // 네트워크 통신을 담당하는 객체 생성
+        NetworkClientV1 client = new NetworkClientV1(address);
+
+        // 사용자 입력값에 따라 오류 발생 여부 설정
+        client.initError(data);
+
+        client.connect();
+        client.send(data);
+        client.disconnect();
+    }
+}
+```
+
+```java
+import java.util.Scanner;
+
+public class MainV1 {
+
+    public static void main(String[] args) {
+        NetworkServiceV1_1 networkService = new NetworkServiceV1_1();
+        Scanner scanner = new Scanner(System.in);
+
+        // 사용자가 종료할 때까지 반복
+        while (true) {
+            System.out.print("전송할 문자: ");
+            String input = scanner.nextLine();
+
+            // exit를 입력하면 반복문 종료
+            if (input.equals("exit")) {
+                break;
+            }
+
+            // 입력받은 데이터를 네트워크 서비스에 전달
+            networkService.sendMessage(input);
+            System.out.println();
+        }
+
+        System.out.println("프로그램을 정상 종료합니다.");
+    }
+}
+```
+
+```text
+전송할 문자: hello
+http://example.com 서버 연결 성공
+http://example.com 서버에 데이터 전송: hello
+http://example.com 서버 연결 해제
+
+전송할 문자: error1
+http://example.com 서버 연결 실패
+http://example.com 서버에 데이터 전송: error1
+http://example.com 서버 연결 해제
+
+전송할 문자: error2
+http://example.com 서버 연결 성공
+http://example.com 서버에 데이터 전송 실패: error2
+http://example.com 서버 연결 해제
+
+전송할 문자: exit
+프로그램을 정상 종료합니다.
+```
+
+실행 결과를 보면 서버 연결에 실패(`error1`)했는데도 서버에 데이터를 전송합니다.
+
+`connect()`는 실패하면 `"connectError"`라는 문자열을 반환합니다.
+
+하지만 호출하는 쪽에서 반환값을 확인하지 않습니다.
+
+즉, 실패했다는 결과를 돌려줬지만 아무도 확인하지 않아서 중간에 멈추지 않은 것입니다.
+
+추가로 오류가 발생했는데도 어떤 오류가 발생했는지 알 수가 없어 디버깅이 어렵습니다.
+
+<LearnDiagram
+  name="exception-handling/04"
+  alt="connect가 connectError를 반환했지만 반환값을 검사하지 않아 send가 그대로 호출되는 문제 흐름"
+/>
+
+문제를 해결하고 오류 로그를 추가해 봅시다.
+
+### V1_2 — 반환값 검사하기
+
+```java
+public class NetworkServiceV1_2 {
+
+    public void sendMessage(String data) {
+        NetworkClientV1 client =
+                new NetworkClientV1("http://example.com");
+
+        client.initError(data);
+
+        // 연결 결과를 받아서 확인
+        String connectResult = client.connect();
+
+        if (isError(connectResult)) {
+            System.out.println(
+                    "[네트워크 오류 발생] 오류 코드: " + connectResult);
+            return; // 연결 실패 시 전송하지 않고 종료
+        }
+
+        // 연결 성공 시에만 데이터 전송
+        String sendResult = client.send(data);
+
+        if (isError(sendResult)) {
+            System.out.println(
+                    "[네트워크 오류 발생] 오류 코드: " + sendResult);
+            return; // 전송 실패 시 종료
+        }
+
+        // 정상적으로 전송한 경우 연결 해제
+        client.disconnect();
+    }
+
+    private static boolean isError(String resultCode) {
+        // "success"가 아니면 오류로 판단
+        return !resultCode.equals("success");
+    }
+}
+```
+
+여기서 중요한 것은 세 가지입니다.
+
+- `initError()`는 입력값을 확인하고 어떤 오류를 발생시킬지 설정합니다.
+- `connect()`와 `send()`는 설정된 오류 상태를 확인하고 결과를 문자열로 반환합니다.
+- 오류가 발생한 경우 더 이상 프로그램이 진행되지 않도록 `return`으로 중지시킵니다.
+
+`contains()`는 문자열에 해당 단어가 포함되어 있는지 검사합니다.
+
+따라서 `abcerror1xyz`를 입력해도 연결 오류가 발생합니다.
+
+여기서 `isError()`는 복잡한 조건을 읽기 쉽게 바꿔주는 메서드입니다.
+
+```java
+// 변경 전
+if (!connectResult.equals("success"))
+
+// 변경 후
+if (isError(connectResult))
+```
+
+둘은 같은 의미지만 두 번째가 더 직관적입니다.
+
+**"성공이 아니다"보다 "오류인가?"가 이해하기 쉽기 때문입니다.**
+
+<LearnDiagram
+  name="exception-handling/05"
+  alt="V1_2에서 hello, error1, error2, exit 입력에 따른 실행 결과와 중간 return으로 disconnect가 생략되는 상황"
+/>
+
+이로써 `connect()`가 실패한 경우 `send()`가 호출되는 문제는 해결되었습니다.
+
+하지만 사용 후에는 `disconnect()`로 반드시 연결을 해제해야 하는데, 현재 중간에 오류가 나면 연결 해제가 되지 않는 문제가 발생했습니다.
+
+<LearnDiagram
+  name="exception-handling/06"
+  alt="V1_2에서 hello, error1, error2 입력별 connect, send, disconnect 메서드의 성공, 실패, 미실행 여부 표"
+/>
+
+특히 `error2`는 연결 후에 메시지 전송에 실패하는 경우 연결이 해제되지 않으면 네트워크 자원을 계속 소모해 자원 누수가 발생할 수 있습니다.
+
+이를 개선해 봅시다.
+
+참고로 자바의 경우 GC(가비지 컬렉션)가 있기 때문에 JVM 메모리에 있는 인스턴스는 자동으로 해제할 수 있습니다.
+
+하지만 외부 연결과 같은 자바 외부의 자원은 자동으로 해제가 되지 않습니다.
+
+따라서 외부 자원을 사용한 후에는 연결을 해제해서 외부 자원을 반드시 반납해야 합니다.
+
+### V1_3 — 연결 해제를 보장하기
+
+이번에는 `disconnect()`를 반드시 호출하도록 코드를 작성해 봅시다.
+
+```java
+public class NetworkServiceV1_3 {
+
+    public void sendMessage(String data) {
+        NetworkClientV1 client =
+                new NetworkClientV1("http://example.com");
+
+        client.initError(data);
+
+        String connectResult = client.connect();
+
+        if (isError(connectResult)) {
+            // 연결 실패: 오류 출력, 전송하지 않음
+            System.out.println(
+                    "[네트워크 오류 발생] 오류 코드: " + connectResult);
+        } else {
+            // 연결 성공한 경우에만 전송
+            String sendResult = client.send(data);
+
+            if (isError(sendResult)) {
+                System.out.println(
+                        "[네트워크 오류 발생] 오류 코드: " + sendResult);
+            }
+        }
+
+        // 중간에 return이 없으므로 실행됨
+        client.disconnect();
+    }
+
+    private static boolean isError(String resultCode) {
+        return !resultCode.equals("success");
+    }
+}
+```
+
+```text
+전송할 문자: error2
+http://example.com 서버 연결 성공
+http://example.com 서버에 데이터 전송 실패: error2
+[네트워크 오류 발생] 오류 코드: sendError
+http://example.com 서버 연결 해제
+```
+
+이번에는 연결 실패, 전송 실패, 정상 전송 모두 마지막 `disconnect()`까지 도달합니다.
+
+여기서 가장 중요한 부분은 다음입니다.
+
+```java
+if (isError(connectResult)) {
+    // 연결 실패 처리
+} else {
+    // 연결 성공 시에만 데이터 전송
+}
+
+client.disconnect();
+```
+
+연결에 실패하면 `if`가 실행되고, 성공하면 `else`가 실행됩니다.
+
+어느 쪽이든 분기문이 끝나면 마지막 `disconnect()`를 실행합니다.
+
+이제 문제가 전부 해결되었는지 확인해 봅시다.
+
+- 연결(`connect()`) 실패 시 전송(`send()`) 방지 → V1_2에서 해결
+- 사용 후에는 반드시 연결 해제(`disconnect()`) → V1_3에서 해결
+
+그런데 코드를 한번 봅시다.
+
+```java
+client.connect();
+client.send(data);
+client.disconnect();
+```
+
+```java
+String connectResult = client.connect(); // 정상 흐름
+
+if (isError(connectResult)) {
+    System.out.println("연결 오류");
+} else {
+    String sendResult = client.send(data); // 정상 흐름
+
+    if (isError(sendResult)) {
+        System.out.println("전송 오류");
+    }
+}
+
+client.disconnect(); // 정상 흐름
+```
+
+정상적으로 작동하는 흐름과 예외로 판별하는 흐름이 뒤섞여 있어 보기가 복잡합니다.
+
+다시 말하면, 개발자가 코드를 읽을 때 `connect() → send() → disconnect()`라는 **원래 목적을 파악하려면 조건문과 오류 처리까지 함께 따라가야 합니다.**
+
+지금은 오류가 두 종류뿐이지만 인증 실패, 타임아웃, 서버 장애 등이 추가된다면 더 복잡해질 수 있습니다.
+
+어떻게 하면 정상 흐름과 예외 흐름을 분리할 수 있을까요?
+
+반환값을 기반으로 오류를 처리하면 메서드의 실행 결과를 직접 검사하고, 조건문을 통해 이후 실행 흐름을 제어해야 합니다.
+
+이 과정에서 정상 흐름과 예외 흐름이 뒤섞이게 되고, 오류 상황이 많아질수록 코드의 복잡도가 증가합니다.
+
+이러한 문제를 해결하기 위해 자바에서는 예외 처리 메커니즘을 제공합니다.
+
+지금부터 본격적으로 자바 예외 처리에 대해 알아봅시다.
+
+예외 처리를 사용하면 정상 흐름과 예외 흐름을 명확하게 분리할 수 있습니다.
+
+## 자바 예외 처리
+
+자바는 프로그램 실행 중에 발생할 수 있는 예상치 못한 상황, 즉 예외(`Exception`)를 처리하기 위한 메커니즘을 제공합니다.
+
+이는 프로그램의 안정성과 신뢰성을 높이는 데 중요한 역할을 합니다.
+
+예외 처리를 하면 다음처럼 정상 로직과 오류 흐름이 깔끔하게 분리됩니다.
+
+<LearnDiagram
+  name="exception-handling/07"
+  alt="반환 값 기반 조건문 처리와 try-catch-finally 예외 처리의 정상 흐름, 오류 흐름, 자원 정리 구조 비교"
+/>
+
+먼저 자바의 예외 처리가 어떻게 구성되어 있는지부터 살펴봅시다.
+
+### 예외 계층
+
+자바의 예외 처리는 다음 키워드를 사용합니다.
+
+`try`, `catch`, `finally`, `throw`, `throws`
+
+| 문법 | 역할 |
+| --- | --- |
+| `try` | 정상적으로 실행할 코드 |
+| `catch` | 발생한 예외를 잡는 코드 |
+| `finally` | 예외 발생 여부와 관계없이 실행되는 코드 (주로 자원 해제) |
+| `throw` | 예외 객체를 실제로 던짐 |
+| `throws` | 메서드 밖으로 전달될 수 있는 예외를 선언 |
+
+그리고 예외를 다루기 위한 예외 처리용 객체들을 제공합니다.
+
+왜 객체로 만들었을까요?
+
+아까 예제와 같이 서버 연결 중에 문제가 발생했다고 가정하겠습니다.
+
+기존 방식은 다음과 같습니다.
+
+```java
+return "connectError";
+```
+
+실패했다는 사실을 문자열로 전달하므로 호출한 쪽에서 직접 검사해야 합니다.
+
+반면 자바의 예외 처리 방식은 다음처럼 문제 상황을 예외 객체로 표현합니다.
+
+```java
+throw new RuntimeException("서버 연결 실패");
+```
+
+<LearnDiagram
+  name="exception-handling/08"
+  alt="MyCheckedException 인스턴스가 Throwable로부터 상속받는 detailMessage, stackTrace, cause 필드와 getMessage, printStackTrace, getCause 메서드 구조"
+/>
+
+예외에는 오류 메시지, 발생 원인, 실행 경로 등의 정보도 포함될 수 있습니다.
+
+자바는 이러한 정보를 구조적으로 관리하고, 예외의 종류를 타입으로 구분하며, 상속과 다형성을 활용하여 처리할 수 있도록 예외를 객체로 표현합니다.
+
+그런데 예외가 모두 같은 종류일까요? 아닙니다.
+
+메모리 부족처럼 시스템 자체가 심각한 상태인 경우도 있고, 파일을 찾지 못하거나 잘못된 값을 전달하는 경우도 있습니다.
+
+그래서 자바는 예외를 상속 관계로 분류합니다.
+
+<LearnDiagram
+  name="exception-handling/09"
+  alt="Object, Throwable 아래 Exception(체크 예외), RuntimeException(언체크·런타임 예외), Error로 나뉘는 자바 예외 계층도"
+/>
+
+각 클래스의 역할은 다음과 같습니다.
+
+| 클래스 | 역할 |
+| --- | --- |
+| `Object` | 모든 자바 클래스의 최상위 부모 |
+| `Throwable` | 자바 예외·오류 계층의 최상위 부모 |
+| `Error` | 심각한 시스템 오류 |
+| `Exception` | 애플리케이션에서 처리할 예외의 주요 부모 |
+| `RuntimeException` | 컴파일러가 처리를 강제하지 않는 예외 |
+
+중요한 점은 **`RuntimeException`도 `Exception`의 자식**이라는 것입니다.
+
+이름이 다르다고 별개 계층인 게 아닙니다.
+
+<LearnDiagram
+  name="exception-handling/10"
+  alt="복구 가능한 경우가 있는 Exception과 정상적인 복구가 어려운 Error의 대응 방법 및 문제 비교"
+/>
+
+여기서 개발자는 `Error`에 해당하는 예외는 잡지 않고 `Exception`에 해당하는 예외만 잡습니다.
+
+예외 처리를 하는 이유는 예외인 상황을 잡아 문제에 적절하게 대응하기 위해서입니다.
+
+`Exception`은 자동차로 치면 목적지에 가는 중 잘못된 주소를 입력한 상황입니다.
+
+이런 경우 목적지를 재입력하면 상황을 해결할 수 있습니다.
+
+`Error`는 자동차로 치면 엔진 자체에 심각한 문제가 생긴 상황입니다.
+
+이런 경우는 문제를 잡더라도 정상적으로 복구하기 어렵습니다.
+
+그래서 개발자는 애플리케이션에서 적절하게 대응할 수 있는 `Exception`에 해당하는 예외만 잡습니다.
+
+<LearnDiagram
+  name="exception-handling/11"
+  alt="컴파일러가 검사하는 체크 예외(Checked Exception)와 강제하지 않는 언체크 예외(Unchecked Exception) 비교"
+/>
+
+개발자가 실질적으로 잡는 `Exception`은 체크 예외와 언체크 예외로 나누어집니다.
+
+둘의 가장 큰 차이는 **컴파일러가 예외 처리를 강제하는지 여부**입니다.
+
+자세한 내용은 좀 뒤에서 코드로 알아봅시다.
+
+> **주의**
+>
+> 상속 관계에서 부모 타입은 자식을 담을 수 있습니다.
+> 이 개념은 예외 처리에도 적용되는데, 상위 예외를 `catch`로 잡으면 그 하위 예외까지 함께 잡습니다.
+> 따라서 애플리케이션 로직에서는 `Throwable` 예외를 잡으면 안 됩니다.
+> 이를 잡게 되면 앞서 이야기한 `Error` 예외도 함께 잡을 수 있기 때문입니다.
+> 애플리케이션 로직은 이런 이유로 `Exception`부터 필요한 예외로 생각하고 잡으면 됩니다.
+
+다음은 예외 처리가 어떤 식으로 진행되는지 살펴봅시다.
+
+### 예외 기본 규칙
+
+예외는 폭탄 돌리기와 같습니다.
+
+예외가 발생하면 잡아서 처리하거나, 처리할 수 없으면 밖으로 던져야 합니다.
+
+#### 예외를 처리하는 경우
+
+<LearnDiagram
+  name="exception-handling/12"
+  alt="Client에서 발생한 예외를 Service가 catch로 처리하여 예외 전파를 중단하고 Main으로 정상 반환하는 흐름"
+/>
+
+`Client`에서 발생한 예외를 `Service`가 잡아서 처리했으므로 `Main`까지 예외가 전달되지 않습니다.
+
+`Service`가 정상적으로 반환하면 `Main`은 다음 코드를 실행합니다.
+
+#### 예외를 던지는 경우
+
+<LearnDiagram
+  name="exception-handling/13"
+  alt="Client에서 발생한 예외를 Service가 처리하지 않아 Main까지 계속 던져져 전파되는 흐름"
+/>
+
+`Service`에서도 예외를 처리하지 않으면 자신을 호출한 `Main`으로 예외가 전달됩니다.
+
+`Main`에서도 처리하지 않으면 `main` 스레드가 종료됩니다.
+
+예외에 대해서는 다음의 2가지 기본 규칙을 기억합시다.
+
+1. 예외는 잡아서 처리하거나, 밖으로 던져야 한다.
+2. 예외를 잡거나 던질 때는 지정한 예외뿐만 아니라 그 예외의 자식들까지 함께 처리될 수 있다.
+   - `Exception`을 `catch`로 잡으면 그 하위 예외들도 모두 잡힙니다.
+
+이제 본격적으로 코드를 통해 예외 처리를 알아봅시다.
+
+### 체크 예외
+
+체크 예외(Checked Exception)는 **컴파일러가 예외 처리 여부를 검사하는 예외**입니다.
+
+쉽게 말하면 자바가 개발자에게 이렇게 요구하는 것입니다.
+
+> 이 메서드에서 예외가 발생할 수 있는데, 직접 처리할 건가요? 아니면 호출한 곳으로 넘길 건가요?
+
+둘 중 하나를 명시해야 합니다.
+
+`RuntimeException`을 제외한 `Exception`과 그 하위 예외들은 모두 컴파일러가 체크하는 체크 예외입니다.
+
+코드로 한번 알아봅시다.
+
+```java
+// Exception 상속 → 체크 예외
+public class MyCheckedException extends Exception {
+
+    public MyCheckedException(String message) {
+        // 부모 클래스에 오류 메시지 전달
+        super(message);
+    }
+}
+```
+
+예외 클래스를 만들려면 예외를 상속받으면 됩니다.
+
+`Exception`을 상속받으면 체크 예외입니다.
+
+`super(message)`는 부모 생성자에 오류 메시지를 전달합니다.
+
+이 메시지는 상위 `Throwable` 클래스에서 보관하며 `getMessage()`로 조회할 수 있습니다.
+
+<LearnDiagram
+  name="exception-handling/14"
+  alt="new MyCheckedException에서 super를 거쳐 Throwable.detailMessage에 저장되고 e.getMessage로 조회되는 메시지 저장 구조"
+/>
+
+```java
+public class Client {
+
+    // 체크 예외를 호출자에게 전달한다고 선언
+    public void call() throws MyCheckedException {
+
+        // 예외 객체를 생성해서 실제로 발생시킴
+        throw new MyCheckedException("ex");
+    }
+}
+```
+
+- `throw 예외`: 새로운 예외를 발생시킬 수 있습니다.
+  - 예외도 객체이므로 `new`로 생성하고 예외를 발생시켜야 합니다.
+- `throws 예외`: 이 메서드에서 해당 예외를 호출자에게 전달할 수 있다고 선언합니다.
+
+<LearnDiagram
+  name="exception-handling/15"
+  alt="메서드 선언부에 예외 전파를 알리는 throws와 메서드 내부에서 실제로 예외를 던지는 throw 비교"
+/>
+
+쉽게 말하면 `throw`는 실제로 폭탄을 던지는 것이고,
+
+`throws`는 이 메서드가 폭탄을 밖으로 전달할 수 있다고 미리 알리는 것입니다.
+
+`throws` 자체가 예외를 발생시키는 것은 아닙니다.
+
+```java
+public class Service {
+
+    Client client = new Client();
+
+    // 방법 1: Service에서 직접 예외 처리
+    public void callCatch() {
+        try {
+            client.call();
+        } catch (MyCheckedException e) {
+            // 발생한 예외를 여기서 처리
+            System.out.println(
+                "예외 처리, message=" + e.getMessage()
+            );
+        }
+
+        System.out.println("정상 흐름");
+    }
+
+    // 방법 2: Service에서 처리하지 않고 밖으로 전달
+    public void callThrow() throws MyCheckedException {
+        client.call();
+    }
+}
+```
+
+`client.call()`에서 예외가 발생하면 자바는 해당 예외를 처리할 수 있는 `catch`를 찾습니다.
+
+이때 두 가지 선택지가 있습니다.
+
+- `callCatch()`: `try-catch`를 사용하여 발생한 예외를 직접 잡아서 처리합니다.
+  예외 처리가 끝나면 `catch` 블록 이후의 정상 흐름을 이어갑니다.
+- `callThrow()`: 예외를 직접 처리하지 않고 자신을 호출한 곳으로 전달합니다.
+  체크 예외이므로 메서드 선언부에 `throws`를 반드시 명시해야 합니다.
+
+체크 예외이므로 두 방법 모두 선택하지 않으면 컴파일 오류가 발생합니다.
+
+아래에서 선택지에 따른 흐름을 살펴봅시다.
+
+<LearnExercise src="/learn-media/java-intermediate-1/exception-handling/16-checked-exception-flow-blog.html" title="체크 예외 실행 시뮬레이션" />
+
+#### 체크 예외의 장단점
+
+- **장점:** 개발자가 예외 처리 코드를 빠뜨리는 것을 방지합니다.
+  이를 통해 개발자는 어떤 체크 예외가 발생하는지 쉽게 파악할 수 있습니다.
+
+- **단점:** 실제로 해결할 수 없는 예외까지 모든 호출 단계에서 `throws`를 선언해야 하는 불편함이 발생합니다.
+  예를 들어 DB 서버가 다운됐는데 중간의 서비스 클래스가 할 수 있는 일이 딱히 없을 수 있습니다.
+
+  그런데도 체크 예외라면 처리하거나 선언해야 합니다.
+
+### 언체크 예외
+
+언체크 예외(Unchecked Exception)는 **컴파일러가 예외 처리를 강제하지 않는 예외**입니다.
+
+런타임 예외라고도 부릅니다. 일반적으로 `RuntimeException`과 그 하위 예외를 의미합니다.
+
+언체크 예외는 체크 예외와 기본적으로 동일합니다.
+
+차이가 있다면 예외를 던지는 `throws`를 선언하지 않고, 생략할 수 있습니다.
+
+생략한 경우 자동으로 예외를 던집니다.
+
+마찬가지로 코드를 보며 알아봅시다.
+
+```java
+package exception.basic.unchecked;
+
+/**
+ * RuntimeException을 상속하면 언체크 예외가 된다.
+ */
+public class MyUncheckedException extends RuntimeException {
+
+    public MyUncheckedException(String message) {
+        // 부모에게 오류 메시지 전달
+        super(message);
+    }
+}
+```
+
+```java
+package exception.basic.unchecked;
+
+public class Client {
+
+    public void call() {
+        // 예외 객체 생성 후 실제로 발생시킴
+        throw new MyUncheckedException("ex");
+    }
+}
+```
+
+체크 예외 예제와 비교하면 다음과 같습니다.
+
+```java
+public void call() throws MyCheckedException // 체크 예외: throws 필수
+public void call()                           // 언체크 예외: throws 생략 가능
+```
+
+그렇다고 예외를 전달하지 않는다는 뜻은 아닙니다.
+
+`Client`에서 `throw`가 실행되면 호출한 `Service`로 예외가 전달됩니다.
+
+```java
+package exception.basic.unchecked;
+
+public class Service {
+
+    Client client = new Client();
+
+    // 방법 1: 직접 잡아서 처리
+    public void callCatch() {
+        try {
+            client.call();
+        } catch (MyUncheckedException e) {
+            System.out.println(
+                "예외 처리, message=" + e.getMessage()
+            );
+        }
+
+        System.out.println("정상 로직");
+    }
+
+    // 방법 2: 잡지 않고 호출자에게 전달
+    public void callThrow() {
+        client.call();
+    }
+}
+```
+
+`callCatch()`는 체크 예외 때와 같습니다.
+
+차이가 나는 부분은 `callThrow()`입니다.
+
+**`throws`를 선언하지 않았는데도 예외를 밖으로 전달합니다.**
+
+#### 언체크 예외의 장단점
+
+- **장점:** 처리할 수 없는 예외를 여러 메서드에서 계속 선언할 필요가 없습니다.
+  코드가 간결해지고, 실제로 문제를 처리할 수 있는 곳에서 예외를 다룰 수 있습니다.
+
+- **단점:** 컴파일러가 처리를 강제하지 않기 때문에 개발자가 중요한 예외 발생 가능성을 놓칠 수 있습니다.
+
+실무에서도 `IOException` 같은 체크 예외를 다뤄야 하는 경우가 있으며,
+
+오류에 대한 명시적인 처리를 강제할 필요가 있는 상황에서는 체크 예외가 유용할 수 있습니다.
+
+## 예외 처리 도입
+
+이제 예외 처리를 어떻게 하는지 배웠으니 기존 네트워크 프로그램을 차근차근 개선해 봅시다.
+
+### V2
+
+가장 먼저 네트워크 오류를 표현하는 클래스를 만듭니다.
+
+```java
+public class NetworkClientExceptionV2 extends Exception {
+
+    private String errorCode;
+
+    public NetworkClientExceptionV2(
+            String errorCode, String message) {
+
+        super(message); // Throwable 쪽에 오류 메시지 저장
+        this.errorCode = errorCode;
+    }
+
+    public String getErrorCode() {
+        return errorCode;
+    }
+}
+```
+
+기존에는 `"connectError"`라는 문자열만 반환했습니다.
+
+이제는 예외 객체 하나에 오류 코드와 메시지를 함께 담을 수 있습니다.
+
+여기서 `extends Exception`을 사용했기 때문에 **체크 예외**가 됩니다.
+
+컴파일러는 이 예외를 잡거나 `throws`로 선언하도록 강제합니다.
+
+```java
+public class NetworkClientV2 {
+
+    private final String address;
+    public boolean connectError;
+    public boolean sendError;
+
+    public NetworkClientV2(String address) {
+        this.address = address;
+    }
+
+    // 외부 서버 연결
+    public void connect() throws NetworkClientExceptionV2 {
+
+        // 연결 실패 시 예외 객체를 생성하여 호출자에게 전달
+        if (connectError) {
+            throw new NetworkClientExceptionV2(
+                    "connectError", address + " 서버 연결 실패");
+        }
+
+        // 예외가 발생하면 이 코드는 실행되지 않음
+        System.out.println(address + " 서버 연결 성공");
+    }
+
+    // 외부 서버에 데이터 전송
+    public void send(String data) throws NetworkClientExceptionV2 {
+
+        // 전송 실패 시 오류 코드와 메시지를 담은 예외를 던짐
+        if (sendError) {
+            throw new NetworkClientExceptionV2(
+                    "sendError", address + " 서버에 데이터 전송 실패: " + data);
+        }
+
+        // 예외가 발생하지 않은 경우에만 실행
+        System.out.println(address + " 서버에 데이터 전송: " + data);
+    }
+
+    // 네트워크 연결 해제 (자원 반환)
+    public void disconnect() {
+        System.out.println(address + " 서버 연결 해제");
+    }
+
+    // 사용자 입력에 따라 오류 상황을 강제로 발생시키기 위한 설정
+    public void initError(String data) {
+        if (data.contains("error1")) {
+            connectError = true; // 연결 실패 설정
+        }
+
+        if (data.contains("error2")) {
+            sendError = true; // 전송 실패 설정
+        }
+    }
+}
+```
+
+잘 보시면 반환 타입이 `String`에서 `void`로 변경되었습니다.
+
+왜일까요?
+
+이제 `"success"`를 반환할 필요가 없기 때문입니다.
+
+- 메서드가 끝까지 정상 실행됐다면 성공입니다.
+- 중간에 `throw`가 실행됐다면 실패입니다.
+
+```java
+public class NetworkServiceV2_1 {
+
+    public void sendMessage(String data)
+            throws NetworkClientExceptionV2 {
+
+        NetworkClientV2 client = new NetworkClientV2("http://example.com");
+
+        client.initError(data);
+
+        client.connect();
+        client.send(data);
+        client.disconnect();
+    }
+}
+```
+
+정상 흐름이 매우 간단해졌습니다.
+
+하지만 이 코드에는 `catch`가 없습니다.
+
+예외를 잡지 않았기 때문에 발생한 예외는 `sendMessage()`를 호출한 곳으로 전달됩니다.
+
+```java
+public class MainV2 {
+
+    public static void main(String[] args) throws NetworkClientExceptionV2 {
+
+        NetworkServiceV2_1 networkService = new NetworkServiceV2_1();
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            System.out.print("전송할 문자: ");
+            String input = scanner.nextLine();
+
+            // exit 입력 시 반복문 종료
+            if (input.equals("exit")) {
+                break;
+            }
+
+            // 네트워크 서비스에 데이터 전송 요청
+            // 예외 발생 시 main() 밖으로 전파
+            networkService.sendMessage(input);
+
+            System.out.println();
+        }
+
+        System.out.println("프로그램을 정상 종료합니다.");
+    }
+}
+```
+
+```text
+전송할 문자: error1
+Exception in thread "main" NetworkClientExceptionV2:
+http://example.com 서버 연결 실패
+    at NetworkClientV2.connect(...)
+    at NetworkServiceV2_1.sendMessage(...)
+    at MainV2.main(...)
+
+Process finished with exit code 1
+```
+
+<LearnDiagram
+  name="exception-handling/17"
+  alt="V2_1에서 hello는 정상 완료되지만 error1과 error2는 예외를 잡지 못해 disconnect 미실행 및 프로그램 종료로 이어지는 흐름"
+/>
+
+예상대로 모든 곳에서 발생한 예외를 잡지 않았기 때문에 결과적으로 `main()` 밖으로 예외가 던져졌습니다.
+
+`main()` 밖으로 예외가 던져지면 예외 메시지와 예외를 추적할 수 있는 스택 트레이스를 출력하고 프로그램이 종료됩니다.
+
+남은 문제는 다음과 같습니다.
+
+- 예외 발생 후 복구(다시 입력받기)
+- 사용 후 연결 해제 `disconnect()` 호출
+
+예외 복구 먼저 진행해 봅시다.
+
+### V2_2 — 예외 복구
+
+```java
+public class NetworkServiceV2_2 {
+
+    public void sendMessage(String data) {
+        String address = "http://example.com";
+        NetworkClientV2 client = new NetworkClientV2(address);
+
+        // 입력값에 따라 오류 상황 설정
+        client.initError(data);
+
+        // 1. 서버 연결 시도
+        try {
+            client.connect();
+        } catch (NetworkClientExceptionV2 e) {
+            // 연결 실패 시 예외 객체에서 오류 정보 조회
+            System.out.println("[오류] 코드: " + e.getErrorCode()
+                    + ", 메시지: " + e.getMessage());
+
+            // 연결 실패했으므로 send()를 실행하지 않고 종료
+            return;
+        }
+
+        // 2. 데이터 전송 시도
+        try {
+            client.send(data);
+        } catch (NetworkClientExceptionV2 e) {
+            // 전송 실패 시 오류 정보 출력
+            System.out.println("[오류] 코드: " + e.getErrorCode()
+                    + ", 메시지: " + e.getMessage());
+
+            // 전송 실패 후 메서드 종료
+            return;
+        }
+
+        // 3. 연결과 전송이 모두 성공한 경우 연결 해제
+        client.disconnect();
+    }
+}
+```
+
+여기서 핵심은 `try-catch`와 `return`의 역할이 서로 다르다는 것입니다.
+
+- `catch`: 예외를 잡아 처리합니다. 오류 메시지를 출력합니다.
+- `return`: 현재 실행 중인 `sendMessage()` 메서드를 종료합니다.
+
+예외가 발생하면 해당 `try` 블록의 나머지 코드는 건너뛰고 `catch`로 이동합니다.
+
+이전과 달리 예외를 잡아서 처리했기 때문에 이후에는 정상 흐름으로 복귀합니다.
+
+```java
+public class MainV2 {
+
+    // 예외를 잡았으므로 throws 필요 없음
+    public static void main(String[] args) {
+        NetworkServiceV2_2 networkService =
+                new NetworkServiceV2_2();
+
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            System.out.print("전송할 문자: ");
+            String input = scanner.nextLine();
+
+            if (input.equals("exit")) {
+                break;
+            }
+
+            // 서비스 내부에서 네트워크 예외를 처리함
+            networkService.sendMessage(input);
+
+            // 예외가 처리되었으므로 다음 입력으로 진행
+            System.out.println();
+        }
+
+        System.out.println("프로그램을 정상 종료합니다.");
+    }
+}
+```
+
+이번에는 `NetworkServiceV2_2`가 예외를 직접 처리하므로 `main()`이 예외를 받을 필요가 없습니다.
+
+즉, 기존 `main()`에 선언되어 있던 `throws NetworkClientExceptionV2`는 이제 필요하지 않습니다.
+
+```text
+전송할 문자: hello
+http://example.com 서버 연결 성공
+http://example.com 서버에 데이터 전송: hello
+http://example.com 서버 연결 해제
+
+전송할 문자: error1
+[오류] 코드: connectError, 메시지: http://example.com 서버 연결 실패
+
+전송할 문자: error2
+http://example.com 서버 연결 성공
+[오류] 코드: sendError, 메시지: http://example.com 서버에 데이터 전송 실패: error2
+
+전송할 문자: exit
+프로그램을 정상 종료합니다.
+```
+
+이전과 달리 `error1`, `error2`가 발생해도 프로그램이 종료되지 않습니다.
+
+하지만 여전히 사용 후 연결 해제 `disconnect()` 호출이 안 되어 있고,
+
+코드를 보면 예외 처리를 했지만 정상 흐름과 예외 흐름이 섞여 있어 코드를 읽기 어렵습니다.
+
+먼저 정상 흐름과 예외 흐름을 분리해 봅시다.
+
+### V2_3 — 정상, 예외 흐름 분리
+
+이번에는 예외 처리의 `try ~ catch` 기능을 제대로 사용해서 정상 흐름과 예외 흐름이 섞여 있는 문제를 해결해 봅시다.
+
+```java
+package exception.ex2;
+
+public class NetworkServiceV2_3 {
+
+    public void sendMessage(String data) {
+        String address = "http://example.com";
+        NetworkClientV2 client = new NetworkClientV2(address);
+
+        // 입력값에 따라 오류 상황을 시뮬레이션
+        client.initError(data);
+
+        try {
+            // 1. 서버 연결
+            client.connect();
+
+            // 2. 데이터 전송
+            client.send(data);
+
+            // 3. 연결 해제
+            // 예외가 발생하면 실행되지 않는 문제는 아직 남아 있음
+            client.disconnect();
+
+        } catch (NetworkClientExceptionV2 e) {
+            // 연결 또는 전송 중 발생한 예외를 한곳에서 처리
+            System.out.println("[오류] 코드: " + e.getErrorCode()
+                    + ", 메시지: " + e.getMessage());
+        }
+    }
+}
+```
+
+변경 사항은 세 가지입니다.
+
+1. `try` 블록 하나에 정상적인 작업을 모두 넣었습니다.
+2. `catch` 블록 하나에서 네트워크 예외를 처리합니다.
+3. 더 이상 `return`을 사용할 필요가 없습니다. 예외를 잡은 후 `sendMessage()`가 정상 종료됩니다.
+
+<LearnDiagram
+  name="exception-handling/18"
+  alt="try-catch가 반복되어 정상과 예외 흐름이 섞인 V2_2와 하나의 try 정상 흐름과 catch 예외 흐름으로 분리된 V2_3 비교"
+/>
+
+자바의 예외 처리 메커니즘과 `try`, `catch` 구조 덕분에
+
+정상 흐름은 `try` 블록에 모아서 처리하고,
+
+예외 흐름은 `catch` 블록에 별도로 모아서 처리할 수 있었습니다.
+
+이제 마지막 하나의 문제가 남았습니다.
+
+사용 후에는 반드시 연결 해제 `disconnect()`를 호출해야 합니다.
+
+예외가 발생해도 `disconnect()`를 반드시 호출해서 연결을 해제하고 자원을 반납하려면 어떻게 해야 할까요?
+
+### V2_4 — 리소스 반환 문제
+
+이전 `V2_3`에서는 `disconnect()`가 `try` 안에 있었습니다.
+
+`try` 안에서 예외가 발생하면 그 아래는 실행하지 않아서 `disconnect()`가 실행되지 않았습니다.
+
+그렇다면 `try-catch` 바깥으로 빼면 되지 않을까요?
+
+```java
+package exception.ex2;
+
+public class NetworkServiceV2_4 {
+
+    public void sendMessage(String data) {
+        String address = "http://example.com";
+        NetworkClientV2 client = new NetworkClientV2(address);
+
+        // 입력값으로 오류 상황을 시뮬레이션
+        client.initError(data);
+
+        try {
+            // 정상적인 네트워크 작업
+            client.connect();
+            client.send(data);
+
+        } catch (NetworkClientExceptionV2 e) {
+            // NetworkClientExceptionV2 예외만 처리
+            System.out.println("[오류] 코드: " + e.getErrorCode()
+                    + ", 메시지: " + e.getMessage());
+        }
+
+        // try-catch 바깥으로 이동
+        // 예외가 처리되면 이 코드까지 실행됨
+        // 단, 잡지 못한 예외가 발생하면 실행되지 않음
+        client.disconnect();
+    }
+}
+```
+
+이제 `hello`, `error1`, `error2` 모두 `disconnect()`가 실행됩니다.
+
+왜냐하면 `NetworkClientExceptionV2` 예외가 발생하더라도
+
+`catch`에서 처리한 다음 `disconnect()`로 내려오기 때문입니다.
+
+하지만 지금과 같은 방식에는 큰 문제가 있습니다.
+
+바로 `catch`에서 잡을 수 없는 예외가 발생할 때입니다.
+
+기존에는 `NetworkClientExceptionV2`를 던졌지만,
+
+이번에는 자바가 제공하는 `RuntimeException`을 던지도록 바꿔봅시다.
+
+```java
+public void send(String data) throws NetworkClientExceptionV2 {
+
+    if (sendError) {
+        // 예상하지 못한 언체크 예외를 발생시킴
+        throw new RuntimeException("ex");
+    }
+
+    System.out.println(address + " 서버에 데이터 전송: " + data);
+}
+```
+
+`error1`은 `client.connect()`에서 기존의 `NetworkClientExceptionV2` 예외가 발생하기 때문에 예외가 잡힙니다.
+
+```text
+전송할 문자: error1
+[오류] 코드: connectError, 메시지: http://example.com 서버 연결 실패
+http://example.com 서버 연결 해제
+
+전송할 문자:
+```
+
+반면 `error2`의 경우 `client.send()`에서 `RuntimeException`이 발생합니다.
+
+이 예외는 `catch`의 대상이 아니므로 잡지 못하고 즉시 밖으로 던져집니다.
+
+```text
+전송할 문자: error2
+http://example.com 서버 연결 성공
+Exception in thread "main" java.lang.RuntimeException: ex
+    at exception.ex2.NetworkClientV2.send(NetworkClientV2.java:25)
+    at exception.ex2.NetworkServiceV2_4.sendMessage(NetworkServiceV2_4.java:13)
+    at exception.ex2.MainV2.main(MainV2.java:22)
+```
+
+따라서 `disconnect()`도 도달하지 못합니다.
+
+그러면 `RuntimeException`도 잡도록 `catch`를 추가하면 되지 않을까요?
+
+```java
+try {
+    client.connect();
+    client.send(data);
+
+} catch (NetworkClientExceptionV2 e) {
+    System.out.println(e.getMessage());
+
+} catch (RuntimeException e) {
+    System.out.println(e.getMessage());
+}
+
+client.disconnect();
+```
+
+이렇게 하면 현재 당장 문제는 해결할 수 있습니다.
+
+그런데 새로운 종류의 예외가 발생하면 어떻게 될까요?
+
+그것까지 전부 잡도록 코드를 작성해야 할까요?
+
+이런 식으로는 어떤 예외가 발생하더라도 `disconnect()`가 반드시 실행된다는 보장을 만들기 어렵습니다.
+
+`catch`는 특정 예외를 **처리하기 위한 기능**입니다.
+
+`disconnect()`는 예외 종류와 관계없이 **반드시 실행해야 하는 정리 작업**입니다.
+
+우리가 원하는 바는 모든 예외를 잡는 것이 아니라, **예외를 잡든 못 잡든 연결을 해제하는 것**입니다.
+
+결국 예외 처리와는 별도로 자원 정리를 수행할 수 있는 기능이 필요합니다.
+
+### V2_5 — finally
+
+자바는 어떤 경우라도 반드시 호출되는 `finally`를 제공합니다.
+
+```java
+try {
+    // 정상 흐름
+} catch (Exception e) {
+    // 예외 흐름
+} finally {
+    // 반드시 호출해야 하는 마무리 흐름
+}
+```
+
+`try`를 시작하기만 하면, 예외를 잡든 못 잡든 `finally`는 반드시 호출됩니다.
+
+잡지 못한 예외는 `finally`가 끝난 뒤에 호출자에게 던져집니다.
+
+<LearnDiagram
+  name="exception-handling/19"
+  alt="정상 실행, 잡히는 예외, 못 잡는 예외 세 가지 경우 모두 finally의 client.disconnect가 반드시 실행되는 흐름"
+/>
+
+이를 코드에 적용해 봅시다.
+
+```java
+public class NetworkServiceV2_5 {
+
+    public void sendMessage(String data) {
+        String address = "http://example.com";
+        NetworkClientV2 client = new NetworkClientV2(address);
+
+        // 사용자 입력에 따라 오류 상황 설정
+        client.initError(data);
+
+        try {
+            // 정상 흐름: 서버 연결 및 데이터 전송
+            client.connect();
+            client.send(data);
+
+        } catch (NetworkClientExceptionV2 e) {
+            // 처리 가능한 네트워크 예외만 잡음
+            System.out.println("[오류] 코드: " + e.getErrorCode()
+                    + ", 메시지: " + e.getMessage());
+
+        } finally {
+            // 정상 종료, 예외 처리, 예외 전파 모두 실행
+            // 사용한 네트워크 자원을 정리
+            client.disconnect();
+        }
+    }
+}
+```
+
+구조가 명확해졌습니다.
+
+| 문법 | 담당하는 역할 |
+| --- | --- |
+| `try` | 정상적으로 수행할 작업 |
+| `catch` | 발생한 예외를 잡아서 처리 |
+| `finally` | 예외 여부와 관계없이 마무리 작업 수행 |
+
+더 이상 자원 해제를 위해 모든 종류의 예외를 `catch`에 추가할 필요가 없습니다.
+
+`catch` 없이 `finally`만 사용해도 됩니다.
+
+```java
+public void sendMessage(String data)
+        throws NetworkClientExceptionV2 {
+
+    NetworkClientV2 client =
+            new NetworkClientV2("http://example.com");
+
+    client.initError(data);
+
+    try {
+        client.connect();
+        client.send(data);
+
+    } finally {
+        // 예외를 직접 처리하지 않아도 자원은 정리
+        client.disconnect();
+    }
+}
+```
+
+이 코드는 `catch`가 없습니다.
+
+따라서 예외가 발생하면 호출자에게 전달됩니다. 하지만 전달하기 전에 `finally`가 실행됩니다.
+
+이런 구조는 **여기서 예외를 해결할 수는 없지만, 내가 사용한 자원만큼은 반드시 정리해야 하는 경우**에 유용합니다.
+
+## 예외 계층 도입
+
+V2에서는 `NetworkClientExceptionV2` 하나로 연결 오류와 전송 오류를 모두 표현했습니다.
+
+```java
+throw new NetworkClientExceptionV2(
+        "connectError",
+        "서버 연결 실패"
+);
+```
+
+그리고 오류를 처리할 때는 다음처럼 작성했습니다.
+
+```java
+catch (NetworkClientExceptionV2 e) {
+    System.out.println(e.getErrorCode());
+    System.out.println(e.getMessage());
+}
+```
+
+이 방법도 동작합니다.
+
+하지만 연결 오류와 전송 오류에 대해 **서로 다른 처리를 하고 싶다면** 아래처럼 오류 코드를 검사해야 합니다.
+
+```java
+catch (NetworkClientExceptionV2 e) {
+    if (e.getErrorCode().equals("connectError")) {
+        // 연결 오류 처리
+    } else if (e.getErrorCode().equals("sendError")) {
+        // 전송 오류 처리
+    }
+}
+```
+
+예외 기능을 사용하면서도 결국 문자열을 비교하는 `if`문으로 돌아왔습니다.
+
+예외를 단순히 오류 코드로 분류하는 것이 아니라,
+
+예외를 계층화해서 다양하게 만들면 더 세밀하게 예외를 처리할 수 있습니다.
+
+<LearnDiagram
+  name="exception-handling/20"
+  alt="Exception을 상속받는 공통 부모 NetworkClientExceptionV3와 자식 ConnectExceptionV3, SendExceptionV3의 V3 예외 계층 구조"
+/>
+
+자바에서는 예외도 객체입니다.
+
+객체라면 상속을 이용할 수 있습니다.
+
+따라서 네트워크 예외라는 공통 부모를 만들고, 연결 오류와 전송 오류를 자식 클래스로 구분하면 됩니다.
+
+- `ConnectExceptionV3`는 연결 실패 예외로, 내부에 연결을 시도한 `address`를 보관합니다.
+- `SendExceptionV3`는 전송 실패 예외로, 내부에 전송을 시도한 데이터인 `sendData`를 보관합니다.
+
+이렇게 예외를 계층화하면 다음과 같은 장점이 있습니다.
+
+- 자바에서 예외는 객체이므로 부모 예외를 잡거나 던지면, 자식 예외도 함께 잡거나 던질 수 있습니다.
+  예를 들어 `NetworkClientExceptionV3`를 잡으면 그 하위인 연결 실패, 전송 실패 예외를 다 잡습니다.
+
+- 반대로 특정 예외를 잡아서 처리하고 싶다면 `ConnectExceptionV3`, `SendExceptionV3`를 따로 잡아서 처리하면 됩니다.
+
+이제 코드에 예외 계층을 도입해 봅시다.
+
+### V3
+
+```java
+public class NetworkClientExceptionV3 extends Exception {
+
+    public NetworkClientExceptionV3(String message) {
+        super(message); // 부모 Exception에 오류 메시지 전달
+    }
+}
+```
+
+V2와 달리 별도의 `errorCode` 필드가 없습니다.
+
+이제 어떤 오류인지 자식 예외 클래스의 타입으로 구분하기 때문입니다.
+
+```java
+public class ConnectExceptionV3 extends NetworkClientExceptionV3 {
+
+    private final String address;
+
+    public ConnectExceptionV3(String address, String message) {
+        super(message); // 공통 예외 메시지 저장
+        this.address = address; // 연결에 실패한 서버 주소 저장
+    }
+
+    public String getAddress() {
+        return address;
+    }
+}
+```
+
+연결 오류에서는 어느 서버에 연결하려다 실패했는지 알아야 합니다.
+
+따라서 `address`를 별도로 저장합니다.
+
+```java
+public class SendExceptionV3 extends NetworkClientExceptionV3 {
+
+    private final String sendData;
+
+    public SendExceptionV3(String sendData, String message) {
+        super(message); // 공통 예외 메시지 저장
+        this.sendData = sendData; // 전송에 실패한 데이터 저장
+    }
+
+    public String getSendData() {
+        return sendData;
+    }
+}
+```
+
+전송 오류에서는 어떤 데이터를 전송하다가 실패했는지 알아야 합니다.
+
+따라서 `sendData`를 저장합니다.
+
+**핵심은 공통 기능은 부모에게 두고, 각 오류에만 필요한 정보는 자식에게 둔다는 것입니다.**
+
+```java
+public class NetworkClientV3 {
+
+    private final String address;
+    public boolean connectError;
+    public boolean sendError;
+
+    public NetworkClientV3(String address) {
+        this.address = address;
+    }
+
+    // 서버 연결
+    public void connect() throws ConnectExceptionV3 {
+
+        if (connectError) {
+            // 연결 실패 전용 예외 발생
+            throw new ConnectExceptionV3(
+                    address, address + " 서버 연결 실패");
+        }
+
+        System.out.println(address + " 서버 연결 성공");
+    }
+
+    // 데이터 전송
+    public void send(String data) throws SendExceptionV3 {
+
+        if (sendError) {
+            // 전송 실패 전용 예외 발생
+            throw new SendExceptionV3(
+                    data, address + " 서버에 데이터 전송 실패: " + data);
+        }
+
+        System.out.println(address + " 서버에 데이터 전송: " + data);
+    }
+
+    // 연결 해제
+    public void disconnect() {
+        System.out.println(address + " 서버 연결 해제");
+    }
+
+    // 입력값에 따라 오류 상황 설정
+    public void initError(String data) {
+        connectError = data.contains("error1");
+        sendError = data.contains("error2");
+    }
+}
+```
+
+기존 V2와 비교하면 핵심 변화는 다음과 같습니다.
+
+| 기존 V2 | 새로운 V3 |
+| --- | --- |
+| `NetworkClientExceptionV2` 하나 사용 | 오류별 예외 클래스 사용 |
+| `"connectError"` 문자열로 구분 | `ConnectExceptionV3` 타입으로 구분 |
+| `"sendError"` 문자열로 구분 | `SendExceptionV3` 타입으로 구분 |
+
+이제 `connect()`는 `ConnectExceptionV3`를,
+
+`send()`는 `SendExceptionV3`를 발생시킬 수 있다는 사실이 메서드 선언만 봐도 드러납니다.
+
+즉, 오류 코드로 어떤 문제가 발생했는지 이해하는 것이 아니라 예외 그 자체로 어떤 오류가 발생했는지 알 수 있습니다.
+
+```java
+public class NetworkServiceV3_1 {
+
+    public void sendMessage(String data) {
+        NetworkClientV3 client =
+                new NetworkClientV3("http://example.com");
+
+        client.initError(data);
+
+        try {
+            // 정상 흐름
+            client.connect();
+            client.send(data);
+
+        } catch (ConnectExceptionV3 e) {
+            // 연결 오류인 경우에만 실행
+            System.out.println("[연결 오류] 주소: " + e.getAddress()
+                    + ", 메시지: " + e.getMessage());
+
+        } catch (SendExceptionV3 e) {
+            // 전송 오류인 경우에만 실행
+            System.out.println("[전송 오류] 전송 데이터: " + e.getSendData()
+                    + ", 메시지: " + e.getMessage());
+
+        } finally {
+            // 예외 종류와 관계없이 연결 해제
+            client.disconnect();
+        }
+    }
+}
+```
+
+이제 `if (errorCode.equals(...))` 같은 문자열 비교가 필요하지 않습니다.
+
+자바가 발생한 예외 객체의 타입을 확인해 알맞은 `catch`를 선택합니다.
+
+- `catch (ConnectExceptionV3 e)`: 연결 예외 잡기
+- `catch (SendExceptionV3 e)`: 전송 예외 잡기
+
+여기서 중요한 점은 `catch`에 들어간 예외 객체의 타입에 따라 사용할 수 있는 메서드도 달라진다는 것입니다.
+
+- 연결 오류에서는 `e.getAddress()`로 실패한 서버 주소를 조회할 수 있습니다.
+- 전송 오류에서는 `e.getSendData()`로 전송하려던 데이터를 조회할 수 있습니다.
+
+예외 클래스가 단순히 이름만 다른 것이 아니라, 해당 상황에 필요한 정보까지 제공합니다.
+
+```text
+전송할 문자: hello
+https://example.com 서버 연결 성공
+https://example.com 서버에 데이터 전송: hello
+https://example.com 서버 연결 해제
+
+전송할 문자: error1
+[연결 오류] 주소: https://example.com, 메시지: https://example.com 서버 연결 실패
+https://example.com 서버 연결 해제
+
+전송할 문자: error2
+https://example.com 서버 연결 성공
+[전송 오류] 전송 데이터: error2, 메시지: https://example.com 서버에 데이터 전송 실패: error2
+https://example.com 서버 연결 해제
+
+전송할 문자: exit
+프로그램을 정상 종료합니다.
+```
+
+실행 결과를 보면 `ConnectExceptionV3`, `SendExceptionV3`가 발생한 각각의 경우에 출력된 오류 메시지가 다른 것을 확인할 수 있습니다.
+
+### V3_2 — 예외 계층 활용
+
+이번에는 예외를 잡아서 처리할 때 예외 계층을 활용해 봅시다.
+
+앞에서 만든 `NetworkServiceV3_1`은 연결 오류와 전송 오류를 각각 처리했습니다.
+
+```java
+try {
+    client.connect();
+    client.send(data);
+
+} catch (ConnectExceptionV3 e) {
+    // 연결 오류 처리
+
+} catch (SendExceptionV3 e) {
+    // 전송 오류 처리
+}
+```
+
+그런데 네트워크 오류가 10개, 20개로 늘어난다면 어떨까요?
+
+모든 예외를 각각 `catch`하는 것은 번거롭습니다. 게다가 처리 방법이 똑같다면 굳이 구분할 이유도 없습니다.
+
+그래서 다음과 같이 처리 방식을 나눠봅시다.
+
+<LearnDiagram
+  name="exception-handling/21"
+  alt="ConnectExceptionV3 개별 처리, NetworkClientExceptionV3 공통 처리, Exception 최종 처리로 이어지는 단계적 예외 처리 구조"
+/>
+
+즉, 구체적인 예외부터 검사하고 점점 넓은 범위의 예외를 처리해 봅시다.
+
+```java
+public class NetworkServiceV3_2 {
+
+    public void sendMessage(String data) {
+        String address = "http://example.com";
+        NetworkClientV3 client = new NetworkClientV3(address);
+
+        // 입력값에 따라 오류 상황 설정
+        client.initError(data);
+
+        try {
+            // 정상적인 네트워크 작업
+            client.connect();
+            client.send(data);
+
+        } catch (ConnectExceptionV3 e) {
+            // 1. 연결 오류는 별도로 상세하게 처리
+            System.out.println("[연결 오류] 주소: " + e.getAddress()
+                    + ", 메시지: " + e.getMessage());
+
+        } catch (NetworkClientExceptionV3 e) {
+            // 2. 연결 오류 외의 네트워크 예외를 공통 처리
+            System.out.println("[네트워크 오류] 메시지: " + e.getMessage());
+
+        } catch (Exception e) {
+            // 3. 앞에서 잡지 못한 다른 예외를 처리
+            System.out.println("[알 수 없는 오류] 메시지: " + e.getMessage());
+
+        } finally {
+            // 예외 처리 여부와 관계없이 연결 해제
+            client.disconnect();
+        }
+    }
+}
+```
+
+여기서 `SendExceptionV3` 전용 `catch`가 사라졌다는 것이 중요합니다.
+
+왜 없어도 될까요?
+
+`SendExceptionV3`는 `NetworkClientExceptionV3`의 자식이기 때문입니다.
+
+부모 타입의 `catch`에서 함께 잡을 수 있습니다.
+
+그리고 `catch`는 위부터 순서대로 작동합니다.
+
+각 예외별로 어떻게 작동하는지 알아봅시다.
+
+<LearnExercise src="/learn-media/java-intermediate-1/exception-handling/22-exception-handling-order-blog.html" title="예외 처리 순서 시뮬레이션" />
+
+이렇듯 자바의 `catch`는 **위에서 아래로 검사하기 때문에 구체적인 자식 예외를 먼저 작성해야 합니다.**
+
+<LearnDiagram
+  name="exception-handling/23"
+  alt="자식에서 부모 순으로 작성한 올바른 catch 순서와 부모 예외가 먼저 와서 자식 catch에 도달할 수 없는 잘못된 순서 비교"
+/>
+
+예를 들어 다음 코드는 컴파일 오류가 발생합니다.
+
+```java
+try {
+    client.connect();
+
+} catch (NetworkClientExceptionV3 e) {
+    // 부모 예외가 이미 모든 자식 예외를 잡음
+
+} catch (ConnectExceptionV3 e) {
+    // 절대 도달할 수 없는 catch → 컴파일 오류
+}
+```
+
+왜냐하면 `ConnectExceptionV3`는 이미 위의 `NetworkClientExceptionV3`에서 잡히기 때문입니다.
+
+**자식부터 부모 순서로 작성해야 한다는 것을 기억하시면 됩니다.**
+
+여러 예외를 하나의 `catch`로 처리할 수도 있습니다.
+
+```java
+try {
+    client.connect();
+    client.send(data);
+
+} catch (ConnectExceptionV3 | SendExceptionV3 e) {
+    // 연결 오류와 전송 오류를 같은 방식으로 처리
+    System.out.println("[네트워크 오류] " + e.getMessage());
+
+} finally {
+    client.disconnect();
+}
+```
+
+`|`를 사용하면 둘 중 어느 예외가 발생해도 같은 블록에서 처리합니다.
+
+그런데 여기에는 제약이 있습니다.
+
+`ConnectExceptionV3`에는 `getAddress()`가 있고,
+
+`SendExceptionV3`에는 `getSendData()`가 있습니다.
+
+하지만 멀티 캐치의 `e`로는 두 예외가 공통으로 제공하는 메서드만 직접 사용할 수 있습니다.
+
+```java
+catch (ConnectExceptionV3 | SendExceptionV3 e) {
+
+    e.getMessage();  // 가능: 공통 부모에서 제공
+
+    // e.getAddress();  // 불가능: SendExceptionV3에는 없음
+    // e.getSendData(); // 불가능: ConnectExceptionV3에는 없음
+}
+```
+
+따라서 선택 기준은 간단합니다.
+
+| 처리 목적 | 적합한 방식 |
+| --- | --- |
+| 여러 예외를 동일하게 처리 | 부모 예외 `catch` |
+| 특정 예외에 별도의 처리 필요 | 개별 `catch` |
+| 서로 다른 특정 예외 몇 개를 한 번에 처리 | 멀티 캐치 `\|` |
+
+단, 멀티 캐치에서는 부모·자식 관계인 예외 타입을 함께 나열할 수 없습니다.
+
+## 실무 예외 처리 방안
+
+지금까지는 예외가 발생하면 `catch`로 잡는 방법을 배웠습니다.
+
+그런데 실무에서는 예외를 잡아도 해결할 방법이 없는 경우가 많습니다.
+
+예를 들어 다음 상황을 생각해 보겠습니다.
+
+- 데이터베이스 서버가 다운됐습니다.
+- 외부 API 서버가 응답하지 않습니다.
+- 네트워크 연결이 끊어졌습니다.
+
+이런 문제는 `catch`를 작성한다고 해결되지 않습니다.
+
+이런 경우 고객에게는 "현재 시스템에 문제가 있습니다."라는 오류 메시지를 보여주고,
+
+만약 웹이라면 오류 페이지를 보여주는 것이 실용적입니다.
+
+그리고 내부 개발자가 문제 상황을 빠르게 인지할 수 있도록, 오류에 대한 로그를 남겨두어야 합니다.
+
+예외를 처리한다는 것은 단순히 `catch`를 작성하는 것이 아닙니다.
+
+오류 상황에 적절히 대응하는 것이 중요합니다.
+
+### 체크 예외 사용 시나리오
+
+체크 예외는 반드시 `try-catch`로 처리하거나 `throws`로 선언해야 합니다.
+
+이론적으로는 좋은 안전장치입니다.
+
+그런데 실제 서비스는 여러 계층과 외부 시스템으로 구성됩니다.
+
+<LearnDiagram
+  name="exception-handling/24"
+  alt="NetworkClient, DatabaseClient, XxxClient에서 발생한 체크 예외들이 Service로 모여 모두 선언되거나 처리되어야 하는 시나리오"
+/>
+
+`Service`는 DB나 외부 서버를 직접 복구할 수 없습니다.
+
+그렇다고 체크 예외를 무시할 수도 없습니다.
+
+이 경우 `Service`는 호출하는 곳에서 던지는 체크 예외들을 전부 처리해야 합니다.
+
+```java
+try {
+    ...
+} catch (NetworkException e) {
+    ...
+} catch (DatabaseException e) {
+    ...
+} catch (XxxException e) {
+    ...
+}
+```
+
+만약 처리하지 못한다면 밖으로 던져야 합니다.
+
+```java
+class Service {
+    void sendMessage(String data) throws NetworkException, DatabaseException, ... {
+        ...
+    }
+}
+```
+
+문제는 외부 라이브러리가 늘어나고 체크 예외 종류가 추가될수록,
+
+**실제로 예외를 해결하지도 않는 메서드들의 `throws` 선언까지 수정해야 한다**는 점입니다.
+
+그러면 `throws Exception`으로 해결하면 되지 않을까요?
+
+`Exception`은 애플리케이션에서 일반적으로 다루는 모든 예외의 부모입니다.
+
+따라서 이렇게 한 줄만 넣으면 모든 예외를 다 던질 수 있습니다.
+
+```java
+public void process() throws Exception {
+    repository.save();
+    externalApi.send();
+}
+```
+
+이렇게 하면 `Exception`은 물론이고 그 하위 타입인 `NetworkException`, `DatabaseException` 등도 함께 던질 수 있게 됩니다.
+
+그리고 이후에 예외가 추가되더라도 어차피 `Exception`의 자식이므로 코드를 수정할 필요가 없습니다.
+
+하지만 이는 최악의 수입니다.
+
+`Exception`은 예외의 최상위 타입이므로 모든 체크 예외를 다 밖으로 던집니다.
+
+그렇게 되면 결과적으로 다른 체크 예외를 체크할 수 있는 기능이 무효화되고, 중요한 체크 예외들을 다 놓치게 됩니다.
+
+중간에 중요한 체크 예외가 발생해도 컴파일러는 `Exception`을 던지기 때문에 문법에 맞다고 판단해서 컴파일 오류가 발생하지 않습니다.
+
+원래 체크 예외를 사용한 목적이 **개발자가 중요한 예외 처리를 놓치지 않도록 컴파일러가 강제하는 것**이었는데, 그 장점이 없어집니다.
+
+사실 `Service`를 개발하는 개발자 입장에서 수많은 예외들을 다 다루고 싶지는 않습니다.
+
+특히 본인이 해결할 수도 없는 모든 예외를 다 다루고 싶지는 않을 것입니다.
+
+본인이 해결할 수 있는 예외만 잡아서 처리하고, 본인이 해결할 수 없는 예외는 신경 쓰지 않는 것이 더 나은 선택일 수 있습니다.
+
+그럼 언체크 예외를 사용하면 어떨까요?
+
+### 언체크(런타임) 예외 사용 시나리오
+
+언체크 예외는 `RuntimeException`을 상속받습니다.
+
+이 예외는 컴파일러가 `try-catch`나 `throws` 선언을 강제하지 않습니다.
+
+<LearnDiagram
+  name="exception-handling/25"
+  alt="외부 클라이언트에서 발생한 언체크 예외가 Service의 불필요한 throws 선언 없이 Main의 공통 예외 처리 영역으로 전파되는 시나리오"
+/>
+
+이제 예외를 발생시키는 메서드에서는 `throws`를 생략할 수 있습니다.
+
+```java
+class Service {
+    void sendMessage(String data) {
+        ...
+    }
+}
+```
+
+여기서 중요한 점은 **`throws`를 생략했다고 예외가 없어지거나 무시되는 것은 아니라는 점**입니다.
+
+예외는 그대로 호출자에게 전파됩니다.
+
+단지 컴파일러가 매번 선언하도록 강제하지 않는 것입니다.
+
+그럼 예외를 어디서 처리해야 할까요?
+
+먼저 **해결할 수 있는 예외는 발생한 곳과 가까운 계층에서 처리합니다.**
+
+예를 들어 사용자가 이미 사용 중인 닉네임을 입력했다면 다른 닉네임을 입력하도록 안내할 수 있습니다.
+
+```java
+try {
+    ...
+} catch (XxxException e) {
+    ...
+}
+```
+
+언체크 예외도 따로 명시하면 잡아서 처리할 수 있습니다.
+
+반면 **해결할 수 없는 시스템 예외는 상위로 전파하고 공통 예외 처리 영역에서 다룹니다.**
+
+공통 처리에서는 사용자와 개발자에게 서로 다른 정보를 제공합니다.
+
+고객에게는 "현재 시스템에 문제가 있습니다."라고 오류 메시지를 보여주고,
+
+내부 개발자에게는 지금의 문제 상황을 빠르게 인지할 수 있도록 오류에 대한 로그를 남겨두면 됩니다.
+
+이런 부분은 공통 처리가 가능합니다.
+
+### V4 — 예외 공통 처리
+
+지금까지 실습한 내용을 언체크 예외로 만들고, 또 해결할 수 없는 예외들을 공통으로 처리해 봅시다.
+
+부모 예외 하나만 변경하면 자식 예외도 모두 언체크 예외가 됩니다.
+
+<LearnDiagram
+  name="exception-handling/26"
+  alt="RuntimeException을 상속받는 NetworkClientExceptionV4와 자식 ConnectExceptionV4, SendExceptionV4의 V4 언체크 예외 계층 구조"
+/>
+
+V3와 클래스 구조는 거의 같습니다.
+
+**차이는 최상위 사용자 정의 예외가 `Exception` 대신 `RuntimeException`을 상속한다는 것입니다.**
+
+```java
+public class NetworkClientExceptionV4 extends RuntimeException {
+
+    public NetworkClientExceptionV4(String message) {
+        super(message); // 예외 메시지를 부모에게 전달
+    }
+}
+```
+
+```java
+public class ConnectExceptionV4 extends NetworkClientExceptionV4 {
+
+    private final String address;
+
+    public ConnectExceptionV4(String address, String message) {
+        super(message);
+        this.address = address;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+}
+```
+
+```java
+public class SendExceptionV4 extends NetworkClientExceptionV4 {
+
+    private final String sendData;
+
+    public SendExceptionV4(String sendData, String message) {
+        super(message);
+        this.sendData = sendData;
+    }
+
+    public String getSendData() {
+        return sendData;
+    }
+}
+```
+
+```java
+public void connect() {
+    if (connectError) {
+        // 연결 실패 시 언체크 예외 발생
+        throw new ConnectExceptionV4(
+                address,
+                address + " 서버 연결 실패"
+        );
+    }
+
+    System.out.println(address + " 서버 연결 성공");
+}
+
+public void send(String data) {
+    if (sendError) {
+        // 데이터 전송 실패 시 언체크 예외 발생
+        throw new SendExceptionV4(
+                data,
+                address + " 서버에 데이터 전송 실패: " + data
+        );
+    }
+
+    System.out.println(address + " 서버에 데이터 전송: " + data);
+}
+```
+
+이제 `NetworkClient`에서도 체크 예외를 선언할 필요가 없습니다.
+
+언체크 예외는 `throws` 선언을 생략해도 자동으로 던집니다.
+
+```java
+public class NetworkServiceV4 {
+
+    public void sendMessage(String data) {
+        String address = "http://example.com";
+        NetworkClientV4 client = new NetworkClientV4(address);
+
+        client.initError(data);
+
+        try {
+            // Service는 정상적인 비즈니스 흐름에 집중
+            client.connect();
+            client.send(data);
+
+        } finally {
+            // 예외가 발생하더라도 자원 정리는 직접 수행
+            client.disconnect();
+        }
+    }
+}
+```
+
+코드가 전보다 훨씬 깔끔해졌습니다.
+
+V3에서는 `Service`가 예외를 직접 잡고 처리했습니다.
+
+하지만 V4에서는 `Service`가 해결할 수 없는 예외를 잡지 않고 그대로 던집니다.
+
+이런 방식 덕분에 `NetworkServiceV4`는 해결할 수 없는 예외보다는 본인 스스로의 코드에 더 집중할 수 있습니다.
+
+그럼 이 예외들은 누가 처리할까요?
+
+```java
+import java.util.Scanner;
+
+public class MainV4 {
+
+    public static void main(String[] args) {
+        NetworkServiceV4 networkService = new NetworkServiceV4();
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            System.out.print("전송할 문자: ");
+            String input = scanner.nextLine();
+
+            if (input.equals("exit")) {
+                break;
+            }
+
+            try {
+                // 서비스 실행: 예외가 발생하면 catch로 이동
+                networkService.sendMessage(input);
+
+            } catch (Exception e) {
+                // 처리하지 못한 예외를 최상위에서 공통 처리
+                exceptionHandler(e);
+            }
+
+            System.out.println();
+        }
+
+        System.out.println("프로그램을 정상 종료합니다.");
+    }
+
+    private static void exceptionHandler(Exception e) {
+        // 사용자에게는 내부 오류를 노출하지 않음
+        System.out.println("사용자 메시지: 죄송합니다. 알 수 없는 문제가 발생했습니다.");
+
+        // 개발자가 확인할 수 있도록 상세 오류 기록
+        System.out.println("==개발자용 디버깅 메시지==");
+        e.printStackTrace(System.out);
+
+        // 필요하면 예외별로 별도의 추가 처리 가능
+        if (e instanceof ConnectExceptionV4 connectEx) {
+            System.out.println("연결 실패 주소: " + connectEx.getAddress());
+        }
+    }
+}
+```
+
+이제 `Service`에서 전달된 예외를 `Main`에서 처리합니다.
+
+여기서 `catch (Exception e)`는 네트워크 오류뿐 아니라 그 외의 일반적인 예외까지 공통으로 처리합니다.
+
+예외도 객체이므로 공통 처리 메서드인 `exceptionHandler(e)`에 예외 객체를 전달할 수 있습니다.
+
+`e.printStackTrace()`는 예외 메시지뿐 아니라 **예외가 어디에서 발생했고 어떤 메서드를 거쳐 왔는지** 출력합니다.
+
+```text
+ConnectExceptionV4: http://example.com 서버 연결 실패
+    at NetworkClientV4.connect(...)
+    at NetworkServiceV4.sendMessage(...)
+    at MainV4.main(...)
+```
+
+즉, 프로그램의 실행 경로를 역추적할 수 있습니다.
+
+실제 서비스에서는 보통 SLF4J와 Logback 등의 로깅 도구를 사용합니다.
+
+공통 예외 처리라고 해서 모든 예외를 반드시 똑같이 처리해야 하는 것은 아닙니다.
+
+필요한 경우 `instanceof`로 예외 타입을 확인하고 추가 정보를 출력할 수 있습니다.
+
+```java
+private static void exceptionHandler(Exception e) {
+    System.out.println("사용자 메시지: 죄송합니다. 알 수 없는 문제가 발생했습니다.");
+
+    // 연결 예외라면 서버 주소를 추가로 확인
+    if (e instanceof ConnectExceptionV4 connectEx) {
+        System.out.println("연결 실패 주소: " + connectEx.getAddress());
+    }
+
+    // 전송 예외라면 전송 데이터를 추가로 확인
+    if (e instanceof SendExceptionV4 sendEx) {
+        System.out.println("전송 실패 데이터: " + sendEx.getSendData());
+    }
+
+    // 개발자용 상세 예외 정보
+    e.printStackTrace(System.out);
+}
+```
+
+이렇게 하면 예외는 공통으로 처리하면서, 특정 예외에서만 필요한 정보를 별도로 활용할 수 있습니다.
+
+다만 실무에서 사용자 입력이나 개인정보를 로그로 남길 때는 민감 정보 노출에 주의해야 합니다.
+
+## try-with-resources
+
+지금까지는 `disconnect()`를 반드시 실행하기 위해 `finally`를 사용했습니다.
+
+그런데 파일, 네트워크 연결, DB 연결 등을 사용할 때마다 이 코드를 직접 작성해야 할까요?
+
+이런 반복 작업을 줄이기 위해 Java 7에서 `try-with-resources`가 도입되었습니다.
+
+이름 그대로 `try`에서 자원을 함께 사용한다는 뜻입니다.
+
+여기서 자원은 `try`가 끝나면 반드시 종료해서 반납해야 하는 외부 자원을 뜻합니다.
+
+자바가 자원을 자동으로 해제하려면 한 가지 문제가 있습니다.
+
+네트워크 연결은 `disconnect()`, 파일은 `close()`처럼 자원마다 정리 방법이 다를 수 있습니다.
+
+자바가 각 자원의 정리 방법을 전부 알 수는 없습니다.
+
+그래서 **정리할 수 있는 객체는 `AutoCloseable` 인터페이스를 구현하도록 약속했습니다.**
+
+```java
+public interface AutoCloseable {
+    void close() throws Exception;
+}
+```
+
+핵심은 `close()`라는 공통 메서드입니다.
+
+자바는 자원이 어떤 종류인지 몰라도 이 메서드를 호출하면 됩니다.
+
+<LearnDiagram
+  name="exception-handling/27"
+  alt="AutoCloseable의 close 메서드를 네트워크 연결 해제, 파일 닫기, DB 연결 반납 등 각 자원이 구현하는 구조"
+/>
+
+### V5 — AutoCloseable 적용
+
+이제 기존 코드에 적용해 봅시다.
+
+```java
+public class NetworkClientV5 implements AutoCloseable {
+
+    // 기존 필드, 생성자, connect(), send(),
+    // disconnect(), initError()는 V4와 동일
+
+    @Override
+    public void close() {
+        // try-with-resources가 자동 호출하는 메서드
+        // 실제 자원 정리는 기존 disconnect()에 위임
+        disconnect();
+    }
+}
+```
+
+`AutoCloseable` 인터페이스의 메서드를 구현한 `close()`는 `try`가 끝나면 자동으로 호출됩니다.
+
+종료 시점에 자원을 반납하는 방법을 여기에 정의하면 됩니다.
+
+참고로 이 메서드에서 예외를 던지지는 않으므로 인터페이스의 메서드에 있는 `throws Exception`은 제거했습니다.
+
+```java
+public class NetworkServiceV5 {
+
+    public void sendMessage(String data) {
+        String address = "http://example.com";
+
+        // 괄호 안에서 AutoCloseable 자원 생성
+        try (NetworkClientV5 client = new NetworkClientV5(address)) {
+
+            client.initError(data);
+            client.connect();
+            client.send(data);
+            // try 블록을 벗어날 때 자동으로 client.close() 호출
+            // close() 내부에서 disconnect() 실행
+        } catch (Exception e) {
+            System.out.println("[예외 확인]: " + e.getMessage());
+            throw e;
+        }
+    }
+}
+```
+
+`finally`가 사라졌습니다.
+
+하지만 연결 해제가 사라진 것은 아닙니다.
+
+**자바가 자동으로 `close()`를 호출하고, `close()`가 `disconnect()`를 호출합니다.**
+
+따라서 개발자는 정상적인 작업에 더 집중할 수 있습니다.
+
+참고로 여기서 `catch` 블록 없이 `try` 블록만 있어도 `close()`는 호출됩니다.
+
+`try-with-resources`는 일반적인 `finally`와 **자원 정리 시점이 다릅니다.**
+
+<LearnDiagram
+  name="exception-handling/28"
+  alt="catch 이후 finally에서 자원을 해제하는 try-catch-finally와 catch보다 먼저 close를 호출하는 try-with-resources의 실행 순서 비교"
+/>
+
+만약 `try-with-resources` 뒤에 `catch`가 있다면 **`close()`가 먼저 실행되고 `catch`로 이동합니다.**
+
+기존 `try-catch-finally`에서는 일반적으로 `catch`가 먼저 실행되고 `finally`가 뒤에 실행됐다는 점과 비교해 보시면 됩니다.
+
+### try-with-resources의 장점
+
+#### 리소스 누수 방지
+
+기존에는 개발자가 직접 자원을 `finally`로 해제해야 했습니다.
+
+`try-with-resources`는 자원 해제 메서드를 자동 호출하므로 이런 실수를 줄여줍니다.
+
+#### 코드 간결성 및 가독성 향상
+
+자원 정리를 위한 `finally` 블록이 필요 없어집니다.
+
+개발자는 자원을 사용하는 코드에 집중하고, 자원 해제 시점은 자바에게 맡기면 됩니다.
+
+#### 스코프 범위 한정
+
+기존 방식에서는 `client`를 `try` 외부에서 선언하기 때문에 자원 해제 이후에도 접근할 수 있습니다.
+
+`try` 괄호 안에서 선언한 변수는 외부에서 접근할 수 없으므로, 이미 해제된 자원을 실수로 사용하는 것을 방지합니다.
+
+#### 조금 더 빠른 자원 해제
+
+기존 `try-catch-finally`에서는 `catch`에서 예외 처리를 마친 후 자원을 해제합니다.
+
+반면 `try-with-resources`는 자원을 먼저 해제하고 `catch`를 실행합니다.
+
+예외 처리 작업이 오래 걸리더라도 DB 연결이나 네트워크 연결을 불필요하게 유지하지 않아도 됩니다.
+
+#### 예외 누락 방지
+
+가장 기술적으로 중요한 장점입니다.
+
+만약 정상 작업 중 예외가 발생하고, 자원을 해제하는 과정에서도 예외가 발생하면 어떻게 될까요?
+
+```java
+try {
+    throw new RuntimeException("전송 실패");
+} finally {
+    throw new RuntimeException("연결 해제 실패");
+}
+```
+
+`try-with-resources`는 최초 예외를 유지하면서 자원 해제 중 발생한 추가 예외를 **Suppressed Exception(억제된 예외)**으로 보관합니다.
+
+`getSuppressed()`를 통해 추가 예외도 확인할 수 있습니다.
+
+덕분에 최초 장애 원인과 자원 해제 과정의 문제를 모두 추적할 수 있습니다.
+
+## 정리
+
+지금까지 한 예제를 해결해 가며 큰 흐름으로 이어왔습니다.
+
+<LearnDiagram
+  name="exception-handling/29"
+  alt="V0~V1 반환 값 기반 오류 처리에서 V2 흐름 분리와 자원 정리, V3 예외 계층화, V4 언체크 예외와 공통 처리, V5 자원 해제 자동화로 발전하는 전체 흐름"
+/>
+
+- **V0 — 정상 동작만 구현**
+  `connect() → send() → disconnect()`
+
+  네트워크에 오류가 없을 때만 정상 실행됩니다.
+
+- **V1 — 오류 코드를 반환**
+  연결 실패와 전송 실패를 반환 값으로 알려줍니다.
+
+  하지만 모든 호출 결과를 `if`로 검사해야 해서 정상 흐름과 오류 흐름이 뒤섞입니다.
+
+- **V2_1 — 예외 객체 도입**
+  `throw`를 사용해 오류를 별도 흐름으로 전달합니다.
+
+  정상 흐름은 간결해졌지만 아무도 예외를 잡지 않아 프로그램이 종료됩니다.
+
+- **V2_2 — try-catch로 예외 복구**
+  예외를 잡아 사용자에게 오류를 알리고 다음 입력을 받을 수 있습니다.
+
+  하지만 `try-catch`가 반복되어 여전히 코드가 복잡합니다.
+
+- **V2_3 — 정상 흐름과 예외 흐름 분리**
+  정상 작업은 하나의 `try`, 오류 처리는 `catch`에 모읍니다.
+
+  그런데 예외가 발생하면 `disconnect()`가 실행되지 않을 수 있습니다.
+
+- **V2_4 → V2_5 — finally 도입**
+  잡지 못한 예외가 발생하더라도 `finally`에서 연결을 해제합니다.
+
+- **V3 — 예외 계층화**
+  `ConnectExceptionV3`, `SendExceptionV3`를 만들어 상황별로 구분합니다.
+
+  부모 예외를 사용하면 여러 자식 예외도 한꺼번에 처리할 수 있습니다.
+
+- **V4 — 언체크 예외 + 공통 예외 처리**
+  중간 Service에서 해결할 수 없는 오류를 억지로 처리하지 않고 최상위에서 공통 처리합니다.
+
+- **V5 — try-with-resources**
+  `AutoCloseable`을 구현해 자원 해제를 자동화합니다.
+
+  개발자가 매번 `finally`에 `disconnect()`를 작성할 필요가 없어집니다.
+
+초기 자바는 개발자가 예외 처리를 빠뜨리지 않도록 체크 예외를 사용하는 것이 더 안전하다고 판단했습니다.
+
+하지만 외부 라이브러리 사용이 늘어나면서 복구할 수 없는 예외까지 `throws`로 선언해야 하는 문제가 발생했습니다. 이를 피하기 위해 `throws Exception`을 사용하기도 했지만, 어떤 예외를 처리하고 어떤 예외를 던지는지 명확하게 알 수 없다는 문제가 있습니다.
+
+이러한 이유로 현대의 라이브러리와 Spring, JPA 같은 기술은 대부분 **언체크 예외(런타임 예외)를 기본으로 사용합니다.**
+
+언체크 예외도 필요하면 `catch`로 잡을 수 있으므로 다음과 같은 전략을 사용합니다.
+
+- 복구할 수 있는 예외는 직접 잡아서 처리합니다.
+- 복구할 수 없는 예외는 자연스럽게 상위로 전파합니다.
+- 처리하지 못한 예외는 공통 예외 처리 영역에서 처리합니다.
+- 체크 예외를 사용한다면 던지는 예외 타입을 명확하게 선언합니다.
+
+**결국 중요한 것은 예외 처리를 강제하는 것이 아니라, 예외를 적절한 위치에서 처리하는 것입니다.**

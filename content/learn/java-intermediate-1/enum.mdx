@@ -1,0 +1,763 @@
+---
+title: "열거형 (ENUM)"
+draft: false
+reviewed: true
+---
+
+Enum(열거형)은 **사용할 수 있는 값을 미리 정해두고, 그 이외의 값이 들어오는 것을 타입으로 제한하기 위한 기능**입니다.
+
+먼저 이 기능이 왜 생겨났는지 코드를 순서대로 따라가며 열거형이 만들어진 근본적인 이유를 알아봅시다.
+
+## 1. 문자열과 타입 안전성
+
+여러분들이 회사에 들어가 쇼핑몰 할인 기능을 구현하고 있다고 해봅시다.
+
+**비즈니스 요구사항**
+
+- 고객은 3등급으로 나누고, 상품 구매 시 등급별로 할인을 적용한다. 할인 시 소수점 이하는 버린다.
+
+| 회원 등급 | 할인율 | 10,000원 구매 시 할인 금액 |
+| --- | --- | --- |
+| BASIC | 10% | 1,000원 |
+| GOLD | 20% | 2,000원 |
+| DIAMOND | 30% | 3,000원 |
+
+회원 등급과 상품 가격을 전달하면 할인 금액을 계산하는 기능을 만들어봅시다.
+
+```java
+public class DiscountService {
+    public int discount(String grade, int price) {
+        int discountPercent = 0;
+        if (grade.equals("BASIC")) {
+            discountPercent = 10;
+        } else if (grade.equals("GOLD")) {
+            discountPercent = 20;
+        } else if (grade.equals("DIAMOND")) {
+            discountPercent = 30;
+        } else {
+            System.out.println(grade + ": 할인X");
+        }
+        return price * discountPercent / 100;
+    }
+}
+```
+
+사용하는 쪽에서는 다음과 같이 호출합니다.
+
+```java
+discountService.discount("GOLD", 10000); // 2000
+```
+
+잘 작동합니다.
+
+그런데 다음과 같이 작성해도 컴파일이 됩니다.
+
+```java
+discountService.discount("VIP", 10000);
+discountService.discount("DIAMONDD", 10000);
+discountService.discount("gold", 10000);
+```
+
+존재하지 않는 등급, 오타, 소문자까지 전부 입력할 수 있습니다.
+
+왜냐하면 자바 입장에서는 전부 정상적인 `String`이기 때문입니다.
+
+**개발자가 원하는 값의 범위와 자바가 허용하는 타입의 범위가 다른 것이 문제입니다.**
+
+<LearnDiagram
+  name="enum/01"
+  alt="String이 허용하는 범위와 실제 허용하고 싶은 회원 등급(BASIC, GOLD, DIAMOND) 비교"
+/>
+
+이러면 오타 하나만 발생해도 IDE에서 확인할 수가 없고, 기능에 문제가 생깁니다.
+
+이런 문제를 타입 안전성(Type Safety) 부족이라고 말합니다.
+
+잘못된 값을 전달해도 컴파일러가 잡아주지 못하는 것이죠.
+
+이런 문제를 해결하려면 개발자가 입력할 수 있는 문자를 특정 범위의 값으로 제한해야 합니다.
+
+**그러면 상수로 관리하면 되지 않을까요?**
+
+상수는 미리 정의한 변수명을 사용할 수 있기 때문에 문자열을 직접 사용하는 것보다 더 안전합니다.
+
+```java
+public class StringGrade {
+    public static final String BASIC = "BASIC";
+    public static final String GOLD = "GOLD";
+    public static final String DIAMOND = "DIAMOND";
+}
+```
+
+이제 다음과 같이 사용합니다.
+
+```java
+discountService.discount(StringGrade.GOLD, 10000);
+discountService.discount(StringGrade.GOLDD, 10000); // 컴파일 오류
+```
+
+자동완성도 지원되고, 상수 이름에 오타가 발생하면 컴파일 오류가 발생합니다.
+
+그런데 근본적인 문제는 해결되지 않았습니다.
+
+```java
+public int discount(String grade, int price)
+```
+
+매개변수가 여전히 `String`입니다.
+
+개발자는 이 함수만 보고서는 문자열 상수를 사용해야 한다고 알 수가 없습니다.
+
+```java
+discountService.discount("VIP", 10000); // 여전히 가능
+```
+
+보다시피 여전히 다음과 같이 직접 문자열을 작성하면 막을 방법이 없습니다.
+
+개발자에게 상수를 사용하라고 권장할 수는 있지만, 사용하도록 강제할 수는 없습니다.
+
+결국 **값만 상수로 관리할 것이 아니라 타입 자체를 바꿔야 합니다.**
+
+## 2. 타입 안전 열거형 패턴
+
+**타입 안전 열거형 패턴 - Type-Safe Enum Pattern**
+
+지금까지 설명한 문제를 해결하기 위해 많은 개발자들이 오랜 기간 고민하고 나온 결과가 바로 타입 안전 열거형 패턴입니다.
+
+여기서 영어인 `enum`은 `enumeration`의 줄임말인데, 번역하면 열거라는 뜻입니다.
+
+우리의 경우 회원 등급인 `BASIC`, `GOLD`, `DIAMOND`를 나열하는 것입니다.
+
+여기서 중요한 것은 타입 안전 열거형 패턴을 사용하면 이렇게 나열한 항목만 사용할 수 있다는 것이 핵심입니다.
+
+쉽게 이야기해서 앞서 본 `String`처럼 아무 문자열이나 다 사용할 수 있는 것이 아니라, 우리가 나열한 항목인 `BASIC`, `GOLD`, `DIAMOND`만 안전하게 사용할 수 있다는 것입니다.
+
+직접 한번 만들어봅시다.
+
+```java
+public class ClassGrade {
+    public static final ClassGrade BASIC = new ClassGrade();
+    public static final ClassGrade GOLD = new ClassGrade();
+    public static final ClassGrade DIAMOND = new ClassGrade();
+}
+```
+
+앞서 만든 문자열 상수와의 차이는 상수에 문자열이 아닌 **객체의 참조값**을 저장한다는 것입니다.
+
+<LearnDiagram
+  name="enum/02"
+  alt="ClassGrade의 static 상수(BASIC, GOLD, DIAMOND)가 힙 영역의 서로 다른 객체를 참조하는 구조"
+/>
+
+여기서 앞서 배운 `static`과 `final`이 다시 등장합니다.
+
+| 키워드 | 역할 |
+| --- | --- |
+| `static` | 인스턴스 생성 없이 클래스명으로 접근 |
+| `final` | 상수에 저장된 참조값 변경 방지 |
+| `new ClassGrade()` | 등급마다 별도의 객체 생성 |
+
+`BASIC`, `GOLD`, `DIAMOND`는 프로그램 전체에서 공통으로 사용하는 등급이므로 `static`으로 선언합니다.
+
+등급을 사용할 때마다 새로운 `ClassGrade` 객체를 생성하는 것도 불편합니다.
+
+`static`을 붙이면 애플리케이션 로딩 시점에 `BASIC`, `GOLD`, `DIAMOND`의 세 인스턴스가 생성되고 `ClassGrade` 인스턴스를 별도로 생성하지 않아도 `ClassGrade.BASIC`처럼 접근할 수 있습니다.
+
+이때 각 상수가 고유한 객체로 만들어지므로 `==`으로 비교해도 안전하고, `equals()`와 달리 `NullPointerException`이 발생하지 않으므로 권장하는 방식입니다.
+
+회원 등급을 나타내는 객체는 한 번 정의하면 다른 객체로 변경할 필요가 없습니다.
+
+오히려 참조값이 변경되면 등급 비교 등에 문제가 발생할 수 있습니다.
+
+따라서 `final`을 사용해 참조값을 변경하지 못하도록 합니다.
+
+이제 할인 서비스의 매개변수를 변경합니다.
+
+```java
+public int discount(ClassGrade grade, int price)
+```
+
+그러면 다음과 같은 차이가 발생합니다.
+
+```java
+discountService.discount(ClassGrade.GOLD, 10000); // 정상
+discountService.discount("GOLD", 10000); // 컴파일 오류
+discountService.discount("VIP", 10000); // 컴파일 오류
+```
+
+이제 자바가 회원 등급 전용 타입인지 검사합니다.
+
+### private 생성자
+
+그런데 외부에서 새로운 `ClassGrade` 객체를 만들면 어떻게 될까요?
+
+```java
+ClassGrade vip = new ClassGrade();
+discountService.discount(vip, 10000);
+```
+
+타입은 맞기 때문에 컴파일이 됩니다.
+
+우리가 미리 정해놓은 3개의 등급만 사용하도록 만들고 싶었는데, 새로운 객체를 생성할 수 있는 것이죠.
+
+그래서 생성자를 `private`으로 막습니다.
+
+```java
+public class ClassGrade {
+    public static final ClassGrade BASIC = new ClassGrade();
+    public static final ClassGrade GOLD = new ClassGrade();
+    public static final ClassGrade DIAMOND = new ClassGrade();
+    private ClassGrade() {}
+}
+```
+
+이제 외부에서는 객체를 마음대로 생성할 수 없습니다.
+
+클래스 내부에서 미리 만들어놓은 객체만 가져다 쓸 수 있습니다.
+
+**이것이 타입 안전 열거형 패턴(Type-Safe Enum Pattern)입니다.**
+
+## 3. 열거형 - Enum Type
+
+개발자들이 이런 패턴을 반복해서 사용하다 보니 자바에서는 아예 언어 차원에서 지원하기 시작했습니다.
+
+그게 바로 `enum`입니다.
+
+아까 만든 코드와 `enum`을 비교해봅시다.
+
+```java
+public class ClassGrade {
+    public static final ClassGrade BASIC = new ClassGrade();
+    public static final ClassGrade GOLD = new ClassGrade();
+    public static final ClassGrade DIAMOND = new ClassGrade();
+    private ClassGrade() {}
+}
+```
+
+```java
+public enum Grade {
+    BASIC, GOLD, DIAMOND
+}
+```
+
+두 코드는 거의 같은 기능을 합니다.
+
+앞서 직접 `ClassGrade`를 구현할 때와는 비교가 되지 않을 정도로 편리합니다.
+
+열거형에는 `class`가 쓰여 있진 않지만 위와 거의 동일한 코드이므로 열거형도 클래스입니다.
+
+열거형을 제공하기 위해 제약이 추가된 클래스라 생각하면 됩니다.
+
+모든 Enum은 `java.lang.Enum`을 자동으로 상속하며, 일반 객체처럼 필드와 메서드도 가질 수 있습니다.
+
+### Enum의 비교
+
+이전에 String 클래스와 래퍼 클래스를 배울 때는 객체를 비교하려면 `equals()`를 사용하라고 했습니다.
+
+그런데 Enum은 다릅니다.
+
+```java
+Grade grade1 = Grade.GOLD;
+Grade grade2 = Grade.GOLD;
+System.out.println(grade1 == grade2); // true
+```
+
+Enum 상수마다 객체가 하나씩만 생성되고, 여러 곳에서 같은 객체를 재사용하기 때문에 `==` 비교가 가능합니다.
+
+<LearnExercise
+  src="/learn-media/java-intermediate-1/enum/03-enum-blog.html"
+  title="Enum 참조 비교"
+/>
+
+String은 같은 내용을 가진 서로 다른 객체가 존재할 수 있지만, Enum은 동일한 상수라면 동일한 객체입니다.
+
+따라서 Enum은 `==`로 비교하는 것이 좋습니다.
+
+## 4. 열거형 - 주요 메서드
+
+모든 열거형은 `java.lang.Enum` 클래스를 자동으로 상속받습니다.
+
+따라서 해당 클래스가 제공하는 기능들을 사용할 수 있습니다.
+
+| 메서드 | 역할 | 실행 결과 |
+| --- | --- | --- |
+| `Grade.values()` | 모든 상수를 배열로 반환 | `[BASIC, GOLD, DIAMOND]` |
+| `Grade.valueOf("GOLD")` | 문자열을 Enum으로 변환 | `Grade.GOLD` |
+| `Grade.GOLD.name()` | 상수의 이름 반환 | `"GOLD"` |
+| `Grade.GOLD.ordinal()` | 선언 순서 반환 | `1` |
+| `Grade.GOLD.toString()` | 문자열 표현 반환 | `"GOLD"` |
+
+`name()`과 달리 `toString()`은 오버라이딩할 수 있습니다.
+
+`values()`와 해당 Enum 타입의 `valueOf(String)`은 컴파일러가 자동으로 제공하는 메서드입니다.
+
+**주의: `ordinal()`은 가급적 사용하지 않는 것이 좋습니다.**
+
+`ordinal()`은 Enum의 선언 순서를 숫자로 반환하는 메서드입니다.
+
+그런데 이 값을 사용하다가 중간에 상수를 선언하는 위치가 변경되면 전체 상수의 위치가 한 칸씩 밀리며 변경될 수 있습니다.
+
+예를 들어 중간에 `BASIC` 다음에 `SILVER` 등급이 추가되는 경우 `GOLD`, `DIAMOND`의 값이 하나씩 증가합니다.
+
+| 상수 | 기존 `ordinal()` | `SILVER` 추가 후 `ordinal()` |
+| --- | --- | --- |
+| `BASIC` | `0` | `0` |
+| `SILVER` | - | `1` |
+| `GOLD` | `1` | `2` |
+| `DIAMOND` | `2` | `3` |
+
+기존 `GOLD`의 `ordinal()` 값인 `1`을 데이터베이스나 파일에 저장하고 있었는데, 중간에 `SILVER`가 추가되면 데이터베이스나 파일에 있는 값은 `1`로 유지되지만 애플리케이션 상에서는 `GOLD`가 `2`가 되고 `SILVER`가 `1`이 됩니다.
+
+쉽게 이야기해서 `ordinal()`의 값을 사용하면 기존 `GOLD` 회원이 갑자기 `SILVER`가 되는 큰 버그가 발생할 수 있습니다.
+
+## 5. 열거형 - 리팩토링
+
+### 기존 코드의 문제점
+
+이제 `enum`을 배웠으니 지금까지 구현한 코드들을 더 읽기 쉽게 리팩토링해봅시다.
+
+아직 열거형에 익숙하지 않으니, 앞서 클래스를 직접 사용해서 열거형 패턴을 구현했던 코드를 먼저 리팩토링해봅시다.
+
+```java
+if (classGrade == ClassGrade.BASIC) {
+    discountPercent = 10;
+} else if (classGrade == ClassGrade.GOLD) {
+    discountPercent = 20;
+} else if (classGrade == ClassGrade.DIAMOND) {
+    discountPercent = 30;
+}
+```
+
+새로운 회원 등급을 추가할 때마다 `DiscountService`의 조건문(`if`)을 수정해야 합니다.
+
+그런데 할인율은 누구의 정보일까요?
+
+할인 서비스 자체의 정보라기보다는 회원 등급에 속하는 정보입니다.
+
+그러면 회원 등급 객체가 직접 가지고 있으면 됩니다.
+
+```java
+public class ClassGrade {
+    public static final ClassGrade BASIC = new ClassGrade(10);
+    public static final ClassGrade GOLD = new ClassGrade(20);
+    public static final ClassGrade DIAMOND = new ClassGrade(30);
+    private final int discountPercent;
+    private ClassGrade(int discountPercent) {
+        this.discountPercent = discountPercent;
+    }
+    public int getDiscountPercent() {
+        return discountPercent;
+    }
+}
+```
+
+이제 각 객체가 자신의 할인율을 가지고 있습니다.
+
+<LearnDiagram
+  name="enum/04"
+  alt="BASIC(10%), GOLD(20%), DIAMOND(30%) 각 ClassGrade 객체가 자신만의 discountPercent 값을 보유한 구조"
+/>
+
+덕분에 `DiscountService`가 아주 간단해집니다.
+
+```java
+public class DiscountService {
+    public int discount(ClassGrade grade, int price) {
+        return price * grade.getDiscountPercent() / 100;
+    }
+}
+```
+
+조건문을 사용할 이유가 없어졌습니다.
+
+어떤 등급인지 확인해서 할인율을 결정하는 것이 아니라, 해당 객체에서 할인율을 꺼내오면 되기 때문입니다.
+
+또한 할인율을 `private final`로 선언해서 불변 객체로 설계했습니다.
+
+앞에서 배운 불변 객체의 개념도 여기서 활용됩니다.
+
+### ClassGrade를 Enum으로 변경
+
+이제 열거형을 사용해봅시다.
+
+열거형도 클래스입니다.
+
+앞서 했던 리팩토링을 열거형인 `Grade`에도 동일하게 적용해봅시다.
+
+```java
+public enum Grade {
+
+    // 등급별 고유 인스턴스 생성 및 할인율 전달
+    BASIC(10),
+    GOLD(20),
+    DIAMOND(30);
+
+    // 각 등급 객체의 할인율을 저장하는 인스턴스 변수
+    // final을 사용하여 초기화 이후 변경 방지
+    private final int discountPercent;
+
+    // 생성자: 각 열거형 상수가 생성될 때 호출
+    // enum의 생성자는 기본적으로 private이므로 외부에서 호출 불가
+    Grade(int discountPercent) {
+        this.discountPercent = discountPercent;
+    }
+
+    // 해당 등급 객체의 할인율 반환
+    public int getDiscountPercent() {
+        return discountPercent;
+    }
+}
+```
+
+여기서 처음 보면 헷갈리는 부분이 있습니다.
+
+```java
+BASIC(10),
+GOLD(20),
+DIAMOND(30);
+```
+
+대체 저 괄호는 뭘까요?
+
+**생성자에 전달하는 인수입니다.**
+
+| Enum 문법 | 개념적으로 대응하는 객체 생성 |
+| --- | --- |
+| `BASIC(10)` | `new Grade(10)` |
+| `GOLD(20)` | `new Grade(20)` |
+| `DIAMOND(30)` | `new Grade(30)` |
+| `SILVER` | 인수가 없어 컴파일 오류 |
+
+Enum도 객체이므로 생성자를 통해 자신의 필드를 초기화할 수 있습니다.
+
+Enum 생성자는 접근 제어자를 생략하면 `private`이며, 명시적으로 `private`을 붙일 수도 있습니다.
+
+`public`이나 `protected`는 사용할 수 없습니다.
+
+`DiscountService`는 이전과 거의 같습니다.
+
+```java
+public class DiscountService {
+    public int discount(Grade grade, int price) {
+        return price * grade.getDiscountPercent() / 100;
+    }
+}
+```
+
+직접 만들었던 타입 안전 열거형 패턴을 훨씬 간결하게 표현할 수 있게 되었습니다.
+
+### ENUM이 직접 계산
+
+다음 코드를 리팩토링하고 나니, 단순한 할인율 계산만 남았습니다.
+
+현재 코드를 다시 보겠습니다.
+
+```java
+return price * grade.getDiscountPercent() / 100;
+```
+
+`Grade`가 가지고 있는 데이터를 외부로 꺼내서 `DiscountService`가 계산하고 있습니다.
+
+그런데 굳이 외부에서 계산해야 할까요?
+
+할인율을 가지고 있는 `Grade` 객체에 계산까지 맡기면 됩니다.
+
+이것이 **캡슐화(Encapsulation)**와 연결되는 부분입니다.
+
+객체지향 관점에서 이렇게 자신의 데이터를 외부에 노출하는 것보다는, `Grade` 클래스가 자신의 할인율을 어떻게 계산하는지 스스로 관리하는 것이 캡슐화 원칙에 더 맞습니다.
+
+`Grade` 클래스 안으로 `discount()` 메서드를 이동시켜 봅시다.
+
+```java
+public enum Grade {
+    BASIC(10),
+    GOLD(20),
+    DIAMOND(30);
+    private final int discountPercent;
+    Grade(int discountPercent) {
+        this.discountPercent = discountPercent;
+    }
+    public int getDiscountPercent() {
+        return discountPercent;
+    }
+    //할인율 직접 계산
+    public int discount(int price) {
+        return price * discountPercent / 100;
+    }
+}
+```
+
+이제 사용하는 쪽에서는 다음과 같이 호출하면 가격이 바로 나옵니다.
+
+```java
+int discount = Grade.GOLD.discount(10000);
+```
+
+<LearnDiagram
+  name="enum/05"
+  alt="DiscountService가 할인율을 조회해 계산하던 구조에서 Grade 객체가 직접 discount(price)를 계산하도록 바꾼 객체지향 리팩토링 전후 비교"
+/>
+
+이렇게 하면 `DiscountService` 자체가 필요 없어집니다.
+
+객체에 데이터를 요청해서 외부에서 처리하는 것보다, 객체에게 필요한 작업을 요청하는 방식입니다.
+
+```java
+public class EnumRefMain3_1 {
+    public static void main(String[] args) {
+
+        // 할인 전 상품 가격 설정
+        int price = 10000;
+
+        // 할인 금액 계산을 담당하는 서비스 객체 생성
+        DiscountService discountService = new DiscountService();
+
+        // 회원 등급(enum)과 상품 가격을 전달하여 할인 금액 계산
+        // 각 enum 객체에는 자신의 할인율이 저장되어 있음
+        int basic = discountService.discount(Grade.BASIC, price);
+        int gold = discountService.discount(Grade.GOLD, price);
+        int diamond = discountService.discount(Grade.DIAMOND, price);
+
+        // 각 회원 등급의 할인 금액 출력
+        System.out.println("BASIC 등급의 할인 금액: " + basic);
+        System.out.println("GOLD 등급의 할인 금액: " + gold);
+        System.out.println("DIAMOND 등급의 할인 금액: " + diamond);
+    }
+}
+```
+
+할인율 계산은 이제 `Grade`가 스스로 처리합니다.
+
+따라서 할인율 계산은 `DiscountService` 필요 없이 단순히 `Grade.discount()`를 호출하면 됩니다.
+
+마지막으로 출력 부분만 함수로 만들어두면 완성입니다.
+
+```java
+public class EnumRefMain3_4 {
+    public static void main(String[] args) {
+        int price = 10000;
+        Grade[] grades = Grade.values();
+        for (Grade grade : grades) {
+            printDiscount(grade, price);
+        }
+    }
+    private static void printDiscount(Grade grade, int price) {
+        System.out.println(grade.name() + " 등급의 할인 금액: " + grade.discount(price));
+    }
+}
+```
+
+이제 새로운 등급이 필요하다면?
+
+```java
+public enum Grade {
+    BASIC(10),
+    SILVER(15),
+    GOLD(20),
+    DIAMOND(30),
+    VIP(40);
+    // 나머지 코드 동일
+}
+```
+
+Enum에 상수만 추가하면 됩니다.
+
+할인 계산 로직이나 전체 등급을 출력하는 코드에는 손댈 필요가 없습니다.
+
+앞서 Object 클래스에서 배운 OCP(개방-폐쇄 원칙)의 관점에서도 개선된 코드입니다.
+
+새로운 등급을 추가하기 위해 기존 할인 계산 로직까지 변경할 필요가 없어진 것이죠.
+
+## 문제와 풀이
+
+### 문제 1. 인증 등급 만들기
+
+회원의 인증 등급을 `AuthGrade`라는 이름의 열거형으로 만드세요.
+
+각 인증 등급은 레벨과 설명을 가지고 있으며, Getter 메서드로 조회할 수 있어야 합니다.
+
+| 인증 등급 | level | description |
+| --- | --- | --- |
+| GUEST | 1 | 손님 |
+| LOGIN | 2 | 로그인 회원 |
+| ADMIN | 3 | 관리자 |
+
+**작성할 코드**
+
+```java
+package enumeration.test.ex1;
+
+public enum AuthGrade {
+    // 코드 작성
+}
+```
+
+### 풀이 1. 인증 등급 만들기
+
+### 문제 2. 인증 등급 열거형 조회하기
+
+앞에서 만든 `AuthGrade`를 활용하여 모든 인증 등급의 이름, 레벨, 설명을 출력하세요.
+
+**작성할 코드**
+
+```java
+package enumeration.test.ex1;
+
+public class AuthGradeMain1 {
+    public static void main(String[] args) {
+        // 코드 작성
+    }
+}
+```
+
+**실행 결과**
+
+```java
+grade=GUEST, level=1, 설명=손님
+grade=LOGIN, level=2, 설명=로그인 회원
+grade=ADMIN, level=3, 설명=관리자
+```
+
+### 풀이 2. 인증 등급 열거형 조회하기
+
+### 문제 3. 인증 등급 열거형 활용하기
+
+사용자로부터 인증 등급을 문자열로 입력받고, 이를 `AuthGrade` 열거형으로 변환하세요.
+
+인증 등급에 따라 접근 가능한 메뉴를 출력해야 합니다. 상위 등급은 하위 등급의 메뉴에도 접근할 수 있습니다.
+
+| 메뉴 | GUEST | LOGIN | ADMIN |
+| --- | --- | --- | --- |
+| 메인 화면 | O | O | O |
+| 이메일 관리 화면 | X | O | O |
+| 관리자 화면 | X | X | O |
+
+**작성할 코드**
+
+```java
+package enumeration.test.ex1;
+
+import java.util.Scanner;
+
+public class AuthGradeMain2 {
+    public static void main(String[] args) {
+        // 코드 작성
+    }
+}
+```
+
+**실행 결과**
+
+```java
+당신의 등급을 입력하세요[GUEST, LOGIN, ADMIN]: GUEST
+당신의 등급은 손님입니다.
+==메뉴 목록==
+- 메인 화면
+```
+
+```java
+당신의 등급을 입력하세요[GUEST, LOGIN, ADMIN]: LOGIN
+당신의 등급은 로그인 회원입니다.
+==메뉴 목록==
+- 메인 화면
+- 이메일 관리 화면
+```
+
+```java
+당신의 등급을 입력하세요[GUEST, LOGIN, ADMIN]: ADMIN
+당신의 등급은 관리자입니다.
+==메뉴 목록==
+- 메인 화면
+- 이메일 관리 화면
+- 관리자 화면
+```
+
+잘못된 등급을 입력하면 `IllegalArgumentException`이 발생합니다.
+
+예외 처리는 이후에 학습하므로 지금은 처리하지 않아도 됩니다.
+
+### 풀이 3. 인증 등급 열거형 활용하기
+
+### 문제 4. HTTP 상태 코드 만들기
+
+HTTP 상태 코드를 관리하는 `HttpStatus` 열거형을 만드세요.
+
+| 상수 | code | message |
+| --- | --- | --- |
+| OK | 200 | OK |
+| BAD_REQUEST | 400 | Bad Request |
+| NOT_FOUND | 404 | Not Found |
+| INTERNAL_SERVER_ERROR | 500 | Internal Server Error |
+
+**요구사항**
+
+- 각 상수는 HTTP 상태 코드와 메시지를 가집니다.
+- `getCode()`를 통해 상태 코드를 반환합니다.
+- `getMessage()`를 통해 메시지를 반환합니다.
+- `findByCode(int code)`를 통해 해당 상태 코드의 enum 객체를 반환합니다.
+- 정의되지 않은 상태 코드는 `null`을 반환합니다.
+- `isSuccess()`를 통해 성공 여부를 반환합니다. (200~299는 성공)
+
+**작성할 코드**
+
+```java
+package enumeration.test.http;
+
+public enum HttpStatus {
+    // 코드 작성
+}
+```
+
+**제공되는 실행 코드**
+
+```java
+package enumeration.test.http;
+
+import java.util.Scanner;
+
+public class HttpStatusMain {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.print("HTTP CODE: ");
+        int httpCodeInput = scanner.nextInt();
+
+        HttpStatus status = HttpStatus.findByCode(httpCodeInput);
+
+        if (status == null) {
+            System.out.println("정의되지 않은 코드");
+        } else {
+            System.out.println(status.getCode() + " " + status.getMessage());
+            System.out.println("isSuccess = " + status.isSuccess());
+        }
+    }
+}
+```
+
+**실행 결과**
+
+```java
+HTTP CODE: 200
+200 OK
+isSuccess = true
+```
+
+```java
+HTTP CODE: 400
+400 Bad Request
+isSuccess = false
+```
+
+```java
+HTTP CODE: 404
+404 Not Found
+isSuccess = false
+```
+
+```java
+HTTP CODE: 500
+500 Internal Server Error
+isSuccess = false
+```
+
+### 풀이 4. HTTP 상태 코드 만들기
