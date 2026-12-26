@@ -312,7 +312,7 @@ export function JvmMemoryAndStatic10() {
           <SText x={298} y={170} size={13} bold>
             인스턴스 생성
           </SText>
-          <SArrow d="M292 118 C 360 40 540 34 628 116" />
+          <SArrow d="M292 118 C 380 34 652 36 672 118" />
           <SArrow d="M684 118 C 690 10 400 0 240 74" />
           <SText x={420} y={6} size={14} bold>
             count++
