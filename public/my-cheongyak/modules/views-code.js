@@ -211,7 +211,7 @@ function renderExplorerTab(portalData, query) {
   const presentDomains = new Set(classes.map((c) => c.domain).filter(Boolean));
   const extraDomains = [...presentDomains]
     .filter((d) => !preferredOrder.includes(d))
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
   const domains = [
     "all",
     ...preferredOrder.filter((d) => presentDomains.has(d) || ["common", "housing", "integration", "member.guest", "eligibility"].includes(d)),
