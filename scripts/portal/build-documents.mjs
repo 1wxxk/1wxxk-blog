@@ -74,7 +74,16 @@ export const DOCUMENT_REGISTRY = [
     importance: "필수",
     category: "아키텍처",
     summary:
-      "Spring Boot 4.1.3 모듈형 모놀리식 계층 경계, 수집·분석 실행 흐름 및 기술 선정 근거.",
+      "Spring Boot 4.1 모듈형 모놀리식 6개 도메인 구역, 수집·분석·추천 실행 흐름 및 기술 선정 근거.",
+  },
+  {
+    id: "mvp-impl-spec",
+    title: "MVP 43개 API 구현 명세 및 인수 기준",
+    path: "산출물/02_설계문서/07_MVP_구현명세_및_인수기준.md",
+    importance: "필수",
+    category: "요구사항",
+    summary:
+      "전체 MVP 43개 API의 구현 범위, 프로필·기능 플래그, 보안 검증 및 완료·인수 기준 명세.",
   },
   {
     id: "deliverables-readme",
@@ -109,7 +118,7 @@ export const DOCUMENT_REGISTRY = [
     importance: "업무별",
     category: "데이터",
     summary:
-      "첫 통합 8개 테이블 불변식, 복합 외래 키, 개정(revision)·상태 전이와 후속 스키마 초안.",
+      "Flyway V1~V9 34개 테이블 불변식, 복합 외래 키, 개정(revision)·상태 전이 및 회원·알림·시설 스키마.",
   },
   {
     id: "security",
@@ -130,6 +139,51 @@ export const DOCUMENT_REGISTRY = [
       "민영 일반공급 성년·거주 기간·예치금·재당첨 판정 규칙과 미입력/미확인 보류(NEEDS_REVIEW) 원칙.",
   },
   {
+    id: "eligibility-impl-spec",
+    title: "청약 판정 구현 명세",
+    path: "산출물/02_설계문서/06-1_청약판정_구현명세.md",
+    importance: "업무별",
+    category: "정책·규칙",
+    summary:
+      "일반공급·특별공급·가점·자격 요약의 판정 입력, 규칙 선택, 보류 조건과 코드 구현 명세.",
+  },
+  {
+    id: "deployment-guide",
+    title: "맥미니 배포와 롤백 가이드",
+    path: "docs/DEPLOYMENT.md",
+    importance: "업무별",
+    category: "개발 준비",
+    summary:
+      "ARM64 이미지 출처 검증(gh attestation), DB 백업·Flyway·권한 적용, 자동 배포 및 실패 시 롤백 절차.",
+  },
+  {
+    id: "mvp-external-api",
+    title: "MVP 외부 API 검증 및 연동 권장안",
+    path: "docs/MVP_EXTERNAL_API_RESEARCH.md",
+    importance: "업무별",
+    category: "외부 데이터 조사",
+    summary:
+      "청약홈·LH·카카오·도보경로·메일 외부 API의 호출 한도, 이용허락, 저장 제약 및 연동 결정 기록.",
+  },
+  {
+    id: "followup-roadmap",
+    title: "후속 개선 로드맵 및 품질 검증 체계",
+    path: "산출물/02_설계문서/08_후속_개선_로드맵_및_품질_검증_체계.md",
+    importance: "업무별",
+    category: "기획",
+    summary:
+      "중간 발표 이후 후속 기능 우선순위, 품질 게이트, 성능·배포 검증 계획.",
+  },
+  {
+    id: "user-flow-review",
+    title: "사용자 흐름 설계 검토안",
+    path: "산출물/02_설계문서/09_사용자흐름_설계검토안.md",
+    importance: "업무별",
+    category: "기획",
+    summary:
+      "비회원 탐색부터 회원 전환·자격 점검·관심 공고·알림까지 전체 화면·API 사용자 흐름 검토.",
+  },
+  {
     id: "poc-fields",
     title: "외부 API 데이터 필드 명세서",
     path: "research/data-api-poc/reports/데이터_필드_명세서.md",
@@ -139,13 +193,67 @@ export const DOCUMENT_REGISTRY = [
   },
   {
     id: "openapi-full",
-    title: "전체 MVP OpenAPI 초안 (42개 API)",
+    title: "전체 MVP OpenAPI 계약 (43개 API)",
     path: "산출물/02_설계문서/openapi.yaml",
     importance: "심화",
     category: "API 계약",
     kind: "openapi",
     summary:
-      "2027/01/07 최종 발표 목표인 회원·추천·자금·생활환경·알림 포함 42개 API 전체 초안.",
+      "2027/01/07 최종 발표 목표인 회원·추천·자금·생활환경·알림 포함 43개 API 계약 (현재 38개 구현 · 5개 501 스켈레톤).",
+  },
+  {
+    id: "housing-rule-articles",
+    title: "주택공급에 관한 규칙 조문별 판단표",
+    path: "산출물/02_설계문서/06-2_주택공급규칙_조문별_판단표.md",
+    importance: "심화",
+    category: "정책·규칙",
+    summary:
+      "주택공급에 관한 규칙 법령 조문별 자격 조건 매핑과 자동 판정·보류 기준표.",
+  },
+  {
+    id: "munrae-full-table",
+    title: "문래 공고 전문 표 검증",
+    path: "산출물/02_설계문서/06-3_문래공고_전문표_검증.md",
+    importance: "심화",
+    category: "정책·규칙",
+    summary:
+      "표본 공고(해링턴 플레이스 문래) 입주자모집공고문 원문과 fixture 대조 검증 기록.",
+  },
+  {
+    id: "rental-income-assets",
+    title: "공공임대와 소득·자산 근거표",
+    path: "산출물/02_설계문서/06-4_임대와_소득자산_근거표.md",
+    importance: "심화",
+    category: "정책·규칙",
+    summary:
+      "공공임대·특별공급 유형별 소득 및 자산 기준 공식 출처와 판정 보류 범위 정리.",
+  },
+  {
+    id: "real-notice-fixtures",
+    title: "문래 외 실제 공고 Fixture 원문 근거",
+    path: "산출물/02_설계문서/06-5_실제공고_fixture_근거.md",
+    importance: "심화",
+    category: "정책·규칙",
+    summary:
+      "문래 외 실제 청약 공고 표본의 수집·조회·판정 보류 테스트 입력 및 검증 근거.",
+  },
+  {
+    id: "k6-load-test",
+    title: "k6 핵심 조회 API 부하 테스트 비교",
+    path: "산출물/03_테스트결과/k6-부하테스트-212.md",
+    importance: "심화",
+    category: "개발 준비",
+    summary:
+      "1,200건·12,000건 공고 환경에서 인덱스 개선 전후 조회·추천 API p95·처리량 실측 결과.",
+  },
+  {
+    id: "post-midterm-safety",
+    title: "중간 발표 이후 코드 안전장치 개선 계획",
+    path: "docs/POST_MIDTERM_CODE_SAFETY.md",
+    importance: "심화",
+    category: "보안",
+    summary:
+      "회원 인증·프로필·알림 확장 과정에서 적용한 보안 경계·권한·예외 안전장치 점검 기록.",
   },
   {
     id: "poc-readme",
@@ -365,7 +473,7 @@ const CI_FLOW_BLOCKS = [
   },
   {
     headingPrefix: "백엔드 빌드 및 검증",
-    html: '<ol class="ci-flow" aria-label="백엔드 검증 단계"><li><strong>Gradle + Checkstyle</strong><span>Wrapper 무결성·컴파일·코드 스타일</span></li><li><strong>JUnit 5 + ArchUnit</strong><span>단위 테스트 및 5대 계층 의존 규칙</span></li><li><strong>Testcontainers</strong><span>PostgreSQL 17.12 + Flyway V1·V2 통합 검증</span></li><li><strong>JaCoCo 70%+</strong><span>단위·통합 실행 합산 라인 커버리지</span></li><li><strong>SonarQube Cloud</strong><span>품질·보안 게이트 및 리포트 아카이브</span></li></ol>',
+    html: '<ol class="ci-flow" aria-label="백엔드 검증 단계"><li><strong>Gradle + Checkstyle</strong><span>Wrapper 무결성·컴파일·코드 스타일</span></li><li><strong>JUnit 5 + ArchUnit</strong><span>단위 테스트 및 13개 계층·보안 의존 규칙</span></li><li><strong>Testcontainers</strong><span>PostgreSQL 17.12 + Flyway V1~V9 통합 검증</span></li><li><strong>JaCoCo 70%+</strong><span>단위·통합 실행 합산 라인 커버리지</span></li><li><strong>SonarQube Cloud</strong><span>품질·보안 게이트 및 리포트 아카이브</span></li></ol>',
   },
   {
     headingPrefix: "CD",

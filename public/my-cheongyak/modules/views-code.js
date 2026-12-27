@@ -22,10 +22,26 @@ const ARCH_RULE_DESCRIPTIONS = {
     "web 컨트롤러는 persistence(Entity/Repository)를 직접 호출할 수 없고 반드시 application Service를 거칩니다.",
   otherDomainsDoNotReachIntoInternalLayers:
     "다른 도메인의 web·domain·persistence 내부 계층 침범을 금지하고 오직 공개된 application 계약만 호출합니다.",
+  memberModulesExposeOnlyApplication:
+    "member 하위 모듈(account·guest·profile·interest·notification 등)끼리도 application 공개 경계로만 연결됩니다.",
+  integrationModulesExposeOnlyApplication:
+    "외부 연동 모듈(cheongyakhome·lh·kakao·mail·sync)끼리도 application과 허용된 공유 계약으로만 연결됩니다.",
   persistenceDoesNotDependOnHigherLayers:
     "persistence 계층은 상위 application·web 계층을 역참조할 수 없습니다.",
+  topLevelDependenciesFollowArchitecture:
+    "최상위 패키지(common·housing·member·eligibility·location·personalization·integration)는 아키텍처에 허용된 방향으로만 호출합니다.",
+  persistenceTypesStayInPersistence:
+    "@Entity와 Spring Data Repository 타입은 반드시 persistence 패키지 안에만 위치합니다.",
+  onlySecurityReadsTheSecurityContext:
+    "SecurityContextHolder 직접 조회를 common.security 패키지로 제한해 인증 정보 접근을 통제합니다.",
+  controllersReadRawQueryThroughApiInput:
+    "컨트롤러가 ServletRequest.getParameter 등을 직접 읽지 않고 공통 ApiInput 검증을 거치도록 강제합니다.",
+  controllerUsesSpringSecurityPrincipal:
+    "회원 ID는 요청 본문·쿼리·헤더(memberId)가 아니라 @AuthenticationPrincipal(AuthenticatedMember)에서만 받습니다.",
   topLevelPackagesDoNotFormCycles:
-    "최상위 패키지(common, housing, integration, member, eligibility) 간 순환 의존을 금지합니다.",
+    "최상위 도메인 패키지 간 순환 의존을 금지합니다.",
+  memberAndIntegrationModulesDoNotFormCycles:
+    "member 및 integration 하위 모듈 간 순환 의존을 금지합니다.",
 };
 
 function renderTraceTab(portalData, query) {
@@ -182,7 +198,25 @@ function renderExplorerTab(portalData, query) {
   const statusFilter = query.status || "all";
   const q = String(query.q || "").trim().toLowerCase();
 
-  const domains = ["all", "common", "housing", "integration", "member.guest", "eligibility"];
+  const preferredOrder = [
+    "common",
+    "housing",
+    "integration",
+    "member.guest",
+    "member",
+    "eligibility",
+    "location",
+    "personalization",
+  ];
+  const presentDomains = new Set(classes.map((c) => c.domain).filter(Boolean));
+  const extraDomains = [...presentDomains]
+    .filter((d) => !preferredOrder.includes(d))
+    .sort((a, b) => a.localeCompare(b));
+  const domains = [
+    "all",
+    ...preferredOrder.filter((d) => presentDomains.has(d) || ["common", "housing", "integration", "member.guest", "eligibility"].includes(d)),
+    ...extraDomains,
+  ];
   const filtered = classes.filter((c) => {
     if (domainFilter !== "all" && c.domain !== domainFilter) return false;
     if (statusFilter === "implemented" && c.status !== "implemented") return false;
@@ -229,7 +263,7 @@ function renderExplorerTab(portalData, query) {
     "</div>",
     "</section>",
     '<section class="detail-block">',
-    "<h2>ArchUnit 자동 강제 계층 규칙 (ArchitectureTest.java · 5개)</h2>",
+    `<h2>ArchUnit 자동 강제 계층 규칙 (ArchitectureTest.java · ${archRows.length}개)</h2>`,
     renderPlainTable(["검증 규칙 메서드", "강제하는 아키텍처 경계"], archRows),
     "</section>",
   ].join("");
@@ -292,9 +326,9 @@ function renderScopeTab(portalData, query) {
   return [
     '<section class="detail-block">',
     `<div class="callout info"><div class="callout-title">구현 상태 정직성 원칙</div><p>설계 문서(전체 OpenAPI ${apiCounts.totalMvp ?? ops.length}개)에 존재한다고 해서 현재 서버에서 동작하는 기능이 아닙니다. 아래 표는 실제 백엔드 코드와 <code>x-scaffolding-contract</code>에서 기계적으로 대조한 현재 사실입니다.</p></div>`,
-    "<h2>도메인별 현재 스켈레톤 vs 중간 발표(12/16) vs 최종 MVP(01/07)</h2>",
+    "<h2>도메인별 현재 구현 상태 vs 중간 발표(12/16) vs 최종 MVP(01/07)</h2>",
     renderPlainTable(
-      ["도메인", `현재 스켈레톤 완료 (${portalData.sourceHeadShort || "latest"})`, "12/16 중간 발표 목표 (첫 통합 7 API)", `01/07 최종 발표 목표 (전체 ${apiCounts.totalMvp ?? ops.length} API + 선택 6개)`],
+      ["도메인", `현재 구현 상태 (${portalData.sourceHeadShort || "latest"})`, "12/16 중간 발표 범위 (첫 통합 7 API)", `01/07 최종 발표 목표 (전체 ${apiCounts.totalMvp ?? ops.length} API + 선택 6개)`],
       scopeRows,
     ),
     "</section>",
@@ -303,7 +337,7 @@ function renderScopeTab(portalData, query) {
     '<div class="chip-row" role="group" aria-label="API 구현 단계 필터">',
     `<a class="chip"${stageFilter === "all" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "all" })}">전체 (${ops.length})</a>`,
     `<a class="chip"${stageFilter === "implemented" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "implemented" })}">구현 완료 (${apiCounts.implemented ?? 0})</a>`,
-    `<a class="chip"${stageFilter === "skeleton-guarded" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "skeleton-guarded" })}">첫 통합 501 스켈레톤 (${apiCounts.skeletonGuarded ?? 0})</a>`,
+    `<a class="chip"${stageFilter === "skeleton-guarded" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "skeleton-guarded" })}">501 스켈레톤 (${apiCounts.skeletonGuarded ?? 0})</a>`,
     `<a class="chip"${stageFilter === "planned-mvp" ? ' aria-current="true"' : ""} href="${buildCodeHref("scope", { stage: "planned-mvp" })}">후속 MVP 미구현 초안 (${apiCounts.plannedMvp ?? 0})</a>`,
     "</div>",
     renderPlainTable(["엔드포인트", "operationId", "역할", "현재 코드 상태"], apiRows),

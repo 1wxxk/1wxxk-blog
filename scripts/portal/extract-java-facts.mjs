@@ -20,9 +20,32 @@ const TRACK_BY_PREFIX = {
   자격: "eligibility",
 };
 
-function parseTodoHeaderLine(trimmed) {
+function inferTrackIdFromPath(filePath) {
+  const p = String(filePath || "");
+  if (p.includes("/eligibility/")) return "eligibility";
+  if (
+    p.includes("/integration/") ||
+    p.includes("AnnouncementImportService") ||
+    p.includes("AnnouncementLineageService")
+  ) {
+    return "announcement-sync";
+  }
+  if (p.includes("/member/guest/")) return "guest-draft";
+  if (p.includes("HousingMvpService")) return "followup-mvp";
+  if (p.includes("/housing/")) return "announcement-api";
+  if (
+    p.includes("/location/") ||
+    p.includes("/personalization/") ||
+    p.includes("/member/")
+  ) {
+    return "followup-mvp";
+  }
+  return "common-setup";
+}
+
+function parseTodoHeaderLine(trimmed, filePath = "") {
   const match = trimmed.match(
-    /^\/\/\s*TODO(?:\(([^,)]+),\s*#(\d+)\))?:\s*(?:\[([^\]]+)\]\s*)?(.*)$/,
+    /^\/\/\s*TODO(?:\((?:([^,)]+),\s*)?#(\d+)\))?:\s*(?:\[([^\]]+)\]\s*)?(.*)$/,
   );
   if (!match) return null;
   const rawAssignee = match[1]?.trim() || null;
@@ -37,7 +60,7 @@ function parseTodoHeaderLine(trimmed) {
     tag,
     trackId: tagPrefix
       ? (TRACK_BY_PREFIX[tagPrefix] ?? "common-setup")
-      : "common-setup",
+      : inferTrackIdFromPath(filePath),
     summary: match[4]?.trim() || "",
   };
 }
@@ -46,13 +69,13 @@ export function parseTodoComments(source, filePath) {
   const lines = source.split(/\r?\n/);
   const todos = [];
   for (let i = 0; i < lines.length; i += 1) {
-    const header = parseTodoHeaderLine(lines[i].trim());
+    const header = parseTodoHeaderLine(lines[i].trim(), filePath);
     if (!header) continue;
     const steps = [];
     let cursor = i + 1;
     while (cursor < lines.length) {
       const next = lines[cursor].trim();
-      if (!next.startsWith("//") || parseTodoHeaderLine(next)) break;
+      if (!next.startsWith("//") || parseTodoHeaderLine(next, filePath)) break;
       const body = next.replace(/^\/\/\s*/, "").trim();
       if (body) steps.push(body);
       cursor += 1;
@@ -83,7 +106,21 @@ function resolveDomainAndLayer(packageName) {
     "config",
     "security",
     "dev",
+    "integration",
+    "ratelimit",
+    "validation",
     "cheongyakhome",
+    "lh",
+    "lhpresubscription",
+    "kakao",
+    "mail",
+    "sync",
+    "account",
+    "answer",
+    "interest",
+    "notification",
+    "profile",
+    "purge",
   ]);
   return {
     domain,
@@ -280,14 +317,21 @@ function parseTestFile(file) {
 export function extractArchUnitRules(archJavaSource) {
   if (!archJavaSource) return [];
   const rules = [];
+  const seen = new Set();
   const fieldRuleRegex = /@ArchTest[\s\S]*?ArchRule\s+([A-Za-z0-9_]+)\s*=/g;
   for (const m of archJavaSource.matchAll(fieldRuleRegex)) {
-    rules.push({ id: m[1] });
+    if (!seen.has(m[1])) {
+      seen.add(m[1]);
+      rules.push({ id: m[1] });
+    }
   }
   const methodRuleRegex =
-    /@ArchTest\s+(?:public\s+|private\s+)?void\s+([A-Za-z0-9_]+)\s*\(/g;
+    /@(?:ArchTest|Test)\s+(?:public\s+|private\s+|protected\s+)?void\s+([A-Za-z0-9_]+)\s*\(/g;
   for (const m of archJavaSource.matchAll(methodRuleRegex)) {
-    rules.push({ id: m[1] });
+    if (!seen.has(m[1])) {
+      seen.add(m[1]);
+      rules.push({ id: m[1] });
+    }
   }
   return rules;
 }

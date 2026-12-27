@@ -158,7 +158,8 @@ function priorityOf(labels) {
 
 function checkSummary(rollup = []) {
   const summary = { total: 0, passed: 0, failed: 0, pending: 0 };
-  for (const check of rollup) {
+  const items = Array.isArray(rollup) ? rollup : [];
+  for (const check of items) {
     summary.total += 1;
     const conclusion = String(check.conclusion || "").toUpperCase();
     const status = String(check.status || "").toUpperCase();
@@ -519,7 +520,7 @@ export function fetchGithubRaw(repo, runGh = defaultRunGh) {
     "--slurp",
     `repos/${repo}/milestones?state=all&per_page=100`,
   ]).flat();
-  const rawPulls = json([
+  const allPulls = json([
     "pr",
     "list",
     "--repo",
@@ -529,8 +530,27 @@ export function fetchGithubRaw(repo, runGh = defaultRunGh) {
     "--limit",
     "200",
     "--json",
-    "number,title,state,isDraft,headRefName,closingIssuesReferences,reviewDecision,mergedAt,updatedAt,statusCheckRollup,author",
+    "number,title,state,isDraft,headRefName,closingIssuesReferences,reviewDecision,mergedAt,updatedAt,author",
   ]);
+  const openPullChecks = json([
+    "pr",
+    "list",
+    "--repo",
+    repo,
+    "--state",
+    "open",
+    "--limit",
+    "100",
+    "--json",
+    "number,statusCheckRollup",
+  ]);
+  const rollupByNumber = new Map(
+    openPullChecks.map((pr) => [pr.number, pr.statusCheckRollup]),
+  );
+  const rawPulls = allPulls.map((pr) => ({
+    ...pr,
+    statusCheckRollup: rollupByNumber.get(pr.number) ?? [],
+  }));
   const subIssues = {};
   for (const raw of rawIssues) {
     if (raw.pull_request || !raw.sub_issues_summary?.total) continue;

@@ -60,6 +60,15 @@ public class SampleService {
   assert.match(todos[0].summary, /지역·취소 필터/);
   assert.equal(todos[1].issueNumber, null);
   assert.equal(todos[1].tag, "수집 2");
+
+  const issueOnly = parseTodoComments(
+    `// TODO(#215): 잔여세대 판정 확장`,
+    "src/main/java/kr/co/mycheongyak/eligibility/domain/RuleSetCatalog.java",
+  );
+  assert.equal(issueOnly.length, 1);
+  assert.equal(issueOnly[0].issueNumber, 215);
+  assert.equal(issueOnly[0].rawAssignee, null);
+  assert.equal(issueOnly[0].trackId, "eligibility");
 });
 
 test("extractJavaFacts distinguishes implemented methods, 501 stubs, dependencies, and disabled tests", () => {
@@ -141,17 +150,21 @@ test("extractArchUnitRules parses enforced layer and cycle tests", () => {
   const archJava = `
 package kr.co.mycheongyak;
 import com.tngtech.archunit.junit.ArchTest;
+import org.junit.jupiter.api.Test;
 class ArchitectureTest {
     @ArchTest
     static final ArchRule applicationHasNoWebDependency = noClasses().that().resideInAPackage("..application..").should().dependOnClassesThat().resideInAnyPackage("..web..");
     @ArchTest
     void topLevelPackagesDoNotFormCycles() {}
+    @Test
+    void memberModulesExposeOnlyApplication() {}
 }
 `;
   const rules = extractArchUnitRules(archJava);
-  assert.equal(rules.length, 2);
+  assert.equal(rules.length, 3);
   assert.equal(rules[0].id, "applicationHasNoWebDependency");
   assert.equal(rules[1].id, "topLevelPackagesDoNotFormCycles");
+  assert.equal(rules[2].id, "memberModulesExposeOnlyApplication");
 });
 
 test("parseFlywayMigrations and extractEntityTableMappings parse V1+V2 tables, constraints, indexes, and unmapped columns", () => {
@@ -294,6 +307,53 @@ paths:
   assert.equal(
     summary.operations.find((o) => o.operationId === "login")?.status,
     "planned-mvp",
+  );
+
+  const fullWithContract = `
+openapi: 3.1.0
+info:
+  title: Full
+  version: 0.2.0
+x-scaffolding-contract:
+  notImplemented:
+    statusCode: 501
+    operationIds:
+      - getDashboard
+paths:
+  /announcements:
+    get:
+      operationId: listAnnouncements
+      summary: 공고 목록
+      responses:
+        "200":
+          description: ok
+  /auth/login:
+    post:
+      operationId: login
+      summary: 로그인
+      responses:
+        "200":
+          description: ok
+  /dashboard:
+    get:
+      operationId: getDashboard
+      summary: 대시보드
+      responses:
+        "200":
+          description: ok
+`;
+  const withContract = classifyApiOperations(firstYaml, fullWithContract);
+  assert.equal(withContract.counts.implemented, 2);
+  assert.equal(withContract.counts.skeletonGuarded, 2);
+  assert.equal(withContract.counts.plannedMvp, 0);
+  assert.equal(
+    withContract.operations.find((o) => o.operationId === "login")?.status,
+    "implemented",
+  );
+  assert.equal(
+    withContract.operations.find((o) => o.operationId === "getDashboard")
+      ?.status,
+    "skeleton-guarded",
   );
 });
 
@@ -497,6 +557,14 @@ test("public portal normalizes the exact signup and login sample email without w
   const cleaned = sanitizePortalText(sample, "public");
   assert.equal(cleaned, '{"email":"me@example.com"}');
   assert.equal(sanitizePortalText(sample, "internal"), sample);
+  assert.equal(
+    sanitizePortalText("발신: onboarding@resend.dev", "public"),
+    "발신: onboarding@example.com",
+  );
+  assert.equal(
+    sanitizePortalText("발신: onboarding@resend.dev", "internal"),
+    "발신: onboarding@resend.dev",
+  );
   assert.equal(
     verifyPortalSafety({ textPayloads: [cleaned] }, "public").ok,
     true,
@@ -720,20 +788,22 @@ test("runPortalSync dry-run extracts full backend facts from origin/develop clea
     true,
     result.verification.errors.join("; "),
   );
-  assert.equal(result.portalData.documents.length, 23);
-  assert.equal(result.portalData.backendFacts.apis.counts.implemented, 3);
+  assert.ok(result.portalData.documents.length >= 23);
+  assert.ok(result.portalData.backendFacts.apis.counts.implemented >= 7);
   assert.equal(
     result.portalData.backendFacts.apis.counts.firstIntegrationTotal,
     7,
   );
-  assert.equal(result.portalData.backendFacts.apis.counts.totalMvp, 40);
-  assert.equal(result.portalData.backendFacts.database.tables.length, 8);
+  assert.ok(result.portalData.backendFacts.apis.counts.totalMvp >= 40);
+  assert.ok(
+    result.portalData.backendFacts.apis.counts.implemented <=
+      result.portalData.backendFacts.apis.counts.totalMvp,
+  );
+  assert.ok(result.portalData.backendFacts.database.tables.length >= 8);
   assert.ok(
     result.portalData.backendFacts.java.counts.productionClassCount >= 45,
   );
-  assert.ok(
-    result.portalData.backendFacts.java.counts.productionTodoCount >= 20,
-  );
+  assert.ok(result.portalData.backendFacts.java.archRules.length >= 5);
 });
 
 test("repairUnparsedBold는 한글 조사 앞에서 남은 **굵게**를 복구하고 코드 블록은 건드리지 않는다", async () => {

@@ -10,11 +10,31 @@ const syncMeta = JSON.parse(
     productionClasses: number;
     productionTodos: number;
     documents: number;
+    tables: number;
     implementedApis: number;
     totalMvpApis: number;
     firstIntegrationApis: number;
   };
 };
+const portalSource = fs.readFileSync("public/my-cheongyak/data.js", "utf8");
+const portalApiCounts = (
+  JSON.parse(
+    portalSource
+      .replace(/^window\.__PORTAL_DATA__ = /, "")
+      .replace(/;\s*$/, ""),
+  ) as {
+    backendFacts: {
+      apis: {
+        counts: {
+          implemented: number;
+          skeletonGuarded: number;
+          plannedMvp: number;
+          totalMvp: number;
+        };
+      };
+    };
+  }
+).backendFacts.apis.counts;
 
 test("development and learning portal syncs latest skeleton facts, tracks, code studio, and simulators", async ({
   page,
@@ -29,9 +49,11 @@ test("development and learning portal syncs latest skeleton facts, tracks, code 
   await expect(page.locator(".sync-pill")).toContainText(
     `develop@${syncMeta.backendCommitShort}`,
   );
-  await expect(page.locator(".home-facts")).toContainText(
-    `${syncMeta.counts.implementedApis} / ${syncMeta.counts.firstIntegrationApis}`,
-  );
+  const expectedApiRatio =
+    syncMeta.counts.implementedApis > syncMeta.counts.firstIntegrationApis
+      ? `${syncMeta.counts.implementedApis} / ${syncMeta.counts.totalMvpApis}`
+      : `${syncMeta.counts.implementedApis} / ${syncMeta.counts.firstIntegrationApis}`;
+  await expect(page.locator(".home-facts")).toContainText(expectedApiRatio);
   await expect(page.locator(".home-facts")).toContainText(
     `코드 TODO ${syncMeta.counts.productionTodos}`,
   );
@@ -86,13 +108,13 @@ test("development and learning portal syncs latest skeleton facts, tracks, code 
 
   await page.locator("#ctab-scope").click();
   await expect(page.locator("main")).toContainText(
-    `구현 완료 (${syncMeta.counts.implementedApis})`,
+    `구현 완료 (${portalApiCounts.implemented})`,
   );
   await expect(page.locator("main")).toContainText(
-    `첫 통합 501 스켈레톤 (${syncMeta.counts.firstIntegrationApis - syncMeta.counts.implementedApis})`,
+    `501 스켈레톤 (${portalApiCounts.skeletonGuarded})`,
   );
   await expect(page.locator("main")).toContainText(
-    `후속 MVP 미구현 초안 (${syncMeta.counts.totalMvpApis - syncMeta.counts.firstIntegrationApis})`,
+    `후속 MVP 미구현 초안 (${portalApiCounts.plannedMvp})`,
   );
   await page.screenshot({ path: "test-results/portal-code-studio.png" });
 
@@ -118,7 +140,9 @@ test("development and learning portal syncs latest skeleton facts, tracks, code 
     "실제 서버 실행 아님",
   );
   const erdBox = page.locator('[data-viz-widget="erd-explorer"]');
-  await expect(erdBox.locator("[data-erd-table]")).toHaveCount(8);
+  await expect(erdBox.locator("[data-erd-table]")).toHaveCount(
+    syncMeta.counts.tables,
+  );
   await expect(erdBox).toContainText("speculative_overheated");
   await erdBox.locator('[data-erd-table="guest_draft"]').click();
   await expect(erdBox).toContainText("guest_draft_expires_at_idx");
