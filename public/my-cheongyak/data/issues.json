@@ -1,13 +1,13 @@
 {
  "schema": 1,
  "repo": "kt-techup-back1/my-cheongyak",
- "digest": "e2d8bf1289a524d32a8895aa61b66ef7c1b777654f9861b32729aef4ab46bacf",
+ "digest": "eed8d000fa7fb050ae35076c12dc7b49c289e0abde7bc78c9d104b524f1047e9",
  "counts": {
-  "issues": 236,
-  "open": 58,
-  "closed": 178,
-  "pulls": 184,
-  "openPulls": 3
+  "issues": 252,
+  "open": 48,
+  "closed": 204,
+  "pulls": 200,
+  "openPulls": 5
  },
  "milestones": [
   {
@@ -65,9 +65,7 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [
-    5
-   ],
+   "prs": [],
    "updatedAt": "2026-12-09",
    "closedAt": "2026-12-03"
   },
@@ -89,9 +87,7 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [
-    7
-   ],
+   "prs": [],
    "updatedAt": "2026-12-09",
    "closedAt": "2026-12-03"
   },
@@ -113,9 +109,7 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [
-    9
-   ],
+   "prs": [],
    "updatedAt": "2026-12-09",
    "closedAt": "2026-12-03"
   },
@@ -138,9 +132,7 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [
-    11
-   ],
+   "prs": [],
    "updatedAt": "2026-12-09",
    "closedAt": "2026-12-04"
   },
@@ -162,9 +154,7 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [
-    13
-   ],
+   "prs": [],
    "updatedAt": "2026-12-09",
    "closedAt": "2026-12-04"
   },
@@ -185,9 +175,7 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [
-    15
-   ],
+   "prs": [],
    "updatedAt": "2026-12-09",
    "closedAt": "2026-12-05"
   },
@@ -210,9 +198,7 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [
-    17
-   ],
+   "prs": [],
    "updatedAt": "2026-12-09",
    "closedAt": "2026-12-06"
   },
@@ -236,9 +222,7 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [
-    19
-   ],
+   "prs": [],
    "updatedAt": "2026-12-09",
    "closedAt": "2026-12-06"
   },
@@ -261,9 +245,7 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [
-    21
-   ],
+   "prs": [],
    "updatedAt": "2026-12-09",
    "closedAt": "2026-12-06"
   },
@@ -1619,7 +1601,8 @@
     300,
     326,
     391,
-    420
+    420,
+    430
    ],
    "trackId": "common-setup",
    "owners": [
@@ -2538,8 +2521,8 @@
   {
    "number": 141,
    "title": "공고 목록 쿼리 실행 계획과 인덱스 검토",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "코드 개선",
     "데이터베이스"
@@ -2553,19 +2536,11 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "prs": [
+    441
+   ],
+   "updatedAt": "2026-12-29",
+   "closedAt": "2026-12-29"
   },
   {
    "number": 143,
@@ -2602,8 +2577,8 @@
   {
    "number": 144,
    "title": "공고 동시 갱신 중 자격 분석 조회 스냅샷 회귀 테스트",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "테스트",
     "데이터베이스"
@@ -2617,19 +2592,11 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "prs": [
+    440
+   ],
+   "updatedAt": "2026-12-29",
+   "closedAt": "2026-12-29"
   },
   {
    "number": 145,
@@ -3212,8 +3179,8 @@
   {
    "number": 186,
    "title": "청약 캘린더",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발",
     "API"
@@ -3227,19 +3194,11 @@
     "임시 입력 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "prs": [
+    439
+   ],
+   "updatedAt": "2026-12-30",
+   "closedAt": "2026-12-30"
   },
   {
    "number": 187,
@@ -3283,8 +3242,8 @@
   {
    "number": 188,
    "title": "자금 계산",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발",
     "API"
@@ -3298,19 +3257,11 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "prs": [
+    442
+   ],
+   "updatedAt": "2026-12-29",
+   "closedAt": "2026-12-29"
   },
   {
    "number": 189,
@@ -3415,8 +3366,8 @@
   {
    "number": 193,
    "title": "지도 핀",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발",
     "API"
@@ -3433,24 +3384,14 @@
    "prs": [
     353
    ],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "updatedAt": "2026-12-29",
+   "closedAt": "2026-12-29"
   },
   {
    "number": 194,
    "title": "대시보드",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발",
     "API"
@@ -3464,19 +3405,11 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "prs": [
+    445
+   ],
+   "updatedAt": "2026-12-29",
+   "closedAt": "2026-12-29"
   },
   {
    "number": 195,
@@ -3952,7 +3885,11 @@
    "priority": null,
    "milestone": 3,
    "parent": 225,
-   "children": [],
+   "children": [
+    423,
+    432,
+    434
+   ],
    "trackId": null,
    "owners": [
     "공고 조회 담당"
@@ -4018,7 +3955,7 @@
    "prs": [
     412
    ],
-   "updatedAt": "2026-12-26",
+   "updatedAt": "2026-12-27",
    "closedAt": null,
    "summary": "",
    "reviewer": "",
@@ -4068,8 +4005,8 @@
   {
    "number": 215,
    "title": "청약홈 잔여세대(무순위·임의공급·불법행위 재공급) 기본 자격 판정",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발"
    ],
@@ -4082,19 +4019,11 @@
     "자격 분석 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "prs": [
+    428
+   ],
+   "updatedAt": "2026-12-27",
+   "closedAt": "2026-12-27"
   },
   {
    "number": 216,
@@ -4184,7 +4113,8 @@
     335,
     347,
     364,
-    397
+    397,
+    452
    ],
    "trackId": null,
    "owners": [
@@ -4303,7 +4233,11 @@
     256,
     411,
     413,
-    419
+    419,
+    436,
+    443,
+    447,
+    463
    ],
    "trackId": null,
    "owners": [
@@ -4311,7 +4245,7 @@
    ],
    "hasAssignee": true,
    "prs": [],
-   "updatedAt": "2026-12-16",
+   "updatedAt": "2026-12-29",
    "closedAt": null,
    "summary": "",
    "reviewer": "",
@@ -4347,7 +4281,10 @@
     332,
     334,
     384,
-    402
+    402,
+    426,
+    454,
+    455
    ],
    "trackId": null,
    "owners": [
@@ -4385,7 +4322,8 @@
     195,
     194,
     257,
-    354
+    354,
+    422
    ],
    "trackId": null,
    "owners": [
@@ -4435,7 +4373,9 @@
     394,
     400,
     406,
-    410
+    410,
+    448,
+    458
    ],
    "trackId": null,
    "owners": [
@@ -4641,7 +4581,7 @@
    ],
    "hasAssignee": true,
    "prs": [],
-   "updatedAt": "2026-12-26",
+   "updatedAt": "2026-12-31",
    "closedAt": null,
    "summary": "",
    "reviewer": "",
@@ -4877,8 +4817,8 @@
   {
    "number": 250,
    "title": "임시 답변의 초기·확장 검증기 판정 일치 검증",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "코드 개선",
     "테스트"
@@ -4892,19 +4832,11 @@
     "임시 입력 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "prs": [
+    464
+   ],
+   "updatedAt": "2027-01-01",
+   "closedAt": "2027-01-01"
   },
   {
    "number": 251,
@@ -4981,8 +4913,8 @@
   {
    "number": 256,
    "title": "청약홈 공고 주소의 검증 좌표 변환(카카오 주소·키워드 검색)",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발",
     "외부 API"
@@ -4996,25 +4928,17 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "prs": [
+    446
+   ],
+   "updatedAt": "2026-12-29",
+   "closedAt": "2026-12-29"
   },
   {
    "number": 257,
    "title": "기본 시설 공공 데이터 이용허락 확인과 facility 테이블 적재",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발",
     "데이터베이스"
@@ -5028,19 +4952,11 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "prs": [
+    444
+   ],
+   "updatedAt": "2026-12-29",
+   "closedAt": "2026-12-29"
   },
   {
    "number": 258,
@@ -5553,7 +5469,7 @@
    ],
    "hasAssignee": true,
    "prs": [],
-   "updatedAt": "2026-12-26",
+   "updatedAt": "2026-12-30",
    "closedAt": null,
    "summary": "",
    "reviewer": "",
@@ -5952,8 +5868,8 @@
   {
    "number": 331,
    "title": "수집된 민영 APT 일반공급을 공통 법령 규칙으로 판정",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발"
    ],
@@ -5969,41 +5885,14 @@
    "prs": [
     409
    ],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "지금은 규칙을 등록한 문래 표본 공고만 판정하고, 수집한 공고는 모두 보류합니다. 등록 규칙이 없는 서울·경기 민영 APT도 공통 법령 규칙으로 일반공급을 판정합니다. 공고 원문에만 있는 조건은 추정하지 않고 보류로 표시합니다.",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [
-    {
-     "done": false,
-     "text": "규제 값이 있는 민영 APT는 공통 규칙을 선택합니다. 문래처럼 등록된 공고별 규칙이 있으면 그것을 우선합니다."
-    },
-    {
-     "done": false,
-     "text": "규제지역과 비규제지역의 1순위 조건을 나눕니다. 비규제에는 세대주·2주택·5년 내 당첨 조건을 적용하지 않습니다."
-    },
-    {
-     "done": false,
-     "text": "예치금을 거주지역과 전용면적별 기준표(별표 2)로 판정합니다."
-    },
-    {
-     "done": false,
-     "text": "비규제 공고에도 부적격 당첨 제한(제58조)은 계속 적용합니다."
-    }
-   ],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "updatedAt": "2026-12-28",
+   "closedAt": "2026-12-28"
   },
   {
    "number": 332,
    "title": "수집된 민영 APT 특별공급 5종을 공통 법령 규칙으로 판정",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발"
    ],
@@ -6016,36 +5905,11 @@
     "자격 분석 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "회원 특별공급 5종(다자녀·신혼부부·노부모·생애최초·신생아)의 판정 코드는 있지만, 소득표와 세대주 조건이 문래 공고 기준입니다. 수집한 서울·경기 민영 APT의 특별공급도 공통 규칙으로 판정합니다.",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [
-    {
-     "done": false,
-     "text": "문래 규칙 파일에 있는 소득·자산 기준을 공고일로 고르는 공통 기준표로 옮깁니다."
-    },
-    {
-     "done": false,
-     "text": "규제 여부에 따라 통장 가입 기간과 세대주 조건을 나눕니다. 비규제 공고의 생애최초·신생아는 세대주가 아니어도 됩니다."
-    },
-    {
-     "done": false,
-     "text": "재당첨 제한은 현재 공고의 규제 여부로 나눕니다. 비규제에도 부적격 당첨 제한은 적용합니다."
-    },
-    {
-     "done": false,
-     "text": "수집한 공고의 특별공급 유형별 세대수가 0이면 판정하지 않습니다."
-    }
+   "prs": [
+    451
    ],
-   "criteria": [],
-   "references": [],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "updatedAt": "2026-12-30",
+   "closedAt": "2026-12-30"
   },
   {
    "number": 334,
@@ -6926,8 +6790,8 @@
   {
    "number": 418,
    "title": "청약홈 수집이 0건을 받으면 최근 공고가 모두 누락 처리됨",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "버그 수정"
    ],
@@ -6937,31 +6801,20 @@
    "children": [],
    "trackId": null,
    "owners": [
-    "공고 수집 담당"
+    "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [],
-   "criteria": [],
-   "references": [
-    "상위: #220",
-    "담당: 공고 수집 담당(수집 담당). 목표일 2027-01-03은 최종 시연 전 수정을 위한 제안이며 담당자와 아직 합의하지 않았습니다."
+   "prs": [
+    427
    ],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "updatedAt": "2026-12-27",
+   "closedAt": "2026-12-27"
   },
   {
    "number": 419,
    "title": "지도를 멀리서 볼 때 지역별 접수 중·예정 공고 수 표시",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "기능 개발"
    ],
@@ -6974,53 +6827,17 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
-   "prs": [],
-   "updatedAt": "2026-12-26",
-   "closedAt": null,
-   "summary": "지도를 멀리서 보면 개별 핀 대신 서울·경기 말풍선에 **접수 중·접수 예정 공고 수**를 보여 줍니다. 사용자는 지금 신청할 수 있는 공고가 어느 지역에 있는지 바로 알고, 말풍선을 눌러 그 지역을 볼 수 있습니다. 지금 지도는 목록 한 페이지(20건)만 받으므로 화면에서 세면 지역 전체 건수가 아닙니다. 목록 API의 `totalElements`는 마감된 공고까지 포함해 \"지금 신청할 수 있는 수\"로 쓸 수 없습니다. 그래서 서버 집계 API를 함께 만듭니다.",
-   "reviewer": "",
-   "blockedBy": [],
-   "blockedByText": "",
-   "tasks": [
-    {
-     "done": false,
-     "text": "접수 상태 규칙을 `housing` 한 곳으로 모읍니다. 추천 결과는 바뀌지 않아야 합니다."
-    },
-    {
-     "done": false,
-     "text": "접수 일정 유형을 가리는 규칙도 같은 곳으로 모읍니다. 지금은 `AnnouncementQueryService`, `RecommendationSearch`, `DeadlineNotifications`에 따로 있습니다. 현재 결과는 같지만 유형이 늘면 어긋날 수 있습니다. 마감 알림 결과는 바뀌지 않아야 합니다."
-    },
-    {
-     "done": false,
-     "text": "공고마다 쿼리가 늘지 않는 집계 조회를 만듭니다. 인덱스는 측정해서 필요할 때만 추가합니다."
-    },
-    {
-     "done": false,
-     "text": "API를 추가하고 `ApiSecurity` 등록, 요청 제한, OpenAPI를 같은 PR에서 반영합니다."
-    },
-    {
-     "done": false,
-     "text": "축척에 따라 지역 말풍선과 기존 핀을 전환합니다."
-    },
-    {
-     "done": false,
-     "text": "`frontend/docs/design.md`의 지도 설명을 고칩니다."
-    }
+   "prs": [
+    421
    ],
-   "criteria": [],
-   "references": [
-    "2026-12-27 00시대에 공개 조회 API로 확인: 목록 1,162건(서울 204, 경기 958). 공고일이 11/15 이후인 23건 중 접수 중 1건(경기), 예정 6건(서울 4, 경기 2). 공고일이 더 이른 공고의 접수 상태는 확인하지 않았습니다.",
-    "`산출물/02_설계문서/openapi.yaml`의 `ReceiptStatus`, `/announcements/map`"
-   ],
-   "branch": "",
-   "prTitle": "",
-   "kind": ""
+   "updatedAt": "2026-12-27",
+   "closedAt": "2026-12-27"
   },
   {
    "number": 420,
    "title": "취소 확정 시각을 주입된 시계로 통일하고 완료된 #191 비활성 테스트 정리",
-   "state": "open",
-   "stateReason": null,
+   "state": "closed",
+   "stateReason": "completed",
    "labels": [
     "코드 개선"
    ],
@@ -7033,35 +6850,489 @@
     "공고 조회 담당"
    ],
    "hasAssignee": true,
+   "prs": [
+    429
+   ],
+   "updatedAt": "2026-12-27",
+   "closedAt": "2026-12-27"
+  },
+  {
+   "number": 422,
+   "title": "캘린더에서 쓸 맞춤 후보 공고 ID 조회 메서드 추가",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "기능 개발"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 223,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    424
+   ],
+   "updatedAt": "2026-12-27",
+   "closedAt": "2026-12-27"
+  },
+  {
+   "number": 423,
+   "title": "제출·설계 문서 1차 현행화 (44개 API·구현 상태 반영)",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "API",
+    "설계"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 211,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    425
+   ],
+   "updatedAt": "2026-12-27",
+   "closedAt": "2026-12-27"
+  },
+  {
+   "number": 426,
+   "title": "청약홈 잔여세대 공고별 자격 판정 근거 검증 및 운영 규칙 등록",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발"
+   ],
+   "priority": null,
+   "milestone": null,
+   "parent": 222,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "자격 분석 담당"
+   ],
+   "hasAssignee": true,
    "prs": [],
-   "updatedAt": "2026-12-26",
+   "updatedAt": "2026-12-30",
    "closedAt": null,
-   "summary": "2026-12-27 코드 종합점검에서 찾은 작은 정리 2건입니다. 사용자에게 보이는 동작은 바뀌지 않습니다. 1. **취소 확정이 현재 시각을 직접 읽습니다.** `AnnouncementImportService.confirmCancellation`이 주입된 `Clock` 대신 `LocalDate.now(ZoneId)`와 `Instant.now()`를 씁니다. 그래서 \"취소 공고일이 오늘보다 뒤이면 거절\" 규칙을 한국 시간 자정 전후로 고정해 테스트할 수 없습니다. 2. **끝난 작업의 비활성 테스트가 남아 있습니다.** #191은 완료됐지만 `MvpFeatureAcceptanceTest.scoreSeparatesConfirmedTotalAndPartialPoints`가 `@Disabled(\"미구현: #191 …\")`로 남아 미구현처럼 보입니다. 같은 이름의 테스트가 `AnnouncementScoreIntegrationTest`에 있고, 총점은 `null`이고 확인된 점수만 표시되는지 확인합니다. - 담당: 공통 기반 담당 · 상위: #74 - 범위 밖: `AnnouncementImportService` 분리, 취소 판정 규칙·API 계약 변경, 다른 이슈의 비활성 …",
+   "summary": "",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "",
+   "tasks": [],
+   "criteria": [],
+   "references": [],
+   "branch": "",
+   "prTitle": "",
+   "kind": ""
+  },
+  {
+   "number": 430,
+   "title": "12/28부터 비회원 API 통합 테스트가 날짜 때문에 실패해 병합·배포가 막힘",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "버그 수정",
+    "API",
+    "인프라"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 74,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    431
+   ],
+   "updatedAt": "2026-12-27",
+   "closedAt": "2026-12-27"
+  },
+  {
+   "number": 432,
+   "title": "SQL Injection 방어 통합 테스트 추가",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "테스트",
+    "API"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 211,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    433
+   ],
+   "updatedAt": "2026-12-27",
+   "closedAt": "2026-12-27"
+  },
+  {
+   "number": 434,
+   "title": "제출·설계 문서 2차 현행화 (보안·인덱스·기술 선정 근거와 메일 수신 결과)",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "문서 작성",
+    "API",
+    "보안",
+    "설계"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 211,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    435
+   ],
+   "updatedAt": "2026-12-27",
+   "closedAt": "2026-12-27"
+  },
+  {
+   "number": 436,
+   "title": "지도를 마우스 휠로 확대·축소하고 페이지 스크롤은 걸리지 않게 처리",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "기능 개발"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 221,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    437
+   ],
+   "updatedAt": "2026-12-27",
+   "closedAt": "2026-12-27"
+  },
+  {
+   "number": 438,
+   "title": "비규제 공고에서 2주택 이상 세대의 1순위를 근거 확인 전까지 보류",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "버그 수정"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": null,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "자격 분석 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    456
+   ],
+   "updatedAt": "2026-12-30",
+   "closedAt": "2026-12-30"
+  },
+  {
+   "number": 443,
+   "title": "정정공고 전후 납부 조건 비교",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발",
+    "API"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 221,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-29",
+   "closedAt": null,
+   "summary": "정정공고로 바뀐 납부 조건(분양가, 계약금·중도금·잔금의 금액과 날짜)을 정정 전후로 비교해 보여 줍니다. #188의 상세 구현 기준과 `07_MVP_구현명세_및_인수기준.md` 2절에 있는 요구입니다. 지금 자금 계산 응답에는 비교 결과를 담을 필드가 없어 PR #442에서 빼고 이 이슈로 옮깁니다. (공통 기반 담당 결정, 2026-12-29)",
    "reviewer": "",
    "blockedBy": [],
    "blockedByText": "",
    "tasks": [
     {
      "done": false,
-     "text": "자정 경계 테스트를 먼저 작성합니다."
+     "text": "비교 결과를 자금 계산 응답에 넣을지 별도 조회로 만들지 정하고 `openapi.yaml`에 먼저 반영합니다."
     },
     {
      "done": false,
-     "text": "`AnnouncementImportService`가 `common/config/ClockConfig`의 `Clock`을 주입받아 취소 확정의 날짜 검증과 확인 시각에 쓰게 합니다. 날짜는 지금처럼 한국 시간 기준입니다."
+     "text": "`superseded_by_announcement_id`로 연결된 정정 전 공고와 정정 후 공고를 찾습니다."
     },
     {
      "done": false,
-     "text": "생성자가 바뀌면 이를 직접 호출하는 테스트도 맞춥니다."
+     "text": "두 공고에서 같은 주택형을 짝짓는 기준을 정합니다. 짝을 확정할 수 없으면 비교하지 않고 이유를 안내합니다."
     },
     {
      "done": false,
-     "text": "`MvpFeatureAcceptanceTest`에서 #191 테스트만 지웁니다."
+     "text": "분양가와 회차별 금액·날짜의 차이를 구합니다. 한쪽이 미확인이면 변경으로 표시하지 않고 미확인으로 둡니다."
+    }
+   ],
+   "criteria": [],
+   "references": [],
+   "branch": "",
+   "prTitle": "",
+   "kind": ""
+  },
+  {
+   "number": 447,
+   "title": "단지명이 붙거나 붙여 쓴 도로명 주소의 좌표 변환 보완",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "버그 수정",
+    "외부 API"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 221,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    449
+   ],
+   "updatedAt": "2026-12-29",
+   "closedAt": "2026-12-29"
+  },
+  {
+   "number": 448,
+   "title": "비회원 화면의 지역 검색·빈 결과·미래 날짜·저장 안내 오류",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "버그 수정"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 224,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    450
+   ],
+   "updatedAt": "2026-12-29",
+   "closedAt": "2026-12-29"
+  },
+  {
+   "number": 452,
+   "title": "서버가 미래 생년월일을 저장하는 문제",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "버그 수정"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 218,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    453
+   ],
+   "updatedAt": "2026-12-30",
+   "closedAt": "2026-12-30"
+  },
+  {
+   "number": 454,
+   "title": "2027년 공고에 적용할 특별공급 소득·자산 기준표 확인 및 반영",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 222,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2026-12-30",
+   "closedAt": null,
+   "summary": "민영 특별공급의 소득·자산 기준표(`special-income-2026.properties`)는 공고일 2026-12-31까지만 적용됩니다. 2027-01-01 이후 공고는 기준표가 없어, 소득 조건이 필요한 **생애최초·신생아 특별공급**이 다른 조건을 모두 채워도 \"충족\"으로 나오지 않습니다. 틀린 결과가 나오는 것은 아니고 \"확인 필요\"로 보류됩니다. 소득 조건이 없는 다자녀·노부모는 영향을 받지 않습니다. 12-31은 PR #451에서 정한 적용 종료일입니다. 그 뒤 공고에 현재 표를 쓸 수 없다는 공식 근거는 아직 확인하지 못했습니다. 그래서 새 숫자를 넣기 전에 **2027년 초 공고가 어느 연도 기준을 쓰는지**부터 확인합니다.",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "",
+   "tasks": [
+    {
+     "done": false,
+     "text": "2027년 1월 이후 민영 APT 공고 원문에서 소득 기준 연도와 금액, 부동산 상한을 확인합니다."
+    },
+    {
+     "done": false,
+     "text": "2025년 소득표를 계속 쓰는 기간이 있으면 근거를 적고 그 기간만큼 적용 종료일을 늘립니다."
+    },
+    {
+     "done": false,
+     "text": "새 소득·자산 기준이 확인되면 적용 시작일을 나눠 새 기준표로 추가합니다. 소득과 자산의 변경일이 다르면 구간도 나눕니다."
+    },
+    {
+     "done": false,
+     "text": "근거를 확인하지 못한 기간은 지금처럼 보류합니다."
     }
    ],
    "criteria": [],
    "references": [
-    "`housing/application/AnnouncementImportService.java:189`, `:207`(develop `54462812` 기준)",
-    "일정(12/27~1/3, 3순위)은 제안입니다. #418보다 급하지 않습니다."
+    "시작 위치: `src/main/resources/reference/eligibility/special-income-2026.properties`, `RuleSetCatalog.incomeRules`, `RuleSetCatalogTest`",
+    "근거 문서: `06-4_임대와_소득자산_근거표.md`",
+    "관련: #332, PR #451 · 상위: #222"
+   ],
+   "branch": "",
+   "prTitle": "",
+   "kind": ""
+  },
+  {
+   "number": 455,
+   "title": "수집한 민영 APT 공고의 신혼부부 특별공급을 공통 규칙으로 판정",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "기능 개발"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 222,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "자격 분석 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    462
+   ],
+   "updatedAt": "2026-12-31",
+   "closedAt": null,
+   "summary": "수집한 민영 APT 공고의 **신혼부부 특별공급**을 공통 규칙으로 판정합니다. #332(PR #451)에서 다자녀·노부모·생애최초·신생아 4종은 공통 규칙으로 판정하게 됐지만, 신혼부부는 계속 \"확인 필요\"로 나옵니다. 같은 사람과 재혼했다면 이전 혼인 기간을 합산해야 하는데, 지금 받는 답변만으로는 이를 확인할 수 없어 PR #451에서 의도적으로 보류했습니다. 문래 공고의 신혼부부 판정은 기존대로 동작합니다.",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "",
+   "tasks": [
+    {
+     "done": false,
+     "text": "같은 사람과 재혼한 경우의 혼인 기간 합산 기준을 법령과 공고 원문에서 확인합니다."
+    },
+    {
+     "done": false,
+     "text": "재혼 여부를 확인하는 방법을 정합니다. 새 질문을 받는 방법과, 재혼 여부를 모르면 이유를 보여 주고 보류하는 방법을 비교합니다. 새 질문이나 저장 항목이 필요하면 구현 전에 공통 기반 담당과 상의해 주세요."
+    },
+    {
+     "done": false,
+     "text": "근거를 확인한 경우만 `RuleSetCatalog`의 공통 판정 대상에 신혼부부를 추가하고, 남아 있는 TODO를 정리합니다."
+    },
+    {
+     "done": false,
+     "text": "보류할 때는 \"검증된 규칙 없음\" 대신 확인이 필요한 조건을 구체적으로 보여 줍니다."
+    }
+   ],
+   "criteria": [],
+   "references": [
+    "시작 위치: `RuleSetCatalog`, `FamilySupply.NEWLYWED`, `EligibilityEvaluator`, `RuleSetCatalogTest`",
+    "근거 문서: `06-2_주택공급규칙_조문별_판단표.md`, `06-4_임대와_소득자산_근거표.md`",
+    "선행: #332 (완료, PR #451) · 상위: #222"
+   ],
+   "branch": "",
+   "prTitle": "",
+   "kind": ""
+  },
+  {
+   "number": 458,
+   "title": "화면 사용자 시나리오 점검에서 확인된 탐색·공고·프로필·관심 공고 오류 수정",
+   "state": "closed",
+   "stateReason": "completed",
+   "labels": [
+    "버그 수정"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 224,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [
+    459
+   ],
+   "updatedAt": "2026-12-30",
+   "closedAt": "2026-12-30"
+  },
+  {
+   "number": 463,
+   "title": "지번 뒤에 지구·블록명이 붙은 공고 주소의 좌표 변환 보완",
+   "state": "open",
+   "stateReason": null,
+   "labels": [
+    "버그 수정",
+    "외부 API"
+   ],
+   "priority": null,
+   "milestone": 3,
+   "parent": 221,
+   "children": [],
+   "trackId": null,
+   "owners": [
+    "공고 조회 담당"
+   ],
+   "hasAssignee": true,
+   "prs": [],
+   "updatedAt": "2027-01-01",
+   "closedAt": null,
+   "summary": "",
+   "reviewer": "",
+   "blockedBy": [],
+   "blockedByText": "",
+   "tasks": [],
+   "criteria": [],
+   "references": [
+    "#256, #447, PR #449"
    ],
    "branch": "",
    "prTitle": "",
@@ -7069,6 +7340,504 @@
   }
  ],
  "pulls": [
+  {
+   "number": 464,
+   "title": "fix: 비회원 임시 답변 초기·확장 검증 기준 통일",
+   "state": "merged",
+   "isDraft": false,
+   "head": "test/회원/250-임시답변-검증기일치",
+   "closes": [
+    250
+   ],
+   "review": "approved",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2027-01-01"
+  },
+  {
+   "number": 462,
+   "title": "feat: 수집 민영 APT 신혼부부 특별공급에 동일인 재혼 기준 적용",
+   "state": "open",
+   "isDraft": false,
+   "head": "feature/매칭/455-수집공고신혼부부",
+   "closes": [
+    455
+   ],
+   "review": "changes_requested",
+   "checks": {
+    "total": 27,
+    "passed": 27,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-31"
+  },
+  {
+   "number": 461,
+   "title": "chore(deps): 의존성 bump the frontend group in /frontend with 8 updates",
+   "state": "open",
+   "isDraft": false,
+   "head": "dependabot/npm_and_yarn/frontend/frontend-f3be9d0029",
+   "closes": [],
+   "review": "review_required",
+   "checks": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-31"
+  },
+  {
+   "number": 460,
+   "title": "chore(deps): 의존성 bump org.springframework.boot from 4.1.4 to 4.2.1",
+   "state": "open",
+   "isDraft": false,
+   "head": "dependabot/gradle/org.springframework.boot-4.2.1",
+   "closes": [],
+   "review": "review_required",
+   "checks": {
+    "total": 21,
+    "passed": 19,
+    "failed": 2,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-31"
+  },
+  {
+   "number": 459,
+   "title": "fix: 화면 사용자 시나리오 점검 오류 수정",
+   "state": "merged",
+   "isDraft": false,
+   "head": "fix/공통/458-화면시나리오-점검수정",
+   "closes": [
+    458
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-30"
+  },
+  {
+   "number": 457,
+   "title": "chore(deps): 의존성 bump minimatch from 11.0.13 to 11.0.31 in /frontend",
+   "state": "open",
+   "isDraft": false,
+   "head": "dependabot/npm_and_yarn/frontend/minimatch-11.0.31",
+   "closes": [],
+   "review": "review_required",
+   "checks": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-30"
+  },
+  {
+   "number": 456,
+   "title": "fix: 비규제 공고에서 세대 2주택 미만이 확인되지 않으면 1순위 판정 보류",
+   "state": "merged",
+   "isDraft": false,
+   "head": "fix/매칭/438-비규제공고보류",
+   "closes": [
+    438
+   ],
+   "review": "approved",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-30"
+  },
+  {
+   "number": 453,
+   "title": "fix: 서버에서 미래 생년월일 저장 거절",
+   "state": "merged",
+   "isDraft": false,
+   "head": "fix/회원/452-미래생년월일-거절",
+   "closes": [
+    452
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-30"
+  },
+  {
+   "number": 451,
+   "title": "feat: 수집한 민영 아파트 특별공급 4종에 공통 청약 규칙 적용 (#332)",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/매칭/332-수집특별공급법령규칙",
+   "closes": [
+    332
+   ],
+   "review": "approved",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-30"
+  },
+  {
+   "number": 450,
+   "title": "fix: 비회원 지역 검색·빈 결과·미래 날짜·저장 안내 오류 수정",
+   "state": "merged",
+   "isDraft": false,
+   "head": "fix/공통/448-화면시나리오-개선",
+   "closes": [
+    448
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-29"
+  },
+  {
+   "number": 449,
+   "title": "fix: 단지명이 붙거나 붙여 쓴 공고 주소의 좌표 변환 보완",
+   "state": "merged",
+   "isDraft": false,
+   "head": "fix/공고/447-좌표변환-보완",
+   "closes": [
+    447
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-29"
+  },
+  {
+   "number": 446,
+   "title": "feat: 청약홈 공고 주소의 검증 좌표 변환 추가 (#256)",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/공고/256-주소좌표변환",
+   "closes": [
+    256
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-29"
+  },
+  {
+   "number": 445,
+   "title": "feat: 대시보드 조회와 부분 실패 응답 구현 (#194)",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/매칭/194-대시보드",
+   "closes": [
+    194
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-29"
+  },
+  {
+   "number": 444,
+   "title": "feat: 기본 시설 공공 데이터 적재 절차 추가 (#257)",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/생활환경/257-기본시설데이터적재",
+   "closes": [
+    257
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-29"
+  },
+  {
+   "number": 442,
+   "title": "feat: 청약 자금 계산 구현 (#188)",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/매칭/188-자금계산",
+   "closes": [
+    188
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-29"
+  },
+  {
+   "number": 441,
+   "title": "test: 공고 목록 실행 계획 및 인덱스 검증 (#141)",
+   "state": "merged",
+   "isDraft": false,
+   "head": "test/공고/141-실행계획검증",
+   "closes": [
+    141
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-29"
+  },
+  {
+   "number": 440,
+   "title": "test: 공고 동시 갱신 중 자격 분석 스냅샷 검증 (#144)",
+   "state": "merged",
+   "isDraft": false,
+   "head": "test/공고/144-조회스냅샷검증",
+   "closes": [
+    144
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-29"
+  },
+  {
+   "number": 439,
+   "title": "feat: 청약 캘린더 월별 요약과 일별 상세 조회 구현",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/공고/186-청약캘린더",
+   "closes": [
+    186
+   ],
+   "review": "approved",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-30"
+  },
+  {
+   "number": 437,
+   "title": "feat: 지도를 마우스 휠로 확대·축소하고 페이지 스크롤은 걸리지 않게 처리",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/공고/436-지도-휠-확대",
+   "closes": [
+    436
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-27"
+  },
+  {
+   "number": 435,
+   "title": "docs: 제출·설계 문서 2차 현행화와 보안·기술 선정 근거 정리",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/공통/434-최종문서-2차-현행화",
+   "closes": [
+    434
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-27"
+  },
+  {
+   "number": 433,
+   "title": "test: SQL Injection 방어 통합 테스트 추가",
+   "state": "merged",
+   "isDraft": false,
+   "head": "test/공통/432-SQL주입-방어-테스트",
+   "closes": [
+    432
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-27"
+  },
+  {
+   "number": 431,
+   "title": "test: 비회원 API 통합 테스트가 실행 날짜에 따라 실패하지 않게 수정",
+   "state": "merged",
+   "isDraft": false,
+   "head": "test/공통/430-목록-날짜-의존",
+   "closes": [
+    430
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-27"
+  },
+  {
+   "number": 429,
+   "title": "refactor: 취소 확정 시각을 주입된 시계로 통일하고 완료된 비활성 테스트 정리",
+   "state": "merged",
+   "isDraft": false,
+   "head": "refactor/공고/420-취소확정-시계",
+   "closes": [
+    420
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-27"
+  },
+  {
+   "number": 428,
+   "title": "feat: 잔여세대 세 유형의 기본 자격 판정 및 공고별 근거 검증 구현",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/매칭/215-잔여세대기본판정",
+   "closes": [
+    215
+   ],
+   "review": "approved",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-27"
+  },
+  {
+   "number": 427,
+   "title": "fix: 수집이 0건을 받으면 기존 공고의 누락 처리를 보류",
+   "state": "merged",
+   "isDraft": false,
+   "head": "fix/공고/418-빈응답-누락방지",
+   "closes": [
+    418
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-27"
+  },
+  {
+   "number": 425,
+   "title": "docs: 제출·설계 문서를 현재 구현에 맞게 1차 현행화 (#423)",
+   "state": "merged",
+   "isDraft": false,
+   "head": "docs/공통/423-제출문서-1차현행화",
+   "closes": [
+    423
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-27"
+  },
+  {
+   "number": 424,
+   "title": "feat: 캘린더에서 쓸 맞춤 후보 공고 ID 조회 메서드 추가 (#422)",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/매칭/422-후보공고ID조회",
+   "closes": [
+    422
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-27"
+  },
+  {
+   "number": 421,
+   "title": "feat: 지도를 멀리서 볼 때 지역별 접수 중·예정 공고 수 표시 (#419)",
+   "state": "merged",
+   "isDraft": false,
+   "head": "feature/공고/419-지역별-공고수",
+   "closes": [
+    419
+   ],
+   "review": "review_required",
+   "checks": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "pending": 0
+   },
+   "updatedAt": "2026-12-27"
+  },
   {
    "number": 417,
    "title": "test: 문래 외 실제 공고 fixture와 수집·조회·판정 보류 테스트 추가 (#239)",
@@ -7162,20 +7931,20 @@
   {
    "number": 409,
    "title": "feat: 수집한 민영 아파트 일반공급에 공통 청약 규칙 적용",
-   "state": "open",
+   "state": "merged",
    "isDraft": false,
    "head": "feature/매칭/331-민영일반공급규칙",
    "closes": [
     331
    ],
-   "review": "changes_requested",
+   "review": "approved",
    "checks": {
-    "total": 26,
-    "passed": 26,
+    "total": 0,
+    "passed": 0,
     "failed": 0,
     "pending": 0
    },
-   "updatedAt": "2026-12-26"
+   "updatedAt": "2026-12-28"
   },
   {
    "number": 408,
@@ -7792,20 +8561,20 @@
   {
    "number": 353,
    "title": "feat: 공고 지도 핀 조회 구현 (#193)",
-   "state": "open",
+   "state": "merged",
    "isDraft": false,
    "head": "feature/공고/193-지도핀",
    "closes": [
     193
    ],
-   "review": "changes_requested",
+   "review": "approved",
    "checks": {
-    "total": 23,
-    "passed": 21,
-    "failed": 2,
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
     "pending": 0
    },
-   "updatedAt": "2026-12-26"
+   "updatedAt": "2026-12-29"
   },
   {
    "number": 350,
@@ -10139,216 +10908,6 @@
     "pending": 0
    },
    "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 21,
-   "title": "docs: 보안 제보 정책 및 필수 검사 운영 기준 추가",
-   "state": "merged",
-   "isDraft": false,
-   "head": "docs/common/20-security-policy",
-   "closes": [
-    20
-   ],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 19,
-   "title": "ci: 공통 설정 CODEOWNERS 및 Actions 보안 검사 추가",
-   "state": "merged",
-   "isDraft": false,
-   "head": "chore/common/18-codeowners-security",
-   "closes": [
-    18
-   ],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 17,
-   "title": "ci: 공통 보안 및 워크플로 검증 기반 구축",
-   "state": "merged",
-   "isDraft": false,
-   "head": "chore/common/16-ci-security",
-   "closes": [
-    16
-   ],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 15,
-   "title": "docs: 중간 발표 범위 표기 통일",
-   "state": "merged",
-   "isDraft": false,
-   "head": "docs/common/14-midterm-terminology",
-   "closes": [
-    14
-   ],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 13,
-   "title": "docs: 마이청약 C안 설계 및 팀 개발 준비 공유",
-   "state": "merged",
-   "isDraft": false,
-   "head": "docs/common/12-c-plan-design",
-   "closes": [
-    12
-   ],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 11,
-   "title": "docs: 마이청약 1·2단계 설계 문서와 API 계약 공유",
-   "state": "merged",
-   "isDraft": false,
-   "head": "docs/common/10-detailed-design",
-   "closes": [
-    10
-   ],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 9,
-   "title": "ci: PR 작성 양식 및 자동 검사 강화",
-   "state": "merged",
-   "isDraft": false,
-   "head": "docs/common/8-pr-template",
-   "closes": [
-    8
-   ],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 7,
-   "title": "ci: 이슈 연결 및 리뷰 규칙 강화",
-   "state": "merged",
-   "isDraft": false,
-   "head": "chore/common/6-issue-link-check",
-   "closes": [
-    6
-   ],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 5,
-   "title": "docs: 도메인 기반 브랜치 전략 적용",
-   "state": "merged",
-   "isDraft": false,
-   "head": "docs/common/4-branch-strategy",
-   "closes": [
-    4
-   ],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 3,
-   "title": "chore: 초보자용 한글 이슈 입력 양식 개선",
-   "state": "merged",
-   "isDraft": false,
-   "head": "chore/beginner-issue-forms",
-   "closes": [],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 2,
-   "title": "chore: 이슈 템플릿 한글 라벨 반영",
-   "state": "merged",
-   "isDraft": false,
-   "head": "chore/korean-issue-labels",
-   "closes": [],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-08"
-  },
-  {
-   "number": 1,
-   "title": "docs: README 프로젝트 소개 문구 정리",
-   "state": "merged",
-   "isDraft": false,
-   "head": "1wxxk-patch-1",
-   "closes": [],
-   "review": "review_required",
-   "checks": {
-    "total": 0,
-    "passed": 0,
-    "failed": 0,
-    "pending": 0
-   },
-   "updatedAt": "2026-12-12"
   }
  ],
  "consistency": [
@@ -10362,6 +10921,21 @@
    "code": "owner-conflict",
    "issue": 72,
    "message": "이슈 #72의 담당자가 서로 다른 두 트랙(공고 조회 담당·공통 기반 담당)에 걸쳐 있습니다."
+  },
+  {
+   "level": "info",
+   "code": "pr-without-issue",
+   "message": "열린 PR #461에 연결된 이슈(Closes)가 없습니다."
+  },
+  {
+   "level": "info",
+   "code": "pr-without-issue",
+   "message": "열린 PR #460에 연결된 이슈(Closes)가 없습니다."
+  },
+  {
+   "level": "info",
+   "code": "pr-without-issue",
+   "message": "열린 PR #457에 연결된 이슈(Closes)가 없습니다."
   },
   {
    "level": "info",
@@ -10379,8 +10953,8 @@
    "level": "info",
    "code": "untracked-child",
    "issue": 74,
-   "message": "상위 이슈 #74의 열린 하위 이슈 5건(#83, #137, #143, #292, #420)은 트랙 해설 없이 GitHub 정보만 표시합니다."
+   "message": "상위 이슈 #74의 열린 하위 이슈 4건(#83, #137, #143, #292)은 트랙 해설 없이 GitHub 정보만 표시합니다."
   }
  ],
- "fetchedAt": "2026-12-26T15:58:19.201Z"
+ "fetchedAt": "2027-01-02T06:48:49.293Z"
 }
