@@ -1,75 +1,107 @@
 {
   "buildMode": "public",
-  "syncedAt": "2026-12-26T15:58:19.201Z",
+  "syncedAt": "2027-01-02T06:48:49.293Z",
   "backendRepo": "kt-techup-back1/my-cheongyak",
   "backendRef": "HEAD",
-  "backendCommit": "5446281242e1641056c543bbeb6eafc3ed32ab69",
-  "backendCommitShort": "5446281",
-  "backendCommitDate": "2026-12-27",
-  "backendCommitSubject": "test: 문래 외 실제 공고 fixture와 수집·조회·판정 보류 테스트 추가 (#239) (#417)",
+  "backendCommit": "2aa5e2e7c923262fa8f5903d046817797f7da6c2",
+  "backendCommitShort": "2aa5e2e",
+  "backendCommitDate": "2027-01-02",
+  "backendCommitSubject": "fix: 비회원 임시 답변 초기·확장 검증 기준 통일 (#464)",
   "counts": {
     "documents": 35,
-    "productionClasses": 235,
-    "productionTodos": 19,
-    "testTodos": 25,
+    "productionClasses": 249,
+    "productionTodos": 12,
+    "testTodos": 18,
     "tables": 34,
-    "implementedApis": 38,
+    "implementedApis": 44,
     "firstIntegrationApis": 7,
-    "totalMvpApis": 43,
-    "glossaryTerms": 1463,
-    "openIssues": 58,
-    "openPulls": 3
+    "totalMvpApis": 44,
+    "glossaryTerms": 1473,
+    "openIssues": 48,
+    "openPulls": 5
   },
   "missingDocuments": [],
-  "issuesDigest": "e2d8bf1289a524d32a8895aa61b66ef7c1b777654f9861b32729aef4ab46bacf",
-  "issuesSyncedAt": "2026-12-26T15:58:19.201Z",
+  "issuesDigest": "eed8d000fa7fb050ae35076c12dc7b49c289e0abde7bc78c9d104b524f1047e9",
+  "issuesSyncedAt": "2027-01-02T06:48:49.293Z",
   "staleness": [
     {
       "id": "track:announcement-api",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/java/kr/co/mycheongyak/housing/application/AnnouncementQueryService.java",
+        "src/main/java/kr/co/mycheongyak/housing/application/EligibilitySource.java",
+        "src/main/java/kr/co/mycheongyak/housing/persistence/AnnouncementRepository.java"
+      ],
       "missingFiles": []
     },
     {
       "id": "track:announcement-sync",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/java/kr/co/mycheongyak/integration/cheongyakhome/CheongyakHomeMapper.java",
+        "src/main/java/kr/co/mycheongyak/integration/cheongyakhome/AnnouncementSyncJob.java",
+        "src/main/java/kr/co/mycheongyak/housing/application/AnnouncementImportService.java",
+        "src/integrationTest/java/kr/co/mycheongyak/AnnouncementSyncTest.java"
+      ],
       "missingFiles": []
     },
     {
       "id": "track:guest-draft",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/java/kr/co/mycheongyak/member/guest/web/GuestAnswersRequest.java",
+        "src/main/java/kr/co/mycheongyak/member/guest/application/GuestAnswersValidator.java",
+        "src/integrationTest/java/kr/co/mycheongyak/GuestDraftApiTest.java"
+      ],
       "missingFiles": []
     },
     {
       "id": "track:eligibility",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/java/kr/co/mycheongyak/eligibility/domain/EligibilityEvaluator.java",
+        "src/main/java/kr/co/mycheongyak/eligibility/domain/RuleSetCatalog.java",
+        "src/test/java/kr/co/mycheongyak/eligibility/domain/EligibilityEvaluatorTest.java"
+      ],
       "missingFiles": []
     },
     {
       "id": "track:common-setup",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "build.gradle",
+        "src/main/resources/application.yml",
+        "src/main/java/kr/co/mycheongyak/common/security/ApiSecurity.java"
+      ],
       "missingFiles": []
     },
     {
       "id": "track:followup-mvp",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "산출물/02_설계문서/openapi.yaml",
+        "산출물/02_설계문서/04_MVP_기능정의서.md",
+        "산출물/02_설계문서/07_MVP_구현명세_및_인수기준.md"
+      ],
       "missingFiles": []
     },
     {
       "id": "walkthrough:get-announcement",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/java/kr/co/mycheongyak/common/security/ApiSecurity.java",
+        "src/main/java/kr/co/mycheongyak/housing/application/AnnouncementQueryService.java",
+        "src/main/java/kr/co/mycheongyak/housing/persistence/Announcement.java"
+      ],
       "missingFiles": []
     },
     {
       "id": "walkthrough:personal-guard-chain",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/java/kr/co/mycheongyak/member/guest/web/GuestAnswersRequest.java",
+        "src/main/java/kr/co/mycheongyak/member/guest/application/GuestAnswersValidator.java"
+      ],
       "missingFiles": []
     },
     {
@@ -80,20 +112,26 @@
     },
     {
       "id": "decision:service-contract",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/java/kr/co/mycheongyak/housing/application/AnnouncementQueryService.java"
+      ],
       "missingFiles": []
     },
     {
       "id": "decision:same-snapshot-read",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/java/kr/co/mycheongyak/housing/application/AnnouncementQueryService.java"
+      ],
       "missingFiles": []
     },
     {
       "id": "decision:collect-then-store",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/java/kr/co/mycheongyak/housing/application/AnnouncementImportService.java"
+      ],
       "missingFiles": []
     },
     {
@@ -104,14 +142,18 @@
     },
     {
       "id": "decision:deny-by-default",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/java/kr/co/mycheongyak/common/security/ApiSecurity.java"
+      ],
       "missingFiles": []
     },
     {
       "id": "decision:flyway-validate",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/resources/application.yml"
+      ],
       "missingFiles": []
     },
     {
@@ -122,8 +164,10 @@
     },
     {
       "id": "decision:unknown-over-guess",
-      "needsReview": false,
-      "changedFiles": [],
+      "needsReview": true,
+      "changedFiles": [
+        "src/main/java/kr/co/mycheongyak/eligibility/domain/EligibilityEvaluator.java"
+      ],
       "missingFiles": []
     }
   ]
